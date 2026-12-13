@@ -39,6 +39,7 @@
             "mchorse.bbs_mod.BBSMod"
         ],
         "client": [
+            "mchorse.bbs_mod.client.ClientRuntimeSmoke",
             "mchorse.bbs_mod.BBSModClient"
         ]
     },

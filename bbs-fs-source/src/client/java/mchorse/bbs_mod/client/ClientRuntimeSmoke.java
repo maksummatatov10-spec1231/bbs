@@ -3,6 +3,7 @@ package mchorse.bbs_mod.client;
 import mchorse.bbs_mod.BBSModClient;
 import mchorse.bbs_mod.ui.dashboard.UIDashboard;
 import mchorse.bbs_mod.ui.framework.UIScreen;
+import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
 
@@ -14,7 +15,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 /** Optional CI-only probe that opens BBS in the real client and saves a framebuffer screenshot. */
-public final class ClientRuntimeSmoke
+public final class ClientRuntimeSmoke implements ClientModInitializer
 {
     private static final String ENABLED = "BBS_CLIENT_SMOKE";
     private static final String SCREENSHOT = "BBS_CLIENT_SMOKE_SCREENSHOT";
@@ -24,10 +25,17 @@ public final class ClientRuntimeSmoke
     private static File screenshot;
     private static boolean started;
     private static boolean captured;
+    private static boolean registered;
     private static int captureTick;
 
-    private ClientRuntimeSmoke()
+    public ClientRuntimeSmoke()
     {}
+
+    @Override
+    public void onInitializeClient()
+    {
+        install();
+    }
 
     public static void install()
     {
@@ -44,6 +52,12 @@ public final class ClientRuntimeSmoke
             return;
         }
 
+        if (registered)
+        {
+            return;
+        }
+
+        registered = true;
         String path = System.getProperty("bbs.ci.clientScreenshot", System.getenv(SCREENSHOT));
 
         if (path == null || path.isBlank())

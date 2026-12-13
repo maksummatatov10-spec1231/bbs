@@ -61,8 +61,8 @@ jobs:
               grep -Ein 'BBS client smoke|Exception|ERROR|FATAL|failed|error|NoClassDef|could not|unable to' "$file" | tail -n 80 | while IFS= read -r line; do
                 echo "::error title=Client failure detail ($file)::$line"
               done || true
-              grep -n -B 5 -A 15 -- '--error-file=FILE' "$file" | while IFS= read -r line; do
-                echo "::error title=Display launcher context ($file)::$line"
+              grep -n -B 5 -A 15 'xauth errors and Xvfb' "$file" | while IFS= read -r line; do
+                echo "::error title=Display startup context ($file)::$line"
               done || true
             fi
           done

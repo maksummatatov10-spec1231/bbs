@@ -21,7 +21,6 @@ import mchorse.bbs_mod.fonts.FontManager;
 import mchorse.bbs_mod.video.VideoManager;
 import mchorse.bbs_mod.camera.controller.CameraController;
 import mchorse.bbs_mod.client.BBSRendering;
-import mchorse.bbs_mod.client.ClientRuntimeSmoke;
 import mchorse.bbs_mod.client.renderer.LivePlayerItemUse;
 import mchorse.bbs_mod.client.renderer.ModelBlockEntityRenderer;
 import mchorse.bbs_mod.client.renderer.ThirdPersonItemUse;
@@ -531,9 +530,6 @@ public class BBSModClient implements ClientModInitializer
     @Override
     public void onInitializeClient()
     {
-        /* Register a CI-only startup probe early; it waits for ticks before opening UI. */
-        ClientRuntimeSmoke.install();
-
         /* The client's own registries, for the vanilla codecs BBS serializes data with (see
          * GameRegistries). Taken from the play connection, and NOT interchangeable with an
          * integrated server's: the client builds its own copy of the dynamic registries, so a
