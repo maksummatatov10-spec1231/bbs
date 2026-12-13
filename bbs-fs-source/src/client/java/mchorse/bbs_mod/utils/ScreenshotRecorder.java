@@ -28,7 +28,7 @@ import java.nio.FloatBuffer;
  * This class is responsible for taking a screenshot and saving it in
  * the screenshot's directory
  */
-public class ScreenshotRecorder
+public class ScreenshotRecorder implements ClipboardOwner
 {
     public File screenshots;
 
@@ -40,6 +40,10 @@ public class ScreenshotRecorder
         this.screenshots = screenshots;
         this.screenshots.mkdirs();
     }
+
+    @Override
+    public void lostOwnership(Clipboard clipboard, Transferable contents)
+    {}
 
     public File getScreenshots()
     {
