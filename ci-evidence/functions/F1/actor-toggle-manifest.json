@@ -2,19 +2,25 @@
   "schema_version": 1,
   "stage": "F1",
   "scenario": "replay-list-actor-toggle",
-  "source_commit": "89c46312d22dcbc622ca7f92ab1f4955ac713745",
-  "workflow_run_id": "49153965679",
-  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49153965679",
+  "source_commit": "cada9616a20bc8ab0078d396403876623cf89922",
+  "workflow_run_id": "49154351882",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49154351882",
   "minecraft": "1.21.11",
   "java": "21",
   "backend": "OpenGL / Mesa llvmpipe via Xvfb",
   "expected": "Replay list shows actor toggle; CI test toggles all selected replays off and on and checks UI and model state.",
-  "result": "FAIL",
+  "result": "PASS",
   "logs": [
     "ci-evidence/functions/F1/actor-toggle-client.log",
     "ci-evidence/functions/F1/actor-toggle-minecraft.log"
   ],
-  "screenshot": null,
+  "screenshot": {
+    "path": "ci-evidence/functions/F1/replay-list-actor-toggle-opengl-854x480.png",
+    "sha256": "45cc140e30d784e3b19b8a5edf5640e05da535b8f8c85e3c567073733bc506d9",
+    "width": 854,
+    "height": 480,
+    "bytes": 37247
+  },
   "renderer_is_vulkan": false,
-  "visual_review": "no screenshot; inspect attached logs"
+  "visual_review": "pending human inspection"
 }
