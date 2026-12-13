@@ -106,21 +106,27 @@ jobs:
         run: |
           scenario="${{ github.event.inputs.scenario || 'dashboard' }}"
           screenshot="artifacts/${scenario}.png"
-          mkdir -p ci-smoke
-          if [ "$scenario" = "dashboard" ] && [ -f "$screenshot" ]; then
-            cp "$screenshot" ci-smoke/latest-bbs-dashboard.png
-          fi
+          evidence_files=()
+          copy_evidence() {
+            source_file="$1"
+            target_file="$2"
+            if [ -f "$source_file" ]; then
+              mkdir -p "$(dirname "$target_file")"
+              cp "$source_file" "$target_file"
+              evidence_files+=("$target_file")
+            fi
+          }
           if [ "$scenario" = "dashboard" ]; then
-            [ ! -f artifacts/client.log ] || cp artifacts/client.log ci-smoke/latest-client.log
-            [ ! -f bbs-fs-source/run/logs/latest.log ] || cp bbs-fs-source/run/logs/latest.log ci-smoke/latest-minecraft.log
-            [ ! -f artifacts/xvfb.log ] || cp artifacts/xvfb.log ci-smoke/latest-xvfb.log
+            copy_evidence "$screenshot" ci-smoke/latest-bbs-dashboard.png
+            copy_evidence artifacts/client.log ci-smoke/latest-client.log
+            copy_evidence bbs-fs-source/run/logs/latest.log ci-smoke/latest-minecraft.log
+            copy_evidence artifacts/xvfb.log ci-smoke/latest-xvfb.log
           fi
           if [ "$scenario" = "actor-toggle" ]; then
             evidence_dir=ci-evidence/functions/F1
-            mkdir -p "$evidence_dir"
-            [ ! -f "$screenshot" ] || cp "$screenshot" "$evidence_dir/replay-list-actor-toggle-opengl-854x480.png"
-            [ ! -f artifacts/client.log ] || cp artifacts/client.log "$evidence_dir/actor-toggle-client.log"
-            [ ! -f bbs-fs-source/run/logs/latest.log ] || cp bbs-fs-source/run/logs/latest.log "$evidence_dir/actor-toggle-minecraft.log"
+            copy_evidence "$screenshot" "$evidence_dir/replay-list-actor-toggle-opengl-854x480.png"
+            copy_evidence artifacts/client.log "$evidence_dir/actor-toggle-client.log"
+            copy_evidence bbs-fs-source/run/logs/latest.log "$evidence_dir/actor-toggle-minecraft.log"
             if [ "${{ job.status }}" = "success" ]; then FEATURE_TEST_RESULT=PASS; else FEATURE_TEST_RESULT=FAIL; fi
             export FEATURE_TEST_RESULT
             python3 - "$screenshot" "$evidence_dir/actor-toggle-manifest.json" <<'PY'
@@ -157,30 +163,37 @@ jobs:
           }
           Path(sys.argv[2]).write_text(json.dumps(data, indent=2) + '\n')
           PY
+            evidence_files+=("$evidence_dir/actor-toggle-manifest.json")
           fi
-          if [ -z "$(git status --porcelain -- ci-smoke ci-evidence/functions/F1)" ]; then
-            echo 'No new client diagnostics to persist.'
-            exit 0
+          if [ "${#evidence_files[@]}" -eq 0 ]; then
+            echo 'No client diagnostics were produced.'
+            exit 1
           fi
+          backup="$RUNNER_TEMP/bbs-smoke-$GITHUB_RUN_ID"
+          mkdir -p "$backup"
+          for file in "${evidence_files[@]}"; do
+            mkdir -p "$backup/$(dirname "$file")"
+            cp "$file" "$backup/$file"
+          done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A ci-smoke/
-          if [ "$scenario" = "dashboard" ] && [ -f ci-smoke/latest-bbs-dashboard.png ]; then
-            git add -f ci-smoke/latest-bbs-dashboard.png
-          fi
-          if [ -d ci-evidence/functions/F1 ]; then
-            git add -A ci-evidence/functions/F1/
-            if [ -f ci-evidence/functions/F1/replay-list-actor-toggle-opengl-854x480.png ]; then
-              git add -f ci-evidence/functions/F1/replay-list-actor-toggle-opengl-854x480.png
-            fi
-          fi
-          git commit -m "Record BBS client smoke evidence for $scenario"
           for attempt in 1 2 3; do
+            git fetch --no-tags origin "+refs/heads/${GITHUB_REF_NAME}:refs/remotes/origin/${GITHUB_REF_NAME}"
+            git reset --hard "origin/${GITHUB_REF_NAME}"
+            for file in "${evidence_files[@]}"; do
+              mkdir -p "$(dirname "$file")"
+              cp "$backup/$file" "$file"
+              git add -f -- "$file"
+            done
+            if git diff --cached --quiet; then
+              echo 'No new client diagnostics to persist.'
+              exit 0
+            fi
+            git commit -m "Record BBS client smoke evidence for $scenario (run $GITHUB_RUN_ID)"
+            echo "Evidence push attempt $attempt/3 from $(git rev-parse --short HEAD)"
             if git push origin "HEAD:${GITHUB_REF_NAME}"; then
               exit 0
             fi
-            git fetch origin "${GITHUB_REF_NAME}"
-            git rebase "origin/${GITHUB_REF_NAME}"
           done
           echo 'Failed to push smoke diagnostics after three attempts' >&2
           exit 1
