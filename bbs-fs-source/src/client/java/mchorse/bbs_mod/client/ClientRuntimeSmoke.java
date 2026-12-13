@@ -303,6 +303,11 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             actorToggleReplays = List.of(first, second);
 
             actorTogglePanel.fill(film);
+            /* A real film editor batches edits to its server. This standalone UI fixture has no
+             * server connection, so suppress only the undo/sync pump while exercising the control. */
+            var undoHandler = UIFilmPanel.class.getDeclaredField("undoHandler");
+            undoHandler.setAccessible(true);
+            undoHandler.set(actorTogglePanel, null);
             /* The synthetic CI profile has no in-world player; skip only the distance warning
              * that UIFilmPanel emits after a real user opens a film inside a world. */
             var entered = UIFilmPanel.class.getDeclaredField("entered");
