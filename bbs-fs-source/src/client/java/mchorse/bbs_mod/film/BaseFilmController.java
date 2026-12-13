@@ -1,10 +1,12 @@
 package mchorse.bbs_mod.film;
 
 import mchorse.bbs_mod.BBSModClient;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 import mchorse.bbs_mod.BBSSettings;
 import mchorse.bbs_mod.client.BBSRendering;
 import mchorse.bbs_mod.client.renderer.ItemUseEffects;
@@ -24,6 +26,8 @@ import mchorse.bbs_mod.forms.entities.EntityState;
 import mchorse.bbs_mod.forms.entities.IEntity;
 import mchorse.bbs_mod.forms.entities.MCEntity;
 import mchorse.bbs_mod.forms.entities.StubEntity;
+import mchorse.bbs_mod.forms.FormRenderLast;
+import mchorse.bbs_mod.forms.FormTranslucentQueue;
 import mchorse.bbs_mod.forms.forms.Form;
 import mchorse.bbs_mod.forms.forms.utils.Anchor;
 import mchorse.bbs_mod.forms.renderers.utils.MatrixCache;
@@ -36,6 +40,7 @@ import mchorse.bbs_mod.utils.profiler.BBSProfiler;
 import mchorse.bbs_mod.api.client.events.FilmEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.Frustum;
 import net.minecraft.client.util.math.MatrixStack;
@@ -63,6 +68,7 @@ public abstract class BaseFilmController
 
     private static final Matrix4f IDENTITY = new Matrix4f();
     private static final Vector3f TEMP_VECTOR = new Vector3f();
+    private static final List<Consumer<WorldRenderContext>> LATE_RENDERS = new ArrayList<>();
 
     /* Rendering helpers */
 
@@ -501,6 +507,43 @@ public abstract class BaseFilmController
      */
     private static final double CULL_RADIUS = 32D;
 
+    /**
+     * Draw deferred replays after clouds and translucent world layers, so those layers can show
+     * through a replay whose form is faded. Called from the final world render event.
+     */
+    public static void renderLate(WorldRenderContext context)
+    {
+        if (LATE_RENDERS.isEmpty())
+        {
+            return;
+        }
+
+        boolean previousWorldForms = BBSRendering.beginWorldForms();
+        boolean renderLast = FormRenderLast.open();
+        FormTranslucentQueue.begin();
+
+        try
+        {
+            for (Consumer<WorldRenderContext> render : LATE_RENDERS)
+            {
+                render.accept(context);
+            }
+        }
+        finally
+        {
+            LATE_RENDERS.clear();
+            FormRenderLast.close(renderLast);
+            FormTranslucentQueue.flush();
+            BBSRendering.endWorldForms(previousWorldForms);
+        }
+
+        /* The world pass has already flushed its shared entity buffers. */
+        if (context.consumers() instanceof VertexConsumerProvider.Immediate immediate)
+        {
+            immediate.draw();
+        }
+    }
+
     public void render(WorldRenderContext context)
     {
         /* TODO(1.21.11 render): depth-test state now lives in the RenderPipeline/RenderLayer;
@@ -538,7 +581,16 @@ public abstract class BaseFilmController
                 continue;
             }
 
-            this.renderEntity(context, replay, entity);
+            /* The Iris shadow pass has no matching late world pass; render there immediately so
+             * the replay still contributes to the shadow map. */
+            if (replay.renderLate.get() && !BBSRendering.isIrisShadowPass())
+            {
+                LATE_RENDERS.add((lateContext) -> this.renderEntity(lateContext, replay, entity));
+            }
+            else
+            {
+                this.renderEntity(context, replay, entity);
+            }
         }
 
         BBSProfiler.end(BBSProfiler.Timer.WORLD_FORMS);

@@ -59,6 +59,7 @@ import mchorse.bbs_mod.ui.film.clips.UIClip;
 import mchorse.bbs_mod.ui.forms.editors.UIFormEditor;
 import mchorse.bbs_mod.ui.framework.elements.input.keyframes.factories.UIKeyframeFactory;
 import mchorse.bbs_mod.api.client.events.RegisterL10nEvent;
+import mchorse.bbs_mod.film.BaseFilmController;
 import mchorse.bbs_mod.film.Films;
 import mchorse.bbs_mod.film.Recorder;
 import mchorse.bbs_mod.film.WorldVideoExportSession;
@@ -865,6 +866,8 @@ public class BBSModClient implements ClientModInitializer
 
         WorldRenderEvents.END_MAIN.register((context) ->
         {
+            BaseFilmController.renderLate(context);
+
             if (videoRecorder.isRecording() && BBSRendering.canRender)
             {
                 minecraftSoundCapture.captureFrame();

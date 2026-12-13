@@ -49,6 +49,7 @@ public class UIReplayPropertiesPanel extends UIElement
     public UITrackpad looping;
     public UIToggle actor;
     public UIToggle actorPickup;
+    public UIToggle renderLate;
     public UIToggle fp;
     public UIToggle relative;
     public UITrackpad relativeOffsetX;
@@ -121,6 +122,8 @@ public class UIReplayPropertiesPanel extends UIElement
         this.shadowOffsetZ.tooltip(UIKeys.FILM_REPLAY_SHADOW_OFFSET);
         this.looping = this.bound(new UITrackpad((v) -> this.edit((replay) -> replay.looping.set(v.intValue()))), (r) -> this.looping.setValue(r.looping.get()));
         this.looping.limit(0).integer().tooltip(UIKeys.FILM_REPLAY_LOOPING_TOOLTIP);
+        this.renderLate = this.bound(new UIToggle(UIKeys.FILM_REPLAY_RENDER_LATE, (b) -> this.edit((replay) -> replay.renderLate.set(b.getValue()))), (r) -> this.renderLate.setValue(r.renderLate.get()));
+        this.renderLate.tooltip(UIKeys.FILM_REPLAY_RENDER_LATE_TOOLTIP);
         this.actor = this.bound(new UIToggle(UIKeys.FILM_REPLAY_ACTOR, (b) -> this.edit((replay) -> replay.actor.set(b.getValue()))), (r) -> this.actor.setValue(r.actor.get()));
         this.actor.tooltip(UIKeys.FILM_REPLAY_ACTOR_TOOLTIP);
         this.actorPickup = this.bound(new UIToggle(UIKeys.FILM_REPLAY_ACTOR_PICKUP, (b) -> this.edit((replay) -> replay.actorPickup.set(b.getValue()))), (r) -> this.actorPickup.setValue(r.actorPickup.get()));
@@ -175,7 +178,7 @@ public class UIReplayPropertiesPanel extends UIElement
         UISection other = new UISection(UIKeys.FILM_REPLAY_SECTION_OTHER);
 
         other.fields.add(
-            this.looping, this.actor, this.actorPickup, this.fp,
+            this.looping, this.actor, this.actorPickup, this.fp, this.renderLate,
             this.relative, UI.row(this.relativeOffsetX, this.relativeOffsetY, this.relativeOffsetZ),
             this.axesPreview, this.pickAxesPreviewBone
         );
@@ -230,6 +233,7 @@ public class UIReplayPropertiesPanel extends UIElement
         if (replay != null)
         {
             this.pickEdit.setForm(replay.form.get());
+            this.renderLate.setValue(replay.renderLate.get());
         }
     }
 }

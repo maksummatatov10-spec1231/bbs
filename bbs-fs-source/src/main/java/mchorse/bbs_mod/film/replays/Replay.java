@@ -54,6 +54,8 @@ public class Replay extends ValueGroup
     public final ValueBoolean actorPickup = new ValueBoolean("actor_pickup", true);
     public final ValueBoolean fp = new ValueBoolean("fp", false);
     public final ValueBoolean relative = new ValueBoolean("relative", false);
+    /** Draw after clouds and translucent world layers so those can show through a faded replay. */
+    public final ValueBoolean renderLate = new ValueBoolean("render_late", false);
     public final ValuePoint relativeOffset = new ValuePoint("relativeOffset", new Point(0, 0, 0));
 
     public final ValueBoolean axesPreview = new ValueBoolean("axes_preview", false);
@@ -82,6 +84,7 @@ public class Replay extends ValueGroup
         this.add(this.actorPickup);
         this.add(this.fp);
         this.add(this.relative);
+        this.add(this.renderLate);
         this.add(this.relativeOffset);
 
         this.add(this.axesPreview);
