@@ -4,6 +4,9 @@ import mchorse.bbs_mod.data.types.BaseType;
 import mchorse.bbs_mod.data.types.MapType;
 import mchorse.bbs_mod.data.types.StringType;
 import mchorse.bbs_mod.settings.values.numeric.ValueFloat;
+import mchorse.bbs_mod.utils.keyframes.AnimationEvaluator;
+import mchorse.bbs_mod.utils.keyframes.KeyframeChannel;
+import mchorse.bbs_mod.utils.keyframes.factories.KeyframeFactories;
 
 /** Semantic and serialization checks for the migrated film color-filter models. */
 public class ColorFilterSemanticsTest
@@ -13,6 +16,7 @@ public class ColorFilterSemanticsTest
         checkParameterLayoutAndNeutralDefaults();
         checkNonFiniteInputsAreSafe();
         checkFilterListRoundTrip();
+        checkAnimatedFilterParametersRoundTrip();
         checkUnknownFilterSettingsSurviveRoundTrip();
 
         System.out.println("Color filter semantics: all checks passed");
@@ -111,6 +115,39 @@ public class ColorFilterSemanticsTest
             || restoredVignette.strength.get() != 0.6F)
         {
             throw new AssertionError("vignette type, enabled state, or strength did not survive round-trip");
+        }
+    }
+
+    private static void checkAnimatedFilterParametersRoundTrip()
+    {
+        KeyframeFactories.setup();
+        ColorFilters filters = new ColorFilters("filters");
+        ColorFilter exposure = filters.addFilter(ColorFilterType.EXPOSURE);
+        ValueFloat value = (ValueFloat) exposure.settings.get("exposure");
+        value.set(0.25F);
+        KeyframeChannel<Float> track = value.createTrack();
+        track.insert(0F, 0F);
+        track.insert(10F, 2F);
+
+        AnimationEvaluator.evaluate(filters, 5F);
+        near(value.get(), 1F, "nested filter parameter interpolation");
+        near(value.getOriginalValue(), 0.25F, "nested filter authored parameter remains unchanged");
+
+        ColorFilters restored = new ColorFilters("filters");
+        restored.fromData(filters.toData());
+        ValueFloat restoredValue = (ValueFloat) restored.getList().get(0).settings.get("exposure");
+        AnimationEvaluator.evaluate(restored, 5F);
+        near(restoredValue.get(), 1F, "nested filter animation survives serialization");
+        near(restoredValue.getOriginalValue(), 0.25F, "nested filter authored parameter survives serialization");
+        AnimationEvaluator.evaluate(restored, 10F);
+        near(restoredValue.get(), 2F, "nested filter animation evaluates after restoration");
+    }
+
+    private static void near(float actual, float expected, String label)
+    {
+        if (!Float.isFinite(actual) || Math.abs(actual - expected) > 0.0001F)
+        {
+            throw new AssertionError(label + ": " + actual + " != " + expected);
         }
     }
 
