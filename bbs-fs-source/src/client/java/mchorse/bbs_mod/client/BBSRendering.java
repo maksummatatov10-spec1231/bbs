@@ -91,6 +91,8 @@ public class BBSRendering
     public static final Set<ModelBlockEntity> capturedModelBlocks = new HashSet<>();
 
     public static boolean canRender;
+    /** True on the final held render of a video frame, which is the frame sent to the encoder. */
+    public static boolean canRecord;
 
     public static boolean renderingWorld;
     public static int lastAction;
@@ -159,6 +161,8 @@ public class BBSRendering
     private static boolean deferredCapture;
 
     private static Runnable pendingExportResolutionAction;
+    private static int pendingExportFrames;
+    private static volatile boolean holdingExportFrame;
 
     public static int getMotionBlur()
     {
@@ -244,6 +248,13 @@ public class BBSRendering
 
     public static void setCustomSize(boolean customSize, int w, int h)
     {
+        if (!customSize)
+        {
+            pendingExportResolutionAction = null;
+            pendingExportFrames = 0;
+            holdingExportFrame = false;
+        }
+
         int newWidth = !customSize ? 0 : w;
         int newHeight = !customSize ? 0 : h;
 
@@ -819,10 +830,11 @@ public class BBSRendering
          * shows up there and never lands in the exported file. */
         renderRecordingOverlay();
 
-        if (pendingExportResolutionAction != null)
+        if (pendingExportResolutionAction != null && --pendingExportFrames <= 0)
         {
             Runnable action = pendingExportResolutionAction;
             pendingExportResolutionAction = null;
+            holdingExportFrame = false;
             MinecraftClient.getInstance().execute(action);
         }
     }
@@ -830,6 +842,30 @@ public class BBSRendering
     public static void scheduleAfterNextExportFrame(Runnable action)
     {
         pendingExportResolutionAction = action;
+        pendingExportFrames = 1;
+        holdingExportFrame = false;
+    }
+
+    /** Render the same frozen world for several frames before taking a screenshot. */
+    public static void scheduleAfterHeldExportFrame(int renders, Runnable action)
+    {
+        pendingExportResolutionAction = action;
+        pendingExportFrames = Math.max(renders, 1);
+        holdingExportFrame = true;
+    }
+
+    public static boolean isHoldingExportFrame()
+    {
+        return holdingExportFrame;
+    }
+
+    /** Fraction of one video frame advanced by this held render, according to shutter angle. */
+    public static float getHeldFrameShare(int heldFrame)
+    {
+        int heldFrames = Math.max(1, BBSSettings.videoHeldFrames.get());
+        float step = heldFrames > 1 ? BBSSettings.videoShutter.get() / 360F / heldFrames : 0F;
+
+        return heldFrame == 0 ? 1F - step * (heldFrames - 1) : step;
     }
 
     public static void onRenderChunkLayer(Matrix4f positionMatrix)

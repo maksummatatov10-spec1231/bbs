@@ -220,11 +220,16 @@ public class UIFilmPreview extends UIElement
         {
             menu.action(Icons.CAMERA, UIKeys.FILM_SCREENSHOT, () ->
             {
+                if (BBSRendering.isHoldingExportFrame())
+                {
+                    return;
+                }
+
                 ScreenshotRecorder recorder = BBSModClient.getScreenshotRecorder();
                 File output = Window.isAltPressed() ? null : recorder.getScreenshotFile();
 
                 UIFilmPanel.applyExportSizeToBBS();
-                BBSRendering.scheduleAfterNextExportFrame(() ->
+                BBSRendering.scheduleAfterHeldExportFrame(BBSSettings.videoHeldFrames.get(), () ->
                 {
                     Texture texture = BBSRendering.getTexture();
                     int w = BBSRendering.getVideoWidth();

@@ -439,6 +439,8 @@
 	"bbs.config.video.motion_blur-comment": "The bigger the number, the better quality of motion blur, but also the longer it will take to record",
 	"bbs.config.video.held_frames": "Held frames",
 	"bbs.config.video.held_frames-comment": "Increase if you need to stabilize picture of accumulative shaders (like RT or PT)",
+	"bbs.config.video.shutter": "Shutter angle",
+	"bbs.config.video.shutter-comment": "Spread each output frame over this shutter angle across its held renders for temporal motion blur. 0 keeps the whole advance on the first render.",
 	"bbs.config.video.delay": "Export delay",
 	"bbs.config.video.delay-comment": "Delay before export starts (seconds). Useful to let replays/entities fully settle on the first tick.",
 	"bbs.config.video.open_folder_after_export": "Open folder after export",

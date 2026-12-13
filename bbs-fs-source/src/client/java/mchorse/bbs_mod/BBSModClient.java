@@ -873,6 +873,10 @@ public class BBSModClient implements ClientModInitializer
             if (videoRecorder.isRecording() && BBSRendering.canRender)
             {
                 minecraftSoundCapture.captureFrame();
+            }
+
+            if (videoRecorder.isRecording() && BBSRendering.canRecord)
+            {
                 videoRecorder.recordFrame();
             }
         });
