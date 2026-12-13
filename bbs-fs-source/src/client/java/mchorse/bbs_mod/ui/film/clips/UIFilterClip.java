@@ -9,15 +9,12 @@ import mchorse.bbs_mod.l10n.keys.IKey;
 import mchorse.bbs_mod.settings.values.IValueListener;
 import mchorse.bbs_mod.settings.values.base.BaseValue;
 import mchorse.bbs_mod.settings.values.core.ValueColor;
+import mchorse.bbs_mod.utils.colors.Color;
 import mchorse.bbs_mod.settings.values.numeric.ValueFloat;
 import mchorse.bbs_mod.ui.UIKeys;
 import mchorse.bbs_mod.ui.film.IUIClipsDelegate;
-import mchorse.bbs_mod.ui.film.utils.UIFieldBinding;
-import mchorse.bbs_mod.ui.framework.UIContext;
 import mchorse.bbs_mod.ui.framework.elements.UIElement;
 import mchorse.bbs_mod.ui.framework.elements.buttons.UIToggle;
-import mchorse.bbs_mod.ui.framework.elements.context.UIContextMenu;
-import mchorse.bbs_mod.ui.framework.elements.context.UISearchListContextMenu;
 import mchorse.bbs_mod.ui.framework.elements.input.UIColor;
 import mchorse.bbs_mod.ui.framework.elements.input.UITrackpad;
 import mchorse.bbs_mod.ui.framework.elements.input.list.UIList;
@@ -60,10 +57,10 @@ public class UIFilterClip extends UIClip<FilterClip>
     {
         super.registerUI();
 
-        this.strength = this.bind(new UITrackpad(), this.clip.strength);
+        this.strength = this.trackpad(this.clip.strength);
         this.strength.increment(0.01D);
         this.filters = new UIFilterList();
-        this.filters.background().sorting().keyNavigation();
+        this.filters.background().sorting();
         this.filters.h(100);
         this.filters.tooltip(UIKeys.CAMERA_PANELS_FILTER_DESCRIPTION);
         this.filters.context((menu) ->
@@ -154,25 +151,31 @@ public class UIFilterClip extends UIClip<FilterClip>
             labels.add(new Label<>(filterName(type), type));
         }
 
-        this.getContext().replaceContextMenu(new UISearchListContextMenu<>(UIKeys.CAMERA_PANELS_FILTER_ADD, labels, (label) ->
+        this.getContext().replaceContextMenu((menu) ->
         {
-            ColorFilter filter = this.clip.filters.addFilter(label.value);
+            for (Label<ColorFilterType> label : labels)
+            {
+                menu.action(Icons.ADD, label.title, () ->
+                {
+                    ColorFilter filter = this.clip.filters.addFilter(label.value);
 
-            this.changed();
-            this.selectFilter(filter);
-        }));
+                    this.changed();
+                    this.selectFilter(filter);
+                });
+            }
+        });
     }
 
     private void selectFilter(ColorFilter filter)
     {
-        this.filters.setCurrentDirect(filter);
+        this.filters.setCurrent(filter);
         this.filterFields.removeAll();
         this.filterFields.setVisible(filter != null);
         this.selectedType = filter == null ? null : filter.getType();
 
         if (filter != null)
         {
-            UIToggle enabled = this.bind(new UIToggle(UIKeys.CAMERA_PANELS_FILTER_ENABLED, null), filter.enabled);
+            UIToggle enabled = this.toggle(UIKeys.CAMERA_PANELS_FILTER_ENABLED, filter.enabled);
 
             this.filterFields.add(enabled);
             this.addParameter(UIKeys.CAMERA_PANELS_FILTER_STRENGTH, filter.strength);
@@ -185,7 +188,9 @@ public class UIFilterClip extends UIClip<FilterClip>
 
                     if (parameter.isColor())
                     {
-                        this.filterFields.add(UI.label(label), this.bind(new UIColor(), (ValueColor) filter.settings.get(parameter.id())));
+                        ValueColor value = (ValueColor) filter.settings.get(parameter.id());
+                        UIColor color = new UIColor((v) -> this.editor.editMultiple(value, (target) -> target.set(Color.rgba(v))));
+                        this.filterFields.add(UI.label(label), this.bind(color, () -> color.setColor(value.get().getARGBColor())));
                     }
                     else
                     {
@@ -196,12 +201,12 @@ public class UIFilterClip extends UIClip<FilterClip>
         }
 
         this.panels.resize();
-        this.filters.scrollCurrentIntoView();
+        this.filters.setCurrentScroll(filter);
     }
 
     private void addParameter(IKey label, ValueFloat value)
     {
-        UITrackpad input = this.bind(new UITrackpad(), value);
+        UITrackpad input = this.trackpad(value);
 
         input.increment(value.getId().equals("hue") || value.getId().equals("rotation") || value.getId().equals("resolution") ? 1D : 0.01D);
         this.filterFields.add(UI.label(label), input);
@@ -209,7 +214,6 @@ public class UIFilterClip extends UIClip<FilterClip>
 
     private void changed()
     {
-        UIFieldBinding.markTracksChanged(this.editor);
         this.refresh();
     }
 
@@ -250,18 +254,5 @@ public class UIFilterClip extends UIClip<FilterClip>
             UIFilterClip.this.changed();
         }
 
-        @Override
-        protected void onSelectionMoved()
-        {
-            UIFilterClip.this.selectFilter(this.getCurrentFirst());
-        }
-
-        @Override
-        public UIContextMenu createContextMenu(UIContext context)
-        {
-            UIFilterClip.this.selectFilter(CollectionUtils.getSafe(this.list, this.getIndexAtCursor(context)));
-
-            return super.createContextMenu(context);
-        }
     }
 }
