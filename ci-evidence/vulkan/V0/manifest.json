@@ -7,11 +7,12 @@
   "branch": "arena/8cb1e849-bbs",
   "audit_snapshot_commit": "ca97646ed318a19b29dc0237c8aa134b4289bba7",
   "source_workflow_run": {
-    "id": "49147942095",
-    "url": "https://github.com/maksummatat10-spec1231/bbs/actions/runs/49147942095",
-    "run_url_note": "Confirm actual repository URL/run before citing externally; run ID is preserved from prior CI log."
+    "id": "49149206262",
+    "url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49149206262",
+    "result": "success",
+    "workflow": "BBS FS client smoke test"
   },
-  "source_commit": "d74afe895b860bc49fe05acef1c3bbf2d771be5a",
+  "source_commit": "8dc91f66c403c5138f1fb798737eb89637db3d2c",
   "minecraft": "1.21.11",
   "mod": "BBS FS 2.7",
   "java": "21",
@@ -33,7 +34,7 @@
     "bytes": 412523
   },
   "result": "PASS for generic client startup/dashboard OpenGL smoke only; not Vulkan validation and not feature-specific acceptance.",
-  "visual_review": "Previously opened and visually inspected as dashboard in earlier session; this record is inherited from existing evidence, no new screenshot run during V0 inventory preparation.",
+  "visual_review": "OpenGL dashboard PNG visually inspected during this turn; client smoke run 49149206262 succeeded on the pinned source snapshot. This is generic dashboard evidence only.",
   "uncovered_scenarios": [
     "texture lifecycle/browser",
     "film render/filter pipeline",
