@@ -22,5 +22,5 @@
     "bytes": 37247
   },
   "renderer_is_vulkan": false,
-  "visual_review": "pending human inspection"
+  "visual_review": "reviewed: actor toggle and both CI replay rows are visible; OpenGL/llvmpipe only"
 }

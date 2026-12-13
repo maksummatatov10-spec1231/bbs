@@ -229,6 +229,15 @@ public class ColorFilterSemanticsTest
 
         near(pass.parameters()[0], 1F, "filter clip interpolated exposure parameter");
         near(pass.strength(), 0.75F, "filter clip combined animated clip strength with filter strength");
+
+        TestFilterClip restored = new TestFilterClip();
+        restored.fromData(clip.toData());
+        CameraClipContext restoredContext = new CameraClipContext();
+        restoredContext.setup(5, 5, 0F);
+        restored.applyAt(restoredContext);
+        Filter.Pass restoredPass = FilterClip.getFilters(restoredContext).get(0).passes.get(0);
+        near(restoredPass.parameters()[0], 1F, "serialized filter clip retained animated parameter track");
+        near(restoredPass.strength(), 0.75F, "serialized filter clip retained its animated strength track");
     }
 
     private static void near(float actual, float expected, String label)
