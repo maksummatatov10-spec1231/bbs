@@ -1,20 +1,28 @@
 package mchorse.bbs_mod.graphics;
 
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.systems.CommandEncoder;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.logging.LogUtils;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.texture.NativeImage;
-import net.minecraft.client.util.ScreenshotRecorder;
+import org.slf4j.Logger;
+
+import java.nio.ByteBuffer;
 
 /**
  * One pixel of the finished frame, for the interface to look at — what the colour picker's
  * eyedropper takes its colour from.
  *
  * <p>The interface in 1.21.11 is deferred: an element only records its draws, and the whole picture
- * is composited after the screen is done painting. The request is therefore answered after
- * composition using Minecraft's renderer-neutral framebuffer screenshot/readback API. This keeps
- * the picker independent of OpenGL framebuffer ids and {@code glReadPixels}.</p>
+ * is composited after the screen is done painting. The request is answered after composition using
+ * the device command encoder's one-pixel texture-to-buffer copy, so no OpenGL framebuffer id or
+ * {@code glReadPixels} is involved and the entire screen is not downloaded for a single sample.</p>
  */
 public class ScreenPixelProbe
 {
+    private static final Logger LOGGER = LogUtils.getLogger();
+
     private static int requestX = -1;
     private static int requestY = -1;
 
@@ -51,8 +59,9 @@ public class ScreenPixelProbe
 
         MinecraftClient client = MinecraftClient.getInstance();
         net.minecraft.client.gl.Framebuffer framebuffer = client.getFramebuffer();
+        GpuTexture color = framebuffer == null ? null : framebuffer.getColorAttachment();
 
-        if (framebuffer == null || framebuffer.getColorAttachment() == null)
+        if (color == null)
         {
             return;
         }
@@ -74,22 +83,43 @@ public class ScreenPixelProbe
         requestY = -1;
         readbackPending = true;
 
-        ScreenshotRecorder.takeScreenshot(framebuffer, (NativeImage image) ->
+        GpuBuffer readback = RenderSystem.getDevice().createBuffer(
+            () -> "bbs:eyedropper_pixel_readback",
+            GpuBuffer.USAGE_COPY_DST | GpuBuffer.USAGE_MAP_READ,
+            4L
+        );
+        CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
+
+        try
         {
-            try
+            encoder.copyTextureToBuffer(color, readback, 0L, () ->
             {
-                if (x < image.getWidth() && y < image.getHeight())
+                try (GpuBuffer.MappedView view = encoder.mapBuffer(readback, true, false))
                 {
-                    /* Screenshot images use top-left origin; the UI request uses GL bottom-left. */
-                    sample = image.getColorArgb(x, image.getHeight() - 1 - y) | 0xFF000000;
+                    ByteBuffer pixel = view.data();
+                    int r = pixel.get(0) & 0xFF;
+                    int g = pixel.get(1) & 0xFF;
+                    int b = pixel.get(2) & 0xFF;
+
+                    sample = 0xFF000000 | (r << 16) | (g << 8) | b;
                     sampled = true;
                 }
-            }
-            finally
-            {
-                image.close();
-                readbackPending = false;
-            }
-        });
+                catch (RuntimeException e)
+                {
+                    LOGGER.error("Could not map GPU pixel readback for eyedropper", e);
+                }
+                finally
+                {
+                    readback.close();
+                    readbackPending = false;
+                }
+            }, 0, x, height - 1 - y, 1, 1);
+        }
+        catch (RuntimeException e)
+        {
+            readback.close();
+            readbackPending = false;
+            LOGGER.error("Could not queue GPU pixel readback for eyedropper", e);
+        }
     }
 }
