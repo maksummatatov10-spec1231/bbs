@@ -3,10 +3,21 @@ package mchorse.bbs_mod.film.filters;
 import mchorse.bbs_mod.data.types.BaseType;
 import mchorse.bbs_mod.data.types.MapType;
 import mchorse.bbs_mod.data.types.StringType;
+import mchorse.bbs_mod.camera.clips.CameraClipContext;
+import mchorse.bbs_mod.camera.clips.misc.Filter;
+import mchorse.bbs_mod.camera.clips.misc.FilterClip;
+import mchorse.bbs_mod.camera.data.Position;
 import mchorse.bbs_mod.settings.values.numeric.ValueFloat;
 import mchorse.bbs_mod.utils.keyframes.AnimationEvaluator;
 import mchorse.bbs_mod.utils.keyframes.KeyframeChannel;
 import mchorse.bbs_mod.utils.keyframes.factories.KeyframeFactories;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** Semantic and serialization checks for the migrated film color-filter models. */
 public class ColorFilterSemanticsTest
@@ -14,9 +25,11 @@ public class ColorFilterSemanticsTest
     public static void main(String[] args)
     {
         checkParameterLayoutAndNeutralDefaults();
+        checkShaderTypeTableMatchesModels();
         checkNonFiniteInputsAreSafe();
         checkFilterListRoundTrip();
         checkAnimatedFilterParametersRoundTrip();
+        checkFilterClipProducesAnimatedPass();
         checkUnknownFilterSettingsSurviveRoundTrip();
 
         System.out.println("Color filter semantics: all checks passed");
@@ -60,6 +73,46 @@ public class ColorFilterSemanticsTest
             {
                 throw new AssertionError(type.id + " neutral active state was " + filter.isActive() + ", expected " + colorBased);
             }
+        }
+    }
+
+    private static void checkShaderTypeTableMatchesModels()
+    {
+        String shader;
+
+        try (var stream = ColorFilterSemanticsTest.class.getClassLoader().getResourceAsStream("assets/bbs/shaders/core/film_color.fsh"))
+        {
+            if (stream == null)
+            {
+                throw new AssertionError("film color shader resource is missing from the test runtime classpath");
+            }
+
+            shader = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+        }
+        catch (IOException e)
+        {
+            throw new AssertionError("could not read film color shader", e);
+        }
+
+        Set<Integer> shaderTypes = new HashSet<>();
+        Matcher matcher = Pattern.compile("FilterType\\s*==\\s*(\\d+)").matcher(shader);
+
+        while (matcher.find())
+        {
+            shaderTypes.add(Integer.parseInt(matcher.group(1)));
+        }
+
+        for (ColorFilterType type : ColorFilterType.values())
+        {
+            if (!shaderTypes.contains(type.shaderId))
+            {
+                throw new AssertionError(type.id + " shader id " + type.shaderId + " has no implementation branch");
+            }
+        }
+
+        if (!shader.contains("vec4 Parameters0") || !shader.contains("vec4 Parameters1"))
+        {
+            throw new AssertionError("shader parameter block no longer matches the two vec4 slots (8 floats)");
         }
     }
 
@@ -143,11 +196,54 @@ public class ColorFilterSemanticsTest
         near(restoredValue.get(), 2F, "nested filter animation evaluates after restoration");
     }
 
+    private static void checkFilterClipProducesAnimatedPass()
+    {
+        KeyframeFactories.setup();
+        TestFilterClip clip = new TestFilterClip();
+        clip.duration.set(10);
+        KeyframeChannel<Float> clipStrength = clip.strength.createTrack();
+        clipStrength.insert(0F, 0.5F);
+        clipStrength.insert(10F, 1.5F);
+        ColorFilter exposure = clip.filters.addFilter(ColorFilterType.EXPOSURE);
+        exposure.strength.set(0.75F);
+        ValueFloat parameter = (ValueFloat) exposure.settings.get("exposure");
+        KeyframeChannel<Float> parameterTrack = parameter.createTrack();
+        parameterTrack.insert(0F, 0F);
+        parameterTrack.insert(10F, 2F);
+
+        CameraClipContext context = (CameraClipContext) new CameraClipContext().setup(5, 5, 0F);
+        clip.applyAt(context);
+        var filterList = FilterClip.getFilters(context);
+
+        if (filterList.size() != 1 || filterList.get(0).passes.size() != 1)
+        {
+            throw new AssertionError("filter clip did not emit one active filter pass");
+        }
+
+        Filter.Pass pass = filterList.get(0).passes.get(0);
+
+        if (pass.type() != ColorFilterType.EXPOSURE.shaderId)
+        {
+            throw new AssertionError("filter clip emitted the wrong shader type");
+        }
+
+        near(pass.parameters()[0], 1F, "filter clip interpolated exposure parameter");
+        near(pass.strength(), 0.75F, "filter clip combined animated clip strength with filter strength");
+    }
+
     private static void near(float actual, float expected, String label)
     {
         if (!Float.isFinite(actual) || Math.abs(actual - expected) > 0.0001F)
         {
             throw new AssertionError(label + ": " + actual + " != " + expected);
+        }
+    }
+
+    private static final class TestFilterClip extends FilterClip
+    {
+        public void applyAt(CameraClipContext context)
+        {
+            this.applyClip(context, new Position());
         }
     }
 
