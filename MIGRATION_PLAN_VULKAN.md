@@ -92,7 +92,7 @@
 ## Текущий статус и ограничения
 
 - V0 завершён как inventory + generic OpenGL startup baseline; per-feature visual checks обязательны в migration slices V1–V5.
-- V1 начат: texture format descriptor отделён от GL enum mapping, начат semantic unit check; texture lifecycle/upload/consumer migration остаётся открытой и Vulkan acceptance не заявляется.
+- V1 начат: renderer-neutral `TextureFormat` descriptor отделён от GL enum mapping через `GlTextureFormat`; backend-independent semantic test добавлен в Gradle `check` и проходит в [CI build 49150655991](https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49150655991). Остальной texture lifecycle/upload/consumer path всё ещё GL-backed; Vulkan acceptance не заявляется.
 - В проекте уже есть ранние backend-neutral targets/bridge (`OffscreenTarget`, `GpuTextureBridge`, часть picker/form GPU render-pass пути), но они не покрывают все потребители BBS texture/framebuffer API.
 - Обычный screenshot path и throttled eyedropper path используют API Minecraft и проходят текущий software-OpenGL smoke. Arbitrary BBS texture capture, video PBO/readback, legacy texture lifecycle, custom FBO/renderbuffer, parts of `BBSRendering` и Iris/PBR wrappers остаются незакрытыми.
 - Текущие GitHub runners запускали Xvfb + Mesa llvmpipe/OpenGL; они не доказывают поддержку VulkanMod.

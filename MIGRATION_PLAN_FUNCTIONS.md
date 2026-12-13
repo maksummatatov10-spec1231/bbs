@@ -96,7 +96,7 @@
 ## Текущий статус
 
 - F0 завершён; полный audit и перенос **ещё не завершены**.
-- F1 начат: реализуется first candidate из upstream 26.3 — перенос `actor` toggle из replay properties в панель replay list. Feature-specific UI/runtime acceptance ожидает CI client scenario; не считать перенос принятым до проверки.
+- F1 начат: candidate из upstream 26.3 `actor` toggle перемещён из replay properties в панель replay list; переключатель действует на все выбранные replay. [CI build 49150655991](https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49150655991) и [client startup smoke 49150133453](https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49150133453) на изменённом коде прошли; отдельный feature screenshot/interaction assertion ещё нужен до принятия этого candidate.
 - Есть отдельные ранее сделанные переносы по replay/timeline/filter и client-test harness; точные детали/ограничения остаются в `JAR_ANALYSIS.md`.
 - Latest dashboard smoke показывает только запуск и BBS FS dashboard. Pixel-probe sample дополнительно сравнивается с тем же пикселем screenshot; это проверяет один GPU readback path, не полный набор UI-функций.
 - Known explicit audit item: actor-toggle расположение в replay UI отличается. Film/chroma runtime-проверки, остальные feature clusters и финальная матрица ещё требуют закрытия.
