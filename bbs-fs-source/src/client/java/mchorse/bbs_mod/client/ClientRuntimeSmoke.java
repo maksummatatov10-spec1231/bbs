@@ -145,6 +145,20 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             started = false;
             dashboardOpenedAtTick = 0;
 
+            if (scenario.equals(COLOR_FILTER_SCENARIO))
+            {
+                /* First-run onboarding can replace the dashboard after the smoke fixture was set up. */
+                colorFilterScenarioSetup = false;
+                colorFilterBaselineRequested = false;
+                colorFilterEnabled = false;
+                colorFilterRenderCount = 0;
+                colorFilterRenderedTypes.clear();
+                colorFilterFinalCaptureReady = false;
+                colorFilterContext = null;
+                colorFilterClip = null;
+                colorFilterPanel = null;
+            }
+
             return;
         }
 
