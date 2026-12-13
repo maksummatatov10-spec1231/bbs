@@ -198,6 +198,15 @@ public class UIDashboard extends UIBaseMenu
     public void copyCurrentEntityCamera()
     {
         Entity cameraEntity = MinecraftClient.getInstance().getCameraEntity();
+
+        /* The dashboard is also reachable from title/login screens and from automation before a world
+         * has spawned its camera entity. Keep the default orbit camera in that case; opening the UI
+         * must not depend on a player/world being present. */
+        if (cameraEntity == null)
+        {
+            return;
+        }
+
         Vec3d eyePos = cameraEntity.getEyePos();
         Camera camera = new Camera();
 

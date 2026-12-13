@@ -12,6 +12,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: bbs-client-smoke-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   client-smoke:
     runs-on: ubuntu-latest
