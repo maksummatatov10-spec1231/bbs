@@ -1,0 +1,301 @@
+{
+  "schema_version": 1,
+  "snapshot": {
+    "repository": "maksummatatov10-spec1231/bbs",
+    "branch": "arena/8cb1e849-bbs",
+    "source_commit": "ca97646ed318a19b29dc0237c8aa134b4289bba7",
+    "target": "BBS FS 2.7 / Minecraft 1.21.11",
+    "scan_root": "bbs-fs-source/src/client/java/mchorse/bbs_mod",
+    "scan_method": "line-based token family regex; exact method documented in VULKAN_GL_INVENTORY.md",
+    "direct_token_lines": 217,
+    "files_with_direct_tokens": 24,
+    "gl_import_lines": 53,
+    "files_with_gl_imports": 25,
+    "caveat": "Heuristic line count, not semantic call count; misses implicit handles, wrappers and abstract API boundaries."
+  },
+  "subsystems": [
+    {
+      "id": "texture-lifecycle-upload-sampling",
+      "priority": "P0",
+      "status": "open",
+      "primary_files": [
+        "graphics/texture/Texture.java",
+        "graphics/texture/TextureManager.java",
+        "graphics/texture/TextureFormat.java",
+        "graphics/texture/AnimatedTexture.java",
+        "ui/dashboard/textures/data/TextureLayer.java"
+      ],
+      "callers": [
+        "ui/textures/UITextureBrowser.java",
+        "ui/film/UIFilmPreview.java",
+        "ui/film/UIFilmPanel.java",
+        "ui/film/UIImageRenderer.java",
+        "forms/renderers/ModelFormRenderer.java",
+        "particles/vanilla/VanillaParticlePreview.java",
+        "utils/iris/IrisUtils.java"
+      ],
+      "known_edges": [
+        "TextureManager creates/owns Texture instances and variants",
+        "Texture.id int is passed to Batcher2D, screenshot/video export and Iris tracking",
+        "AnimatedTexture and TextureLayer update uploaded pixels"
+      ],
+      "replacement": "Device-owned GpuTexture, typed view/sampler/identifier, CommandEncoder upload/update; eliminate raw integer GL IDs",
+      "evidence_needed": [
+        "load/update/reload/delete",
+        "alpha and format fixtures",
+        "mipmap/filter/wrap modes",
+        "animated texture UI/runtime screenshot"
+      ]
+    },
+    {
+      "id": "legacy-framebuffer-renderbuffer-composition",
+      "priority": "P0",
+      "status": "open",
+      "primary_files": [
+        "graphics/Framebuffer.java",
+        "graphics/Renderbuffer.java",
+        "client/BBSRendering.java",
+        "graphics/FormFramebuffer.java"
+      ],
+      "callers": [
+        "forms/renderers/FramebufferFormRenderer.java",
+        "graphics/ModelPreviewRenderer.java",
+        "forms/renderers/ModelFormRenderer.java",
+        "ui/film/UIFilmPreview.java",
+        "video/WorldVideoExportSession.java"
+      ],
+      "known_edges": [
+        "BBSRendering creates capture FBOs and blits color",
+        "Framebuffer attaches Texture/Renderbuffer and directly sets viewport",
+        "FormFramebuffer exports a GlTexture integer ID"
+      ],
+      "replacement": "Engine GPU render targets/attachments plus CommandEncoder render/copy passes; resize, depth/stencil and composition tests",
+      "evidence_needed": [
+        "form/model offscreen render",
+        "film composition",
+        "resize and restore"
+      ]
+    },
+    {
+      "id": "readback-and-pixel-pack",
+      "priority": "P0",
+      "status": "open",
+      "primary_files": [
+        "graphics/PixelPackState.java",
+        "utils/ScreenshotRecorder.java",
+        "graphics/texture/Texture.java",
+        "client/BBSRendering.java",
+        "ui/utils/StencilFormFramebuffer.java",
+        "forms/renderers/utils/FramebufferDebug.java"
+      ],
+      "callers": [
+        "graphics/ScreenPixelProbe.java",
+        "ui/film/UIFilmPreview.java",
+        "utils/VideoRecorder.java",
+        "ui/dashboard/textures/UIPixelsEditor.java"
+      ],
+      "known_edges": [
+        "ScreenPixelProbe already uses vanilla framebuffer screenshot API",
+        "ScreenshotRecorder custom texture overload uses glGetTexImage",
+        "Stencil picker reads 1-pixel and region data through glReadPixels",
+        "FramebufferDebug attaches GL texture and reads diagnostics"
+      ],
+      "replacement": "Renderer screenshot/native image or explicit GPU copy-to-buffer contract with format, row pitch and synchronization",
+      "evidence_needed": [
+        "pixel matches screenshot coordinates",
+        "texture export orientation/channel order",
+        "picker point/region readback and state restoration"
+      ]
+    },
+    {
+      "id": "video-recording-pbo-readback",
+      "priority": "P0",
+      "status": "open",
+      "primary_files": [
+        "utils/VideoRecorder.java",
+        "client/BBSRendering.java"
+      ],
+      "callers": [
+        "ui/film/UIFilmRecorder.java",
+        "ui/film/UIFilmPreview.java",
+        "ui/film/FilmQueueExporter.java",
+        "film/WorldVideoExportSession.java"
+      ],
+      "known_edges": [
+        "VideoRecorder uses GL_PIXEL_PACK_BUFFER, glGetTexImage, map/unmap",
+        "BBSRendering passes integer texture IDs and dimensions",
+        "caller graph includes still-image and queued export paths"
+      ],
+      "replacement": "GPU copy/readback buffer, synchronization/fence, deterministic frame queue; typed texture input",
+      "evidence_needed": [
+        "short exported clip",
+        "frame count/order/duration",
+        "format/orientation and cancellation"
+      ]
+    },
+    {
+      "id": "stencil-form-picker-hover",
+      "priority": "P0",
+      "status": "open",
+      "primary_files": [
+        "ui/utils/StencilFormFramebuffer.java",
+        "ui/film/controller/FilmStencilPicker.java",
+        "ui/utils/Gizmo.java"
+      ],
+      "callers": [
+        "forms/renderers/ModelFormRenderer.java",
+        "forms/renderers/FramebufferFormRenderer.java",
+        "ui/film/UIFilmController.java"
+      ],
+      "known_edges": [
+        "renderer writes object/bone IDs to offscreen target",
+        "picker reads one pixel or rectangular selection region",
+        "hover targets are composited into editor UI"
+      ],
+      "replacement": "GPU typed target and renderer-neutral readback; preserve depth/occlusion and ID packing",
+      "evidence_needed": [
+        "select correct form/bone",
+        "hover outline",
+        "occlusion and region boundaries"
+      ]
+    },
+    {
+      "id": "form-overlays-blend-scissor",
+      "priority": "P1",
+      "status": "open",
+      "primary_files": [
+        "forms/renderers/FramebufferFormRenderer.java",
+        "forms/renderers/utils/FormOverlay.java",
+        "forms/renderers/StructureFormRenderer.java"
+      ],
+      "callers": [
+        "film/BaseFilmController.java",
+        "forms/renderers/ModelFormRenderer.java",
+        "forms/renderers/FramebufferFormRenderer.java"
+      ],
+      "known_edges": [
+        "GL blend/scissor state calls around form/overlay rendering",
+        "FormOverlay has raw texture state/update paths"
+      ],
+      "replacement": "RenderPipeline or GPU facade with explicit blend/scissor/depth state",
+      "evidence_needed": [
+        "alpha composite and nested state restoration"
+      ]
+    },
+    {
+      "id": "debug-framebuffer-readback",
+      "priority": "P1",
+      "status": "open",
+      "primary_files": [
+        "forms/renderers/utils/FramebufferDebug.java"
+      ],
+      "callers": [
+        "forms/renderers/FramebufferFormRenderer.java",
+        "forms/renderers/ModelFormRenderer.java"
+      ],
+      "known_edges": [
+        "high direct token count largely diagnostic",
+        "raw read-FBO attach/readPixels and reflective GL/Iris cached-state inspection"
+      ],
+      "replacement": "Optional diagnostics adapter over engine GPU API; no perturbation of active render state",
+      "evidence_needed": [
+        "debug capture does not alter subsequent rendered frame"
+      ]
+    },
+    {
+      "id": "adopted-gpu-texture-interop",
+      "priority": "P0",
+      "status": "open",
+      "primary_files": [
+        "graphics/texture/AdoptedTexture.java",
+        "graphics/FormFramebuffer.java",
+        "graphics/ModelPreviewRenderer.java",
+        "ui/utils/StencilFormFramebuffer.java"
+      ],
+      "callers": [
+        "client/render/picker/BBSPickerRenderer.java",
+        "client/render/picker/PickingReplay.java",
+        "ui/framework/elements/input/multilink/UIMultiLinkEditor.java",
+        "ui/dashboard/textures/UIPixelsEditor.java"
+      ],
+      "known_edges": [
+        "AdoptedTexture subclasses GlTexture/GlTextureView",
+        "multiple consumers call getGlId/getGlTextureView or pass Texture.id to Batcher2D",
+        "GPU bridge exists but does not remove all raw-id assumptions"
+      ],
+      "replacement": "Typed GPU view/sampler/identifier and explicit ownership/lifetime; no GlTexture casts",
+      "evidence_needed": [
+        "render with non-GL implementation or VulkanMod target",
+        "ownership/deletion correctness"
+      ]
+    },
+    {
+      "id": "iris-pbr-interop",
+      "priority": "P1",
+      "status": "open",
+      "primary_files": [
+        "utils/iris/IrisUtils.java",
+        "utils/iris/IrisPbrConstLoader.java",
+        "utils/iris/IrisTextureWrapper.java"
+      ],
+      "callers": [
+        "graphics/texture/TextureManager.java",
+        "Iris TextureTracker / PBRTextureManager integration"
+      ],
+      "known_edges": [
+        "PBR trackers keyed by raw texture IDs",
+        "wrappers expose Texture.id and query vanilla GL texture state"
+      ],
+      "replacement": "Isolated optional integration API using stable resource identity/material views",
+      "evidence_needed": [
+        "with Iris and without Iris",
+        "PBR representative scene under target backend"
+      ]
+    },
+    {
+      "id": "ui-model-image-picker-texture-consumers",
+      "priority": "P1",
+      "status": "open",
+      "primary_files": [
+        "ui/model_editor/UIModelEditorRenderer.java",
+        "ui/framework/elements/utils/UIModelRenderer.java",
+        "ui/film/UIImageRenderer.java",
+        "ui/film/UIChalkboard.java",
+        "ui/textures/UITextureInfoPanel.java",
+        "video/VideoPlayer.java"
+      ],
+      "callers": [
+        "model editor",
+        "film preview and image clips",
+        "texture dashboard and video playback"
+      ],
+      "known_edges": [
+        "fixed-function toggles or raw IDs remain at consumers even if producer becomes neutral",
+        "overlaps texture lifecycle and adopted texture groups"
+      ],
+      "replacement": "RenderPipeline/DrawContext with typed texture views and GPU update API",
+      "evidence_needed": [
+        "feature screenshots for model, film/image, texture dashboard and video"
+      ]
+    }
+  ],
+  "evidence": {
+    "screenshot": "ci-evidence/vulkan/V0/dashboard-opengl-854x480.png",
+    "sha256": "672d0209fe35293045b4a71a715dcf6971d79be3ca70dda9703e31688f1ff991",
+    "width": 854,
+    "height": 480,
+    "bytes": 412523,
+    "source_workflow_run_id": "49147942095",
+    "source_commit": "d74afe895b860bc49fe05acef1c3bbf2d771be5a",
+    "backend": "OpenGL via Xvfb + Mesa llvmpipe (LIBGL_ALWAYS_SOFTWARE=1)",
+    "meaning": "generic dashboard/startup baseline only",
+    "vulkan_proof": false,
+    "feature_specific_baselines_captured": false
+  },
+  "completion_gates": [
+    "caller graph complete and reviewed",
+    "feature-specific OpenGL baselines/screenshots stored and visually reviewed",
+    "repeat source scan plus implicit API/handle review",
+    "actual Vulkan runtime proof is later V6; never infer it from OpenGL smoke"
+  ]
+}

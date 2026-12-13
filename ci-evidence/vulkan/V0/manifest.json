@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "stage": "V0",
+  "status": "in_progress",
+  "captured_at_utc": "2026-12-13",
+  "repository": "maksummatatov10-spec1231/bbs",
+  "branch": "arena/8cb1e849-bbs",
+  "audit_snapshot_commit": "ca97646ed318a19b29dc0237c8aa134b4289bba7",
+  "source_workflow_run": {
+    "id": "49147942095",
+    "url": "https://github.com/maksummatat10-spec1231/bbs/actions/runs/49147942095",
+    "run_url_note": "Confirm actual repository URL/run before citing externally; run ID is preserved from prior CI log."
+  },
+  "source_commit": "d74afe895b860bc49fe05acef1c3bbf2d771be5a",
+  "minecraft": "1.21.11",
+  "mod": "BBS FS 2.7",
+  "java": "21",
+  "renderer": {
+    "api": "OpenGL",
+    "implementation": "Mesa llvmpipe via Xvfb",
+    "environment": [
+      "LIBGL_ALWAYS_SOFTWARE=1",
+      "GALLIUM_DRIVER=llvmpipe"
+    ],
+    "vulkan": false
+  },
+  "scenario": "Existing generic BBS dashboard client smoke; does not exercise every graphics subsystem.",
+  "screenshot": {
+    "path": "ci-evidence/vulkan/V0/dashboard-opengl-854x480.png",
+    "sha256": "672d0209fe35293045b4a71a715dcf6971d79be3ca70dda9703e31688f1ff991",
+    "width": 854,
+    "height": 480,
+    "bytes": 412523
+  },
+  "result": "PASS for generic client startup/dashboard OpenGL smoke only; not Vulkan validation and not feature-specific acceptance.",
+  "visual_review": "Previously opened and visually inspected as dashboard in earlier session; this record is inherited from existing evidence, no new screenshot run during V0 inventory preparation.",
+  "uncovered_scenarios": [
+    "texture lifecycle/browser",
+    "film render/filter pipeline",
+    "model editor",
+    "form/framebuffer renderer",
+    "stencil picker and hover",
+    "video recording/export",
+    "Iris/PBR",
+    "window resize",
+    "debug/readback"
+  ]
+}
