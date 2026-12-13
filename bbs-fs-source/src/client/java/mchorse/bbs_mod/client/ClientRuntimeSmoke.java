@@ -701,7 +701,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             double meanChannelDifference = differenceSum / (samples * 3.0);
             double changedShare = changed / (double) samples;
 
-            if (meanChannelDifference < 0.75 || changedShare < 0.01)
+            if (meanChannelDifference < 2.5 || changedShare < 0.10)
             {
                 fail(String.format("Isolated %s output was not visible: mean channel delta %.2f, changed sample share %.1f%%",
                     type.id, meanChannelDifference, changedShare * 100));
