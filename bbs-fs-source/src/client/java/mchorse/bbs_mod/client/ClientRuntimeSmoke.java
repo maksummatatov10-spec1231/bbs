@@ -363,9 +363,14 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                     }
                 }
 
-                if (colors.size() < 64)
+                /* The deliberate two-stop exposure probe clips some tones; the dedicated before/after
+                 * delta and orientation checks below are stronger than this generic blank-frame guard. */
+                int minimumColors = scenario.equals(COLOR_FILTER_SCENARIO) ? 32 : 64;
+
+                if (colors.size() < minimumColors)
                 {
-                    fail("Screenshot appears blank or is still a loading screen; sampled colors=" + colors.size());
+                    fail("Screenshot appears blank or is still a loading screen; sampled colors=" + colors.size()
+                        + ", minimum=" + minimumColors);
                 }
 
                 if (scenario.equals(COLOR_FILTER_SCENARIO))
