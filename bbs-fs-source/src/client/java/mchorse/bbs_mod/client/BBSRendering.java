@@ -14,6 +14,8 @@ import mchorse.bbs_mod.camera.controller.PlayCameraController;
 import mchorse.bbs_mod.api.events.ModelBlockEntityUpdateCallback;
 import mchorse.bbs_mod.client.renderer.MorphRenderer;
 import mchorse.bbs_mod.film.BaseFilmController;
+import mchorse.bbs_mod.film.FirstPersonFilmController;
+import mchorse.bbs_mod.film.FilmColorRenderer;
 import mchorse.bbs_mod.film.WorldFilmController;
 import mchorse.bbs_mod.forms.FormRenderLast;
 import mchorse.bbs_mod.forms.renderers.utils.RecolorVertexConsumer;
@@ -590,6 +592,7 @@ public class BBSRendering
 
         if (!customSize)
         {
+            FilmColorRenderer.render(getViewedClipContext());
             renderingWorld = false;
 
             return;
@@ -613,7 +616,41 @@ public class BBSRendering
             }
         }
 
+        FilmColorRenderer.render(getViewedClipContext());
         renderingWorld = false;
+    }
+
+    /** The timeline whose filters belong to the frame currently on screen. */
+    private static CameraClipContext getViewedClipContext()
+    {
+        UIBaseMenu menu = UIScreen.getCurrentMenu();
+
+        if (menu instanceof UIDashboard dashboard && dashboard.getPanels().panel instanceof UIFilmPanel panel)
+        {
+            return panel.getRunner().getContext();
+        }
+
+        if (BBSModClient.getCameraController().getCurrent() instanceof CameraWorkCameraController controller)
+        {
+            return controller.getContext();
+        }
+
+        if (BBSModClient.getFilms() != null)
+        {
+            List<BaseFilmController> controllers = BBSModClient.getFilms().getControllers();
+
+            for (int i = controllers.size() - 1; i >= 0; i--)
+            {
+                BaseFilmController controller = controllers.get(i);
+
+                if (controller instanceof FirstPersonFilmController firstPerson && firstPerson.film.hasFirstPerson())
+                {
+                    return firstPerson.getContext();
+                }
+            }
+        }
+
+        return null;
     }
 
     public static void onRenderBeforeScreen()

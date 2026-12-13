@@ -128,6 +128,13 @@ public class UIKeys
     public static final IKey CAMERA_PANELS_EXPRESSION = L10n.lang("bbs.ui.camera.panels.expression");
     public static final IKey CAMERA_PANELS_FACTOR = L10n.lang("bbs.ui.camera.panels.factor");
     public static final IKey CAMERA_PANELS_FACTOR_TOOLTIP = L10n.lang("bbs.ui.camera.panels.factor_tooltip");
+    public static final IKey CAMERA_PANELS_FILTER_ADD = L10n.lang("bbs.ui.camera.panels.filter.add");
+    public static final IKey CAMERA_PANELS_FILTER_DESCRIPTION = L10n.lang("bbs.ui.camera.panels.filter.description");
+    public static final IKey CAMERA_PANELS_FILTER_DUPLICATE = L10n.lang("bbs.ui.camera.panels.filter.duplicate");
+    public static final IKey CAMERA_PANELS_FILTER_ENABLED = L10n.lang("bbs.ui.camera.panels.filter.enabled");
+    public static final IKey CAMERA_PANELS_FILTER_RESET = L10n.lang("bbs.ui.camera.panels.filter.reset");
+    public static final IKey CAMERA_PANELS_FILTER_STRENGTH = L10n.lang("bbs.ui.camera.panels.filter.strength");
+    public static final IKey CAMERA_PANELS_FILTER_UNKNOWN = L10n.lang("bbs.ui.camera.panels.filter.unknown");
     public static final IKey CAMERA_PANELS_FOCUS_DISTANCE = L10n.lang("bbs.ui.camera.panels.focus_distance");
     public static final IKey CAMERA_PANELS_FORWARD = L10n.lang("bbs.ui.camera.panels.forward");
     public static final IKey CAMERA_PANELS_FORWARD_TOOLTIP = L10n.lang("bbs.ui.camera.panels.forward_tooltip");

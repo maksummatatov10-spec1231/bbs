@@ -21,6 +21,7 @@ import mchorse.bbs_mod.actions.types.item.UseItemActionClip;
 import mchorse.bbs_mod.camera.clips.misc.AudioClientClip;
 import mchorse.bbs_mod.camera.clips.misc.CurveClientClip;
 import mchorse.bbs_mod.camera.clips.misc.ImageClip;
+import mchorse.bbs_mod.camera.clips.misc.FilterClip;
 import mchorse.bbs_mod.camera.clips.misc.SubtitleClip;
 import mchorse.bbs_mod.camera.clips.misc.TrackerClientClip;
 import mchorse.bbs_mod.camera.clips.misc.VideoClientClip;
@@ -66,6 +67,7 @@ import mchorse.bbs_mod.ui.film.clips.actions.UIReleaseUseItemActionClip;
 import mchorse.bbs_mod.ui.film.clips.actions.UISwipeActionClip;
 import mchorse.bbs_mod.ui.film.clips.actions.UIUseBlockItemActionClip;
 import mchorse.bbs_mod.ui.film.clips.actions.UIUseItemActionClip;
+import mchorse.bbs_mod.ui.film.clips.UIFilterClip;
 import mchorse.bbs_mod.ui.film.clips.widgets.UIEnvelope;
 import mchorse.bbs_mod.ui.film.clips.widgets.UIPlacement;
 import mchorse.bbs_mod.ui.forms.editors.panels.widgets.UIItemStack;
@@ -132,6 +134,7 @@ public abstract class UIClip <T extends Clip> extends UIElement
         register(VideoClientClip.class, UIVideoClip::new);
         register(SubtitleClip.class, UISubtitleClip::new);
         register(ImageClip.class, UIImageClip::new);
+        register(FilterClip.class, UIFilterClip::new);
         register(CurveClientClip.class, UICurveClip::new);
         register(DollyZoomClip.class, UIDollyZoomClip::new);
 
