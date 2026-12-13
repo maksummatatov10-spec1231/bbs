@@ -8,6 +8,7 @@ import mchorse.bbs_mod.settings.values.numeric.ValueFloat;
 import mchorse.bbs_mod.utils.clips.Clip;
 import mchorse.bbs_mod.utils.clips.ClipContext;
 
+import java.util.List;
 public class FilterClip extends CameraClip
 {
     private static final String FILTERS_KEY = "color_filters";
