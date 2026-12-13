@@ -207,6 +207,9 @@ jobs:
                   runtime_log,
               )
           ]
+          check_types = [check['type'] for check in branch_visual_checks]
+          if sorted(check_types) != sorted(filter_types) or len(check_types) != len(set(check_types)):
+              raise SystemExit(f"Expected exactly one visual metric per filter type, got {check_types}")
           data = {
               'schema_version': 1,
               'scope': 'each active ColorFilter shader branch isolated in a real film-editor timeline runner, individually captured as OpenGL evidence, and rendered over the composed client frame; synthetic CI film data, not a Vulkan or upstream-reference comparison',
