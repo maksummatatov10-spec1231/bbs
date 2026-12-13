@@ -86,7 +86,7 @@ public class ScreenPixelProbe
         GpuBuffer readback = RenderSystem.getDevice().createBuffer(
             () -> "bbs:eyedropper_pixel_readback",
             GpuBuffer.USAGE_COPY_DST | GpuBuffer.USAGE_MAP_READ,
-            4L
+            256L
         );
         CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
 
