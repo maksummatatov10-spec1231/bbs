@@ -2,6 +2,9 @@ name: Build BBS FS 1.21.11
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - arena/8cb1e849-bbs
 
 permissions:
   contents: read
