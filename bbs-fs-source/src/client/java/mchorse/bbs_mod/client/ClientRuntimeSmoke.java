@@ -469,7 +469,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
 
         switch (type)
         {
-            case EXPOSURE -> setFloat(filter, "exposure", 0.35F);
+            case EXPOSURE -> setFloat(filter, "exposure", 1F);
             case BRIGHTNESS_CONTRAST ->
             {
                 setFloat(filter, "brightness", 0.08F);
@@ -582,9 +582,13 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
         }
 
         colorFilterRenderCount++;
-        colorFilterRenderedTypes.add(expectedType.shaderId);
-        System.out.println("[BBS client smoke] PASS: film timeline rendered isolated " + expectedType.id
-            + " shader pass (" + colorFilterRenderedTypes.size() + "/" + ColorFilterType.values().length + ")");
+        boolean newTypeRendered = colorFilterRenderedTypes.add(expectedType.shaderId);
+
+        if (newTypeRendered)
+        {
+            System.out.println("[BBS client smoke] PASS: film timeline rendered isolated " + expectedType.id
+                + " shader pass (" + colorFilterRenderedTypes.size() + "/" + ColorFilterType.values().length + ")");
+        }
 
         if (colorFilterRenderedTypes.size() == ColorFilterType.values().length)
         {
