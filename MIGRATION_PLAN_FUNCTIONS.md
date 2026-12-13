@@ -36,7 +36,7 @@
 - chroma block directional shade;
 - положение actor toggle в replay UI.
 
-Предварительные пометки из `JAR_ANALYSIS.md` — только гипотезы до runtime-проверки: некоторые функции перенесены ранее; waveform sampling, zoom редакторов и часть addon API уже имеют FS-эквиваленты; chroma shade выглядит реализованным в модели; actor-toggle placement отличается; filter/shutter и часть рендерных изменений требуют функциональной проверки.
+Предварительные пометки из `JAR_ANALYSIS.md` — только гипотезы до runtime-проверки: некоторые функции перенесены ранее; waveform sampling, zoom редакторов и часть addon API уже имеют FS-эквиваленты; chroma shade выглядит реализованным в модели; actor-toggle candidate перенесён и прошёл отдельный interaction/screenshot smoke, но остальные filter/shutter и рендерные изменения требуют функциональной проверки.
 
 **Проверка/артефакт:** для каждой строки — тест реального действия в клиенте; скриншоты до/после либо подтверждающий экран/таймлайн. Для сериализации — тест round-trip плюс screenshot соответствующего редактора.
 
@@ -96,7 +96,7 @@
 ## Текущий статус
 
 - F0 завершён; полный audit и перенос **ещё не завершены**.
-- F1 начат: candidate из upstream 26.3 `actor` toggle перемещён из replay properties в панель replay list; переключатель действует на все выбранные replay. [CI build 49150655991](https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49150655991) и [client startup smoke 49150133453](https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49150133453) на изменённом коде прошли; отдельный feature screenshot/interaction assertion ещё нужен до принятия этого candidate.
+- F1 начат: candidate из upstream 26.3 `actor` toggle перемещён из replay properties в панель replay list; отдельный клиентский сценарий проверил выбор двух replay, переключение их actor off/on, сохранение actor-pickup и screenshot. Run [49154351882](https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49154351882) прошёл; evidence/manifest: [`ci-evidence/functions/F1/actor-toggle-manifest.json`](ci-evidence/functions/F1/actor-toggle-manifest.json). Скриншот просмотрен: toggle и обе тестовые строки видны. Это закрывает только actor-toggle candidate, не все отличия этапа F1.
 - Есть отдельные ранее сделанные переносы по replay/timeline/filter и client-test harness; точные детали/ограничения остаются в `JAR_ANALYSIS.md`.
 - Latest dashboard smoke показывает только запуск и BBS FS dashboard. Pixel-probe sample дополнительно сравнивается с тем же пикселем screenshot; это проверяет один GPU readback path, не полный набор UI-функций.
-- Known explicit audit item: actor-toggle расположение в replay UI отличается. Film/chroma runtime-проверки, остальные feature clusters и финальная матрица ещё требуют закрытия.
+- Known remaining items: runtime-проверки film filters/chroma shading, остальные feature clusters и финальная матрица F1 ещё требуют закрытия; actor-toggle candidate проверен как отдельный срез, см. F1 manifest.
