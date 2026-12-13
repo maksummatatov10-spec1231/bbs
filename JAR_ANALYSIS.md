@@ -87,7 +87,7 @@
 - Исправление возможной утечки listener-ов `221ef25f8` адаптировано к жизненному циклу панели FS: `BaseValue.removePostCallback` добавлен, а `UIFilmPanel` присоединяет callback при открытии и снимает при закрытии dashboard.
 - Успешная сборка после добавления редактора и render-пути фильтров: GitHub Actions run [49091603721](https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49091603721), SHA `3050fae`. JAR `bbs-fs-2.7-1.21.11.jar` (9,331,546 байт, SHA-256 `2d87a490afb47213468d848e61da54f042d72744d3714b5fee4837ecfa24059f`). Ранее неуспешные сборки из-за расхождений UI/value API были исправлены; успешный run подтверждает компиляцию, не поведение Minecraft.
 - Начат перенос timeline color filters: зарегистрирован `FilterClip`, добавлены фильтр-модели/UI и EN/RU локализации; подключены фильтры в этапе после отрисовки мира и добавлены шейдеры Exposure, Brightness/Contrast, Hue/Saturation, Temperature/Tint, Levels, Vibrance, Fish Eye, Chromatic Aberration, Colorize, Bloom, Vignette и Pixelize. `OffscreenTarget` получил `COPY_DST`, требуемый копированию кадра для ping-pong. Требуется клиентский runtime-тест: запуск игры в окружении не выполнялся.
-- Перенос фильтров ещё не эквивалентен upstream: в FS нет используемого 26.3 `AnimationEvaluator`/треков на filter-параметрах, поэтому отдельная keyframe-анимация strength/параметров пока не перенесена; Bloom сейчас сделан однопроходным 5×5 glow, а не исходным multilevel downsample/upsample. Эти пробелы и оставшийся полный аудит должны быть устранены до заявления о завершении.
+- В FS нет используемого 26.3 `AnimationEvaluator`/треков на filter-параметрах, поэтому отдельная keyframe-анимация strength/параметров пока не перенесена. Однопроходный bloom был заменён GPU-пирамидой с 13-tap Karis prefilter/downsample, tent upsample/combine и linear-light composite по алгоритму `film_bloom.fsh` 26.3; компиляция этой редакции и runtime-эквивалентность пока не проверены.
 - Полный аудит остальных функциональных различий BBS 2.5/2.6 и FS 2.7 и их перенос остаются незавершёнными; исходный JAR 26.3 по-прежнему не используется как бинарный патч.
 
 ### Актуальная сверка истории 2.5 → BBS 26.3
@@ -97,7 +97,7 @@
 | Upstream-функция | Состояние FS 2.7 |
 |---|---|
 | Vignette / Pixelize | Добавлены в типы/редактор и шейдер; компиляция прошла. |
-| Bloom | Фильтр подключён, но текущая 5×5 glow-аппроксимация не совпадает с upstream multilevel bloom. |
+| Bloom | Реализована многоуровневая 13-tap/Karis downsample + tent upsample пирамида по алгоритму upstream; требуется build и runtime-сверка в Minecraft. |
 | Отдельная анимация параметров фильтра | Не перенесена: embedded keyframe tracks upstream отсутствуют в value model FS. |
 | Вертикальный zoom клипов, additive Shift-selection | Перенесены ранее в UIClips. |
 | Waveform sampling/coloring | Фикс из upstream не нужен буквально: FS использует WaveformEnvelope с оконной выборкой. |
@@ -114,7 +114,7 @@
 - GitHub-проект [xCollateral/VulkanMod](https://github.com/xCollateral/VulkanMod) описывает Vulkan renderer, заменяющий renderer Minecraft; release [0.6.0](https://github.com/xCollateral/VulkanMod/releases/tag/0.6.0) включает исправление для Minecraft 1.21.11. Это отдельный client renderer/mod, а не переключатель API внутри BBS. Для реальной поддержки потребуется убрать raw OpenGL-доступы BBS и перенести texture/framebuffer/readback/video paths на абстракции, совместимые с этим рендерером, затем проверить каждый путь на Vulkan runtime.
 - Статический поиск по FS-исходникам нашёл 262 совпадения прямых GL import/call-паттернов в 26 файлах (244 из них — импорты/символы OpenGL). Наиболее крупные backend-зависимости — `Texture`/`TextureManager`, `Framebuffer`/`Renderbuffer`, `VideoRecorder`, `ScreenshotRecorder`, `StencilFormFramebuffer`, `ScreenPixelProbe`, `BBSRendering` и Iris PBR wrappers. Полного Vulkan-переноса нет.
 - В sandbox нет Java runtime, установленного Minecraft/launcher, графического дисплея, `/dev/dri`/Vulkan device или сохранённой авторизованной игровой сессии. Сетевой allowlist среды не включает Mojang/Microsoft CDN и authentication endpoints, поэтому установить официальный клиент и войти в лицензированный аккаунт отсюда нельзя; реальный Minecraft screenshot/runtime-тест не выполнен и не подменялся headless/фальшивым результатом.
-- Следующие незакрытые пункты полного переноса: animatable filter value model/editor, точный multilevel bloom, проверка chroma shading, remaining per-feature audit, Vulkan renderer compatibility/port, и настоящий клиентский regression pass.
+- Следующие незакрытые пункты полного переноса: animatable filter value model/editor, проверка chroma shading и всей film-filter цепочки в runtime, remaining per-feature audit, Vulkan renderer compatibility/port, и настоящий клиентский regression pass.
 
 ## Приложение: полные списки отличающихся путей
 

@@ -5,7 +5,7 @@ layout(std140) uniform FilterInfo
     int FilterType;
     float Strength;
     float TanHalfFov;
-    float FilterPadding;
+    float FilterMode;
     vec4 Parameters0;
     vec4 Parameters1;
 };
@@ -16,6 +16,7 @@ float parameter(int index)
 }
 
 uniform sampler2D Sampler0;
+uniform sampler2D Sampler3;
 
 layout(location = 0) in vec2 texCoord;
 layout(location = 0) out vec4 fragColor;
@@ -212,28 +213,102 @@ vec4 pixelize(vec2 uv)
     return texelFetch(Sampler0, clamp(texel, ivec2(0), size - 1), 0);
 }
 
-vec4 bloom(vec2 uv)
+vec3 brightBloom(vec3 srgb)
 {
-    vec4 source = texture(Sampler0, uv);
+    vec3 color = max(toLinear(srgb), vec3(0.0));
+    float threshold = toLinear(vec3(max(parameter(1), 0.0))).x;
+    float knee = threshold * 0.5 + 0.00001;
+    float brightness = max(color.r, max(color.g, color.b));
+    float soft = clamp(brightness - threshold + knee, 0.0, 2.0 * knee);
+
+    soft = soft * soft / (4.0 * knee);
+
+    return color * max(soft, brightness - threshold) / max(brightness, 0.00001);
+}
+
+vec3 bloomTap(vec2 uv, bool prefilter)
+{
+    vec3 color = texture(Sampler0, uv).rgb;
+
+    return prefilter ? brightBloom(color) : color;
+}
+
+vec3 bloomKaris(vec3 a, vec3 b, vec3 c, vec3 d, float weight, inout float total)
+{
+    vec3 average = (a + b + c + d) * 0.25;
+    float scaled = weight / (1.0 + dot(average, LUMA));
+
+    total += scaled;
+
+    return average * scaled;
+}
+
+/* 13-tap downsample with a Karis-weighted prefilter on the first level. */
+vec3 bloomDownsample(vec2 uv, bool prefilter)
+{
     vec2 texel = 1.0 / vec2(textureSize(Sampler0, 0));
-    float radius = max(parameter(2), 0.0);
-    vec3 glow = vec3(0.0);
-    float weight = 0.0;
 
-    for (int y = -2; y <= 2; y++)
+    vec3 a = bloomTap(uv + texel * vec2(-2.0, 2.0), prefilter);
+    vec3 b = bloomTap(uv + texel * vec2(0.0, 2.0), prefilter);
+    vec3 c = bloomTap(uv + texel * vec2(2.0, 2.0), prefilter);
+    vec3 d = bloomTap(uv + texel * vec2(-2.0, 0.0), prefilter);
+    vec3 e = bloomTap(uv, prefilter);
+    vec3 f = bloomTap(uv + texel * vec2(2.0, 0.0), prefilter);
+    vec3 g = bloomTap(uv + texel * vec2(-2.0, -2.0), prefilter);
+    vec3 h = bloomTap(uv + texel * vec2(0.0, -2.0), prefilter);
+    vec3 i = bloomTap(uv + texel * vec2(2.0, -2.0), prefilter);
+    vec3 j = bloomTap(uv + texel * vec2(-1.0, 1.0), prefilter);
+    vec3 k = bloomTap(uv + texel * vec2(1.0, 1.0), prefilter);
+    vec3 l = bloomTap(uv + texel * vec2(-1.0, -1.0), prefilter);
+    vec3 m = bloomTap(uv + texel * vec2(1.0, -1.0), prefilter);
+
+    if (prefilter)
     {
-        for (int x = -2; x <= 2; x++)
-        {
-            float w = 1.0 / (1.0 + float(x * x + y * y));
-            vec3 sampleColor = texture(Sampler0, uv + vec2(x, y) * texel * radius).rgb;
-            float bright = max(dot(sampleColor, LUMA) - parameter(1), 0.0);
+        float total = 0.0;
+        vec3 color = bloomKaris(j, k, l, m, 0.5, total);
 
-            glow += sampleColor * bright * w;
-            weight += w;
-        }
+        color += bloomKaris(a, b, d, e, 0.125, total);
+        color += bloomKaris(b, c, e, f, 0.125, total);
+        color += bloomKaris(d, e, g, h, 0.125, total);
+        color += bloomKaris(e, f, h, i, 0.125, total);
+
+        return color / total;
     }
 
-    return vec4(source.rgb + glow / max(weight, 0.0001) * parameter(0) * Strength, source.a);
+    return e * 0.125 + (a + c + g + i) * 0.03125 + (b + d + f + h) * 0.0625 + (j + k + l + m) * 0.125;
+}
+
+vec3 bloomTent(sampler2D mip, vec2 uv)
+{
+    vec2 texel = 1.0 / vec2(textureSize(mip, 0));
+    vec3 color = texture(mip, uv).rgb * 4.0;
+
+    color += (texture(mip, uv + vec2(-texel.x, 0.0)).rgb + texture(mip, uv + vec2(texel.x, 0.0)).rgb) * 2.0;
+    color += (texture(mip, uv + vec2(0.0, -texel.y)).rgb + texture(mip, uv + vec2(0.0, texel.y)).rgb) * 2.0;
+    color += texture(mip, uv - texel).rgb + texture(mip, uv + texel).rgb;
+    color += texture(mip, uv + vec2(-texel.x, texel.y)).rgb + texture(mip, uv + vec2(texel.x, -texel.y)).rgb;
+
+    return color / 16.0;
+}
+
+vec4 bloom(vec2 uv)
+{
+    int mode = int(FilterMode + 0.5);
+
+    if (mode == 0 || mode == 1)
+    {
+        return vec4(bloomDownsample(uv, mode == 0), 1.0);
+    }
+
+    if (mode == 2)
+    {
+        return vec4(mix(texture(Sampler3, uv).rgb, bloomTent(Sampler0, uv), clamp(parameter(2), 0.0, 1.0)), 1.0);
+    }
+
+    vec4 source = texture(Sampler0, uv);
+    vec3 result = toSRGB(toLinear(source.rgb) + bloomTent(Sampler3, uv) * max(parameter(0), 0.0) * Strength);
+
+    return vec4(result, source.a);
 }
 
 void main()
