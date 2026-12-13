@@ -96,6 +96,7 @@ import mchorse.bbs_mod.ui.dashboard.DashboardWarmup;
 import mchorse.bbs_mod.ui.dashboard.UIDashboard;
 import mchorse.bbs_mod.ui.dashboard.panels.UIDashboardPanels;
 import mchorse.bbs_mod.ui.film.UIFilmPanel;
+import mchorse.bbs_mod.ui.film.controller.MotionPath;
 import mchorse.bbs_mod.ui.framework.UIBaseMenu;
 import mchorse.bbs_mod.ui.framework.UIScreen;
 import mchorse.bbs_mod.ui.model_blocks.UIModelBlockEditorMenu;
@@ -880,6 +881,7 @@ public class BBSModClient implements ClientModInitializer
         {
             dashboard = null;
             DashboardWarmup.reset();
+            MotionPath.reset();
             worldExportSession.stop();
             videos.delete();
 

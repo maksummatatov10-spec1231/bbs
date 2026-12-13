@@ -71,6 +71,15 @@ public class MotionPath
     private static Form scratchForm;
     private static StubEntity scratchEntity;
 
+    /** Drop cached form/world references when the integrated or remote world goes away. */
+    public static void reset()
+    {
+        boneCacheSignature = null;
+        boneCache = null;
+        scratchForm = null;
+        scratchEntity = null;
+    }
+
     /* The animator's action slots (mirrors Animator#setup) — emptied on the scratch form so the
      * always-applied actions don't perturb the sampled bone path. */
     private static final String[] ACTION_KEYS = {
