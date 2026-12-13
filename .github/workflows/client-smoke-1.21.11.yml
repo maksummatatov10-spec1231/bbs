@@ -39,6 +39,13 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/artifacts"
           set -o pipefail
           xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew --no-daemon runClient 2>&1 | tee "$GITHUB_WORKSPACE/artifacts/client.log"
+      - name: Publish smoke-test diagnostics
+        if: always()
+        run: |
+          if [ -f artifacts/client.log ]; then
+            echo '## Client smoke diagnostics' >> "$GITHUB_STEP_SUMMARY"
+            grep -E 'BBS client smoke|Exception|ERROR|Error|WARN' artifacts/client.log | tail -n 80 >> "$GITHUB_STEP_SUMMARY" || true
+          fi
       - name: Upload rendered screenshot
         if: always()
         uses: actions/upload-artifact@v4

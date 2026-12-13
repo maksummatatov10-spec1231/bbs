@@ -2,12 +2,15 @@ package mchorse.bbs_mod.utils.keyframes;
 
 import mchorse.bbs_mod.data.types.BaseType;
 import mchorse.bbs_mod.settings.values.numeric.ValueFloat;
+import mchorse.bbs_mod.utils.keyframes.factories.KeyframeFactories;
 
 /** Regression checks for embedded keyframe tracks on value-tree leaves. */
 public class AnimationEvaluatorTest
 {
     public static void main(String[] args)
     {
+        KeyframeFactories.setup();
+
         ValueFloat value = new ValueFloat("strength", 1F);
         KeyframeChannel<Float> track = value.createTrack();
         track.insert(0F, 0F);

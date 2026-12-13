@@ -25,6 +25,13 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew --no-daemon build --stacktrace 2>&1 | tee build.log
+      - name: Publish build diagnostics
+        if: always()
+        run: |
+          if [ -f bbs-fs-source/build.log ]; then
+            echo '## Build diagnostics' >> "$GITHUB_STEP_SUMMARY"
+            grep -E 'FAILED|FAILURE|Exception|error:|Error:|What went wrong|all checks passed|Animation evaluator' bbs-fs-source/build.log | tail -n 80 >> "$GITHUB_STEP_SUMMARY" || true
+          fi
       - name: Upload build log
         if: always()
         uses: actions/upload-artifact@v4
