@@ -3,16 +3,17 @@ package mchorse.bbs_mod.client.render;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import net.minecraft.client.texture.GlTexture;
 import com.mojang.blaze3d.textures.TextureFormat;
+import mchorse.bbs_mod.graphics.texture.GpuTextureBridge;
+import net.minecraft.util.Identifier;
 
 /**
  * A reusable device-owned colour target for custom-shader GUI effects (marching ants, pixelate/
  * erase, subtitle blur). The two-phase GUI composites recorded elements at the END of the frame,
  * so an immediate custom pass drawn mid-record would be overpainted; the working pattern (proven
  * by the stencil hover highlight) is: render the effect into an off-screen texture with a manual
- * pass, then blit that texture back through the RECORDED {@code texturedBox(int glId, ...)} path,
- * which composites at the right spot in the element order.
+ * pass, then blit that texture back through the RECORDED identifier-based GUI texture path,
+ * which composites at the right spot in the element order without exposing a backend-specific texture name.
  *
  * <p>Extracted from {@code StencilFormFramebuffer.ensureHighlightTarget} so every effect doesn't
  * re-spell the ensure/release dance. One instance per viewport/effect — a shared static target
@@ -25,12 +26,17 @@ public class OffscreenTarget
 
     private GpuTexture texture;
     private GpuTextureView view;
+    private final Identifier identifier;
+    private GpuTexture registeredTexture;
+    private GpuTextureView registeredView;
     private int width = -1;
     private int height = -1;
 
     public OffscreenTarget(String label)
     {
         this.label = label;
+        String path = "offscreen/" + label.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9/._-]", "_");
+        this.identifier = Identifier.of("bbs", path);
     }
 
     /** (Re)build the target at {@code w}x{@code h}. Cheap no-op while the size is unchanged. */
@@ -59,10 +65,25 @@ public class OffscreenTarget
         return this.view;
     }
 
-    /** Raw GL id, for the recorded {@code texturedBox(int, ...)} blit back over the viewport. */
-    public int getGlId()
+    /**
+     * Texture-manager handle for deferred GUI sampling. No GL name escapes this target; the render
+     * target stays alive until the GUI command queue has consumed the registered view.
+     */
+    public Identifier getIdentifier()
     {
-        return this.texture == null ? -1 : ((GlTexture) this.texture).getGlId();
+        if (this.texture == null || this.view == null)
+        {
+            return null;
+        }
+
+        if (this.texture != this.registeredTexture || this.view != this.registeredView)
+        {
+            GpuTextureBridge.register(this.identifier, this.texture, this.view, false);
+            this.registeredTexture = this.texture;
+            this.registeredView = this.view;
+        }
+
+        return this.identifier;
     }
 
     public int getWidth()
@@ -91,5 +112,7 @@ public class OffscreenTarget
 
         this.width = -1;
         this.height = -1;
+        this.registeredTexture = null;
+        this.registeredView = null;
     }
 }

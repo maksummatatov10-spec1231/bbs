@@ -822,7 +822,7 @@ public class Gizmo
 
         if (interfaceDrew)
         {
-            context.batcher.texturedBoxPremultiplied(this.interfaceBuffer.getGlId(), Colors.WHITE,
+            context.batcher.texturedBoxPremultiplied(this.interfaceBuffer.getIdentifier(), Colors.WHITE,
                 area.x, area.y, area.w, area.h, 0, th, tw, 0, tw, th);
         }
     }

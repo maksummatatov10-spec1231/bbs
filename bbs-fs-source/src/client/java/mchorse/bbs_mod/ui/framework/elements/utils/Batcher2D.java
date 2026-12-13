@@ -690,6 +690,42 @@ public class Batcher2D
 
     /* Textured box */
 
+    /** Draw a texture-manager registered GPU view, e.g. an {@link mchorse.bbs_mod.client.render.OffscreenTarget}. */
+    public void texturedBox(Identifier id, int color, float x, float y, float w, float h, float u1, float v1, float u2, float v2, int textureW, int textureH)
+    {
+        if (id == null)
+        {
+            return;
+        }
+
+        if (Colors.getA(color) <= 0F)
+        {
+            color = Colors.opaque(color);
+        }
+
+        this.context.drawTexture(texturedPipeline(), id,
+            (int) x, (int) y, u1, v1, (int) w, (int) h,
+            (int) (u2 - u1), (int) (v2 - v1), textureW, textureH, color);
+    }
+
+    /** Premultiplied-alpha variant for transparent offscreen targets. */
+    public void texturedBoxPremultiplied(Identifier id, int color, float x, float y, float w, float h, float u1, float v1, float u2, float v2, int textureW, int textureH)
+    {
+        if (id == null)
+        {
+            return;
+        }
+
+        if (Colors.getA(color) <= 0F)
+        {
+            color = Colors.opaque(color);
+        }
+
+        this.context.drawTexture(RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA, id,
+            (int) x, (int) y, u1, v1, (int) w, (int) h,
+            (int) (u2 - u1), (int) (v2 - v1), textureW, textureH, color);
+    }
+
     public void fullTexturedBox(Texture texture, float x, float y, float w, float h)
     {
         this.fullTexturedBox(texture, Colors.WHITE, x, y, w, h);
