@@ -1,33 +1,27 @@
 {
   "schema_version": 1,
-  "scope": "all color-filter GPU shader branches over a composed client frame; not a Vulkan test or full film-timeline visual review",
-  "scenario": "all-color-filter-shader-output",
-  "source_commit": "c1958142f9d707347a47a1df06f2a3e79572be24",
-  "workflow_run_id": "49158499133",
-  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49158499133",
+  "scope": "each active ColorFilter shader branch isolated in a real film-editor timeline runner and rendered over the composed client frame; synthetic CI film data, not a Vulkan or upstream-reference comparison",
+  "scenario": "film-timeline-color-filter-shader-output",
+  "source_commit": "30ffe0e2ffac42fc8432d7f01c6991e7f9bb3219",
+  "workflow_run_id": "49159355263",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49159355263",
   "minecraft": "1.21.11",
   "java": "21",
   "backend": "OpenGL / Mesa llvmpipe via Xvfb",
-  "expected": "All 12 active ColorFilterType shader branches are placed in Filter.Pass entries and rendered by FilmColorRenderer; output changes at least 25% of sampled pixels with mean channel delta >= 8 and remains more correlated with the upright baseline than its vertical flip.",
-  "result": "PASS",
+  "expected": "The film-editor timeline runner emits each of 12 ColorFilterType shader passes in isolation, FilmColorRenderer completes each branch, then the final exposure-only client screenshot changes at least 25% of sampled pixels with mean channel delta >= 8 and remains more correlated with the upright baseline than its vertical flip.",
+  "result": "FAIL",
   "logs": [
     "ci-evidence/filters/color-filter-client.log",
     "ci-evidence/filters/color-filter-minecraft.log"
   ],
   "baseline": {
     "path": "ci-evidence/filters/color-filter-before-opengl.png",
-    "sha256": "0ed85a88bcd435b1ba76319fd3f84384198ff20f7620af60a04cf114d236b5e9",
+    "sha256": "ba5d5d102fcb63ca607a1bf9fbdd59fea36f86755e7db60fb4fd83d921eacb0d",
     "width": 854,
     "height": 480,
-    "bytes": 414077
+    "bytes": 30902
   },
-  "screenshot": {
-    "path": "ci-evidence/filters/color-filter-opengl.png",
-    "sha256": "ff0a86c89cb5399fcf4b7cec1aa818853169f17b8dfba31ea4074f8f3024fcb8",
-    "width": 854,
-    "height": 480,
-    "bytes": 36737
-  },
+  "screenshot": null,
   "renderer_is_vulkan": false,
   "visual_review": "pending human inspection"
 }
