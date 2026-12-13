@@ -2,6 +2,7 @@ package mchorse.bbs_mod.client;
 
 import mchorse.bbs_mod.BBSModClient;
 import mchorse.bbs_mod.BBSSettings;
+import mchorse.bbs_mod.graphics.ScreenPixelProbe;
 import mchorse.bbs_mod.ui.dashboard.UIDashboard;
 import mchorse.bbs_mod.ui.framework.UIScreen;
 import net.fabricmc.api.ClientModInitializer;
@@ -26,6 +27,8 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
     private static File screenshot;
     private static boolean started;
     private static boolean captured;
+    private static boolean pixelProbeRequested;
+    private static boolean pixelProbeVerified;
     private static boolean registered;
     private static int captureTick;
     private static int dashboardOpenedAtTick;
@@ -136,8 +139,52 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             return;
         }
 
+        if (captured && !pixelProbeRequested)
+        {
+            /* Exercise the renderer-neutral eyedropper path against a stable corner pixel. */
+            ScreenPixelProbe.request(2, 2);
+            pixelProbeRequested = true;
+        }
+
+        if (captured && !pixelProbeVerified && ScreenPixelProbe.hasSample()
+            && screenshot.isFile() && screenshot.length() >= 4096)
+        {
+            try
+            {
+                BufferedImage image = ImageIO.read(screenshot);
+
+                if (image != null)
+                {
+                    int expected = image.getRGB(2, image.getHeight() - 3) | 0xFF000000;
+                    int actual = ScreenPixelProbe.getSample();
+
+                    if (expected != actual)
+                    {
+                        fail(String.format("Renderer-neutral eyedropper mismatch at (2,2): expected 0x%08X, got 0x%08X", expected, actual));
+                    }
+
+                    pixelProbeVerified = true;
+                    System.out.println("[BBS client smoke] PASS: GPU eyedropper readback matched screenshot pixel (2,2)");
+                }
+            }
+            catch (IOException e)
+            {
+                fail("Could not verify eyedropper readback: " + e.getMessage());
+            }
+        }
+
         if (captured && screenshot.isFile() && screenshot.length() >= 4096)
         {
+            if (!pixelProbeVerified)
+            {
+                if (ticks - captureTick < 100)
+                {
+                    return;
+                }
+
+                fail("Renderer-neutral eyedropper readback did not complete");
+            }
+
             try
             {
                 BufferedImage image = ImageIO.read(screenshot);
