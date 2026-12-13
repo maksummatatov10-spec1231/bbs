@@ -26,11 +26,11 @@ Cannot remap lambda$tick$1 because it does not exist in any of the targets [net/
 Cannot remap lambda$addMainPass$1 because it does not exist in any of the targets [net/minecraft/class_761]
 Cannot remap lambda$addParticlesPass$2 because it does not exist in any of the targets [net/minecraft/class_761]
 Cannot remap lambda$addParticlesPass$2 because it does not exist in any of the targets [net/minecraft/class_761]
+Cannot remap lambda$addSkyPass$8 because it does not exist in any of the targets [net/minecraft/class_761]
+Cannot remap lambda$addSkyPass$8 because it does not exist in any of the targets [net/minecraft/class_761]
+Cannot remap lambda$addCloudsPass$3 because it does not exist in any of the targets [net/minecraft/class_761]
+Cannot remap lambda$addCloudsPass$3 because it does not exist in any of the targets [net/minecraft/class_761]
 Cannot remap sodium$setActive because it does not exist in any of the targets [net/minecraft/class_7764]
-Cannot remap lambda$addSkyPass$8 because it does not exist in any of the targets [net/minecraft/class_761]
-Cannot remap lambda$addSkyPass$8 because it does not exist in any of the targets [net/minecraft/class_761]
-Cannot remap lambda$addCloudsPass$3 because it does not exist in any of the targets [net/minecraft/class_761]
-Cannot remap lambda$addCloudsPass$3 because it does not exist in any of the targets [net/minecraft/class_761]
 Cannot remap lambda$addMainPass$1 because it does not exist in any of the targets [net/minecraft/class_761]
 Cannot remap lambda$addWeatherPass$4 because it does not exist in any of the targets [net/minecraft/class_761]
 Cannot remap lambda$addWeatherPass$4 because it does not exist in any of the targets [net/minecraft/class_761]
@@ -41,40 +41,153 @@ Cannot remap iterateVisibleBlockEntities because it does not exist in any of the
 Cannot remap lambda$addSkyPass$8 because it does not exist in any of the targets [net/minecraft/class_761]
 
 > Task :compileJava
-/home/runner/work/bbs/bbs/bbs-fs-source/src/main/java/mchorse/bbs_mod/camera/clips/misc/FilterClip.java:15: error: cannot find symbol
-    public static List<Filter> getFilters(ClipContext context)
-                  ^
-  symbol:   class List
-  location: class FilterClip
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
-1 error
 
-> Task :compileJava FAILED
+> Task :processResources
+> Task :classes
+
+> Task :compileClientJava
+/home/runner/work/bbs/bbs/bbs-fs-source/src/client/java/mchorse/bbs_mod/ui/film/clips/UIFilterClip.java:15: error: cannot find symbol
+import mchorse.bbs_mod.ui.film.utils.UIFieldBinding;
+                                    ^
+  symbol:   class UIFieldBinding
+  location: package mchorse.bbs_mod.ui.film.utils
+/home/runner/work/bbs/bbs/bbs-fs-source/src/client/java/mchorse/bbs_mod/ui/film/clips/UIFilterClip.java:20: error: cannot find symbol
+import mchorse.bbs_mod.ui.framework.elements.context.UISearchListContextMenu;
+                                                    ^
+  symbol:   class UISearchListContextMenu
+  location: package mchorse.bbs_mod.ui.framework.elements.context
+/home/runner/work/bbs/bbs/bbs-fs-source/src/client/java/mchorse/bbs_mod/ui/film/clips/UIFilterClip.java:63: error: incompatible types: ValueFloat cannot be converted to Runnable
+        this.strength = this.bind(new UITrackpad(), this.clip.strength);
+                                                             ^
+/home/runner/work/bbs/bbs/bbs-fs-source/src/client/java/mchorse/bbs_mod/ui/film/clips/UIFilterClip.java:66: error: cannot find symbol
+        this.filters.background().sorting().keyNavigation();
+                                           ^
+  symbol:   method keyNavigation()
+  location: class UIList<ColorFilter>
+/home/runner/work/bbs/bbs/bbs-fs-source/src/client/java/mchorse/bbs_mod/ui/film/clips/UIFilterClip.java:157: error: cannot find symbol
+        this.getContext().replaceContextMenu(new UISearchListContextMenu<>(UIKeys.CAMERA_PANELS_FILTER_ADD, labels, (label) ->
+                                                 ^
+  symbol:   class UISearchListContextMenu
+  location: class UIFilterClip
+/home/runner/work/bbs/bbs/bbs-fs-source/src/client/java/mchorse/bbs_mod/ui/film/clips/UIFilterClip.java:168: error: cannot find symbol
+        this.filters.setCurrentDirect(filter);
+                    ^
+  symbol:   method setCurrentDirect(ColorFilter)
+  location: variable filters of type UIFilterClip.UIFilterList
+/home/runner/work/bbs/bbs/bbs-fs-source/src/client/java/mchorse/bbs_mod/ui/film/clips/UIFilterClip.java:175: error: incompatible types: ValueBoolean cannot be converted to Runnable
+            UIToggle enabled = this.bind(new UIToggle(UIKeys.CAMERA_PANELS_FILTER_ENABLED, null), filter.enabled);
+                                                                                                        ^
+/home/runner/work/bbs/bbs/bbs-fs-source/src/client/java/mchorse/bbs_mod/ui/film/clips/UIFilterClip.java:188: error: constructor UIColor in class UIColor cannot be applied to given types;
+                        this.filterFields.add(UI.label(label), this.bind(new UIColor(), (ValueColor) filter.settings.get(parameter.id())));
+                                                                         ^
+  required: Consumer<Integer>
+  found:    no arguments
+  reason: actual and formal argument lists differ in length
+/home/runner/work/bbs/bbs/bbs-fs-source/src/client/java/mchorse/bbs_mod/ui/film/clips/UIFilterClip.java:199: error: cannot find symbol
+        this.filters.scrollCurrentIntoView();
+                    ^
+  symbol:   method scrollCurrentIntoView()
+  location: variable filters of type UIFilterClip.UIFilterList
+/home/runner/work/bbs/bbs/bbs-fs-source/src/client/java/mchorse/bbs_mod/ui/film/clips/UIFilterClip.java:204: error: incompatible types: ValueFloat cannot be converted to Runnable
+        UITrackpad input = this.bind(new UITrackpad(), value);
+                                                       ^
+/home/runner/work/bbs/bbs/bbs-fs-source/src/client/java/mchorse/bbs_mod/ui/film/clips/UIFilterClip.java:212: error: cannot find symbol
+        UIFieldBinding.markTracksChanged(this.editor);
+        ^
+  symbol:   variable UIFieldBinding
+  location: class UIFilterClip
+/home/runner/work/bbs/bbs/bbs-fs-source/src/client/java/mchorse/bbs_mod/ui/film/clips/UIFilterClip.java:253: error: method does not override or implement a method from a supertype
+        @Override
+        ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+12 errors
+
+> Task :compileClientJava FAILED
 
 [Incubating] Problems report is available at: file:///home/runner/work/bbs/bbs/bbs-fs-source/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':compileJava'.
+Execution failed for task ':compileClientJava'.
 > Compilation failed; see the compiler output below.
+  /home/runner/work/bbs/bbs/bbs-fs-source/src/client/java/mchorse/bbs_mod/ui/film/clips/UIFilterClip.java:188: error: constructor UIColor in class UIColor cannot be applied to given types;
+                          this.filterFields.add(UI.label(label), this.bind(new UIColor(), (ValueColor) filter.settings.get(parameter.id())));
+                                                                           ^
+    required: Consumer<Integer>
+    found:    no arguments
+    reason: actual and formal argument lists differ in length
   Note: Recompile with -Xlint:deprecation for details.
-  /home/runner/work/bbs/bbs/bbs-fs-source/src/main/java/mchorse/bbs_mod/camera/clips/misc/FilterClip.java:15: error: cannot find symbol
-      public static List<Filter> getFilters(ClipContext context)
-                    ^
-    symbol:   class List
-    location: class FilterClip
+  /home/runner/work/bbs/bbs/bbs-fs-source/src/client/java/mchorse/bbs_mod/ui/film/clips/UIFilterClip.java:63: error: incompatible types: ValueFloat cannot be converted to Runnable
+          this.strength = this.bind(new UITrackpad(), this.clip.strength);
+                                                               ^
+  /home/runner/work/bbs/bbs/bbs-fs-source/src/client/java/mchorse/bbs_mod/ui/film/clips/UIFilterClip.java:175: error: incompatible types: ValueBoolean cannot be converted to Runnable
+              UIToggle enabled = this.bind(new UIToggle(UIKeys.CAMERA_PANELS_FILTER_ENABLED, null), filter.enabled);
+                                                                                                          ^
+  /home/runner/work/bbs/bbs/bbs-fs-source/src/client/java/mchorse/bbs_mod/ui/film/clips/UIFilterClip.java:204: error: incompatible types: ValueFloat cannot be converted to Runnable
+          UITrackpad input = this.bind(new UITrackpad(), value);
+                                                         ^
+  /home/runner/work/bbs/bbs/bbs-fs-source/src/client/java/mchorse/bbs_mod/ui/film/clips/UIFilterClip.java:15: error: cannot find symbol
+  import mchorse.bbs_mod.ui.film.utils.UIFieldBinding;
+                                      ^
+    symbol:   class UIFieldBinding
+    location: package mchorse.bbs_mod.ui.film.utils
+  /home/runner/work/bbs/bbs/bbs-fs-source/src/client/java/mchorse/bbs_mod/ui/film/clips/UIFilterClip.java:20: error: cannot find symbol
+  import mchorse.bbs_mod.ui.framework.elements.context.UISearchListContextMenu;
+                                                      ^
+    symbol:   class UISearchListContextMenu
+    location: package mchorse.bbs_mod.ui.framework.elements.context
+  /home/runner/work/bbs/bbs/bbs-fs-source/src/client/java/mchorse/bbs_mod/ui/film/clips/UIFilterClip.java:157: error: cannot find symbol
+          this.getContext().replaceContextMenu(new UISearchListContextMenu<>(UIKeys.CAMERA_PANELS_FILTER_ADD, labels, (label) ->
+                                                   ^
+    symbol:   class UISearchListContextMenu
+    location: class UIFilterClip
+  /home/runner/work/bbs/bbs/bbs-fs-source/src/client/java/mchorse/bbs_mod/ui/film/clips/UIFilterClip.java:212: error: cannot find symbol
+          UIFieldBinding.markTracksChanged(this.editor);
+          ^
+    symbol:   variable UIFieldBinding
+    location: class UIFilterClip
   Note: Recompile with -Xlint:unchecked for details.
   Note: Some input files use or override a deprecated API.
+  /home/runner/work/bbs/bbs/bbs-fs-source/src/client/java/mchorse/bbs_mod/ui/film/clips/UIFilterClip.java:253: error: method does not override or implement a method from a supertype
+          @Override
+          ^
+  Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
   Note: Some input files use unchecked or unsafe operations.
-  1 error
+  /home/runner/work/bbs/bbs/bbs-fs-source/src/client/java/mchorse/bbs_mod/ui/film/clips/UIFilterClip.java:66: error: cannot find symbol
+          this.filters.background().sorting().keyNavigation();
+                                             ^
+    symbol:   method keyNavigation()
+    location: class UIList<ColorFilter>
+  /home/runner/work/bbs/bbs/bbs-fs-source/src/client/java/mchorse/bbs_mod/ui/film/clips/UIFilterClip.java:168: error: cannot find symbol
+          this.filters.setCurrentDirect(filter);
+                      ^
+    symbol:   method setCurrentDirect(ColorFilter)
+    location: variable filters of type UIFilterClip.UIFilterList
+  /home/runner/work/bbs/bbs/bbs-fs-source/src/client/java/mchorse/bbs_mod/ui/film/clips/UIFilterClip.java:199: error: cannot find symbol
+          this.filters.scrollCurrentIntoView();
+                      ^
+    symbol:   method scrollCurrentIntoView()
+    location: variable filters of type UIFilterClip.UIFilterList
+  12 errors
 
 * Try:
 > Check your code and dependencies to fix the compilation error(s)
 > Run with --scan to generate a Build Scan (powered by Develocity).
 
-BUILD FAILED in 1m 14s
-1 actionable task: 1 executed
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.2.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 1m 3s
+3 actionable tasks: 3 executed
