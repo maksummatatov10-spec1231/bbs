@@ -7,20 +7,33 @@ import mchorse.bbs_mod.film.filters.ColorFilterType;
 import mchorse.bbs_mod.l10n.L10n;
 import mchorse.bbs_mod.l10n.keys.IKey;
 import mchorse.bbs_mod.settings.values.IValueListener;
+import mchorse.bbs_mod.settings.values.base.BaseKeyframeFactoryValue;
 import mchorse.bbs_mod.settings.values.base.BaseValue;
 import mchorse.bbs_mod.settings.values.core.ValueColor;
 import mchorse.bbs_mod.utils.colors.Color;
 import mchorse.bbs_mod.settings.values.numeric.ValueFloat;
+import mchorse.bbs_mod.ui.Keys;
 import mchorse.bbs_mod.ui.UIKeys;
 import mchorse.bbs_mod.ui.film.IUIClipsDelegate;
+import mchorse.bbs_mod.ui.film.UIClipsPanel;
+import mchorse.bbs_mod.ui.film.replays.UIReplaysEditor;
+import mchorse.bbs_mod.ui.film.utils.keyframes.UIFilmKeyframes;
 import mchorse.bbs_mod.ui.framework.UIContext;
 import mchorse.bbs_mod.ui.framework.elements.UIElement;
+import mchorse.bbs_mod.ui.framework.elements.buttons.UIButton;
 import mchorse.bbs_mod.ui.framework.elements.buttons.UIToggle;
+import mchorse.bbs_mod.ui.framework.elements.input.keyframes.UIKeyframeEditor;
+import mchorse.bbs_mod.ui.framework.elements.input.keyframes.UIKeyframeSheet;
+import mchorse.bbs_mod.utils.clips.Clips;
+import mchorse.bbs_mod.utils.colors.Colors;
+import mchorse.bbs_mod.utils.keyframes.AnimationEvaluator;
+import mchorse.bbs_mod.utils.keyframes.KeyframeChannel;
 import mchorse.bbs_mod.ui.framework.elements.input.UIColor;
 import mchorse.bbs_mod.ui.framework.elements.input.UITrackpad;
 import mchorse.bbs_mod.ui.framework.elements.input.list.UIList;
 import mchorse.bbs_mod.ui.utils.Label;
 import mchorse.bbs_mod.ui.utils.UI;
+import mchorse.bbs_mod.ui.utils.context.MenuVerb;
 import mchorse.bbs_mod.ui.utils.icons.Icons;
 import mchorse.bbs_mod.utils.CollectionUtils;
 
@@ -30,6 +43,8 @@ import java.util.List;
 public class UIFilterClip extends UIClip<FilterClip>
 {
     public UITrackpad strength;
+    public UIButton editTracks;
+    public UIKeyframeEditor keyframes;
 
     private UIFilterList filters;
     private UIElement filterFields;
@@ -96,6 +111,54 @@ public class UIFilterClip extends UIClip<FilterClip>
             }
         });
         this.filterFields = UI.column();
+        this.keyframes = new UIKeyframeEditor((consumer) -> new UIFilmKeyframes(this.editor, consumer));
+        this.keyframes.view.rulerRenderer((context) ->
+        {
+            UIReplaysEditor.renderRuler(context, this.keyframes.view, (UIClipsPanel) this.editor, (Clips) this.clip.getParent(), this.clip.tick.get());
+        });
+        this.keyframes.view.duration(() -> this.clip.duration.get());
+        this.keyframes.setUndoId("filter_parameter_tracks");
+        this.keyframes.view.context((menu) ->
+        {
+            menu.icon(MenuVerb.ADD, () ->
+            {
+                List<BaseKeyframeFactoryValue<?>> candidates = AnimationEvaluator.collectTracked(this.clip);
+
+                this.getContext().replaceContextMenu((picker) ->
+                {
+                    for (BaseKeyframeFactoryValue<?> value : candidates)
+                    {
+                        if (!value.hasTrack())
+                        {
+                            String id = this.trackId(value);
+                            picker.action(Icons.ADD, IKey.constant(id), () ->
+                            {
+                                value.createTrack();
+                                this.fillTrackSheets();
+                            });
+                        }
+                    }
+                });
+            }).label(UIKeys.CAMERA_PANELS_CURVE_ADD);
+
+            UIKeyframeSheet sheet = this.keyframes.view.getDopeSheet().getSheet(this.getContext().mouseY);
+            menu.icon(MenuVerb.REMOVE, () ->
+            {
+                if (sheet != null && sheet.property instanceof BaseKeyframeFactoryValue<?> value)
+                {
+                    value.removeTrack();
+                    this.fillTrackSheets();
+                }
+            }).label(UIKeys.CAMERA_PANELS_CURVE_REMOVE).enabled(sheet != null && sheet.property instanceof BaseKeyframeFactoryValue<?>);
+        });
+
+        this.editTracks = new UIButton(UIKeys.CAMERA_PANELS_EDIT_KEYFRAMES, (button) ->
+        {
+            this.editor.embedView(this.keyframes);
+            this.keyframes.view.resetView();
+            this.keyframes.view.getGraph().clearSelection();
+        });
+        this.editTracks.keys().register(Keys.FORMS_EDIT, () -> this.editTracks.clickItself());
     }
 
     @Override
@@ -103,7 +166,7 @@ public class UIFilterClip extends UIClip<FilterClip>
     {
         super.registerPanels();
 
-        this.panels.add(this.section(UIKeys.C_CLIP.get("bbs:filter"), UI.label(UIKeys.CAMERA_PANELS_FILTER_STRENGTH), this.strength, this.filters, this.filterFields));
+        this.panels.add(this.section(UIKeys.C_CLIP.get("bbs:filter"), UI.label(UIKeys.CAMERA_PANELS_FILTER_STRENGTH), this.strength, this.filters, this.filterFields, this.editTracks));
     }
 
     @Override
@@ -125,6 +188,8 @@ public class UIFilterClip extends UIClip<FilterClip>
         {
             this.refresh();
         }
+
+        this.fillTrackSheets();
     }
 
     private void refresh()
@@ -203,6 +268,45 @@ public class UIFilterClip extends UIClip<FilterClip>
 
         this.panels.resize();
         this.filters.setCurrentScroll(filter);
+        this.fillTrackSheets();
+    }
+
+    private void fillTrackSheets()
+    {
+        if (this.keyframes == null)
+        {
+            return;
+        }
+
+        this.keyframes.view.removeAllSheets();
+
+        for (BaseKeyframeFactoryValue<?> value : AnimationEvaluator.collectTracked(this.clip))
+        {
+            if (value.hasTrack())
+            {
+                String id = this.trackId(value);
+                KeyframeChannel<?> channel = value.getTrack();
+                int color = id.hashCode() & Colors.RGB;
+
+                this.keyframes.view.addSheet(new UIKeyframeSheet(id, IKey.constant(id), color, channel, value));
+            }
+        }
+    }
+
+    private String trackId(BaseValue value)
+    {
+        List<String> path = new ArrayList<>();
+        BaseValue child = value;
+
+        while (child != null && child != this.clip)
+        {
+            path.add(child.getId());
+            child = child.getParent();
+        }
+
+        java.util.Collections.reverse(path);
+
+        return String.join("/", path);
     }
 
     private void addParameter(IKey label, ValueFloat value)
@@ -224,6 +328,11 @@ public class UIFilterClip extends UIClip<FilterClip>
         super.collectUndoData(data);
 
         data.putInt("filter", this.filters.getIndex());
+
+        if (this.keyframes.hasParent())
+        {
+            data.putString("embed", "filter_tracks");
+        }
     }
 
     @Override
@@ -233,6 +342,12 @@ public class UIFilterClip extends UIClip<FilterClip>
 
         this.refresh();
         this.selectFilter(CollectionUtils.getSafe(this.filters.getList(), data.getInt("filter", -1)));
+
+        if (data.getString("embed").equals("filter_tracks"))
+        {
+            this.editor.embedView(this.keyframes);
+            this.keyframes.view.resetView();
+        }
     }
 
     private class UIFilterList extends UIList<ColorFilter>

@@ -87,7 +87,7 @@
 - Исправление возможной утечки listener-ов `221ef25f8` адаптировано к жизненному циклу панели FS: `BaseValue.removePostCallback` добавлен, а `UIFilmPanel` присоединяет callback при открытии и снимает при закрытии dashboard.
 - Успешная сборка после добавления редактора и render-пути фильтров: GitHub Actions run [49091603721](https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49091603721), SHA `3050fae`. JAR `bbs-fs-2.7-1.21.11.jar` (9,331,546 байт, SHA-256 `2d87a490afb47213468d848e61da54f042d72744d3714b5fee4837ecfa24059f`). Ранее неуспешные сборки из-за расхождений UI/value API были исправлены; успешный run подтверждает компиляцию, не поведение Minecraft.
 - Начат перенос timeline color filters: зарегистрирован `FilterClip`, добавлены фильтр-модели/UI и EN/RU локализации; подключены фильтры в этапе после отрисовки мира и добавлены шейдеры Exposure, Brightness/Contrast, Hue/Saturation, Temperature/Tint, Levels, Vibrance, Fish Eye, Chromatic Aberration, Colorize, Bloom, Vignette и Pixelize. `OffscreenTarget` получил `COPY_DST`, требуемый копированию кадра для ping-pong. Требуется клиентский runtime-тест: запуск игры в окружении не выполнялся.
-- В FS нет используемого 26.3 `AnimationEvaluator`/треков на filter-параметрах, поэтому отдельная keyframe-анимация strength/параметров пока не перенесена. Однопроходный bloom был заменён GPU-пирамидой с 13-tap Karis prefilter/downsample, tent upsample/combine и linear-light composite по алгоритму `film_bloom.fsh` 26.3; компиляция этой редакции и runtime-эквивалентность пока не проверены.
+- Добавлены embedded keyframe tracks для `BaseKeyframeFactoryValue`, универсальный `AnimationEvaluator`, runtime-evaluation FilterClip и UI keyframe editor для strength/enabled/параметров фильтров; сериализация без анимации оставлена в прежнем виде, старый raw value читается. Требуются CI-сборка и проверка round-trip/интерполяции. Bloom заменён GPU-пирамидой с 13-tap Karis prefilter/downsample, tent upsample/combine и linear-light composite по алгоритму `film_bloom.fsh` 26.3; runtime-эквивалентность не проверена.
 - Полный аудит остальных функциональных различий BBS 2.5/2.6 и FS 2.7 и их перенос остаются незавершёнными; исходный JAR 26.3 по-прежнему не используется как бинарный патч.
 
 ### Актуальная сверка истории 2.5 → BBS 26.3
@@ -98,7 +98,7 @@
 |---|---|
 | Vignette / Pixelize | Добавлены в типы/редактор и шейдер; компиляция прошла. |
 | Bloom | Реализована многоуровневая 13-tap/Karis downsample + tent upsample пирамида по алгоритму upstream; требуется build и runtime-сверка в Minecraft. |
-| Отдельная анимация параметров фильтра | Не перенесена: embedded keyframe tracks upstream отсутствуют в value model FS. |
+| Отдельная анимация параметров фильтра | Перенесены embedded tracks на BaseKeyframeFactoryValue, evaluator в FilterClip, UI для создания/редактирования/удаления; сборка и тесты ожидаются. |
 | Вертикальный zoom клипов, additive Shift-selection | Перенесены ранее в UIClips. |
 | Waveform sampling/coloring | Фикс из upstream не нужен буквально: FS использует WaveformEnvelope с оконной выборкой. |
 | `render_late` replay | Перенесено. |
@@ -106,7 +106,7 @@
 | Новые addon registration APIs | Эквиваленты уже есть в FS: `RegisterFrameOverlaysEvent`, `RegisterFormEditorsEvent`, `RegisterFormRenderersEvent`, `RegisterFormSectionsEvent`, `RegisterKeyframeEditorsEvent`, `RegisterTrackCategoriesEvent` и `bbs-client-addon`. |
 | Shutter angle / temporal stepping для held-frame video и накопительных screenshot shader-ов | Перенесены `video.shutter`, weighted tick stepping, запись кадра на последнем held render, freeze интегрированного сервера и многокадровый screenshot; время Iris shader timer также останавливается во время held screenshot. Сборка run [49092759202](https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49092759202) успешна; игровой runtime не проверен. |
 | Очистка MotionPath cache при смене мира | Добавлен reset к disconnect lifecycle. |
-| Chroma block directional shade override | Не перенесён автоматически: upstream использует поле block-model формата 26.3, совместимость поля с 1.21.11 надо подтвердить на клиенте. |
+| Chroma block directional shade override | Уже присутствует в FS `assets/bbs/models/block/chroma.json`: `ambientocclusion:false` и `elements[0].shade:false`, как в 26.3; runtime-визуальную проверку пока не делали. |
 | Actor toggle перемещён из Replay Properties в replay-list options | В FS actor toggle остаётся доступен в свойствах replay (рядом есть отдельная настройка actor pickup); точное расположение UI отличается. |
 
 ### Проверка запроса о Vulkan и реальном клиенте

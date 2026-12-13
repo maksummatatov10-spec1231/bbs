@@ -7,6 +7,7 @@ import mchorse.bbs_mod.film.filters.ColorFilters;
 import mchorse.bbs_mod.settings.values.numeric.ValueFloat;
 import mchorse.bbs_mod.utils.clips.Clip;
 import mchorse.bbs_mod.utils.clips.ClipContext;
+import mchorse.bbs_mod.utils.keyframes.AnimationEvaluator;
 
 import java.util.List;
 public class FilterClip extends CameraClip
@@ -32,7 +33,10 @@ public class FilterClip extends CameraClip
     @Override
     protected void applyClip(ClipContext context, Position position)
     {
-        float factor = this.strength.get() * this.envelope.factorEnabled(this.duration.get(), context.relativeTick + context.transition);
+        float ticks = context.relativeTick + context.transition;
+        AnimationEvaluator.evaluate(this, ticks);
+
+        float factor = this.strength.get() * this.envelope.factorEnabled(this.duration.get(), ticks);
 
         this.filter.passes.clear();
 
@@ -47,6 +51,24 @@ public class FilterClip extends CameraClip
         }
 
         getFilters(context).add(this.filter);
+    }
+
+    @Override
+    protected void breakDownClip(Clip original, int offset)
+    {
+        super.breakDownClip(original, offset);
+        this.shiftTracks(-offset);
+    }
+
+    private void shiftTracks(int offset)
+    {
+        for (var value : AnimationEvaluator.collectTracked(this))
+        {
+            if (value.hasTrack())
+            {
+                value.getTrack().moveX(offset);
+            }
+        }
     }
 
     @Override
