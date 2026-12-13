@@ -1,0 +1,48 @@
+name: BBS FS client smoke test
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - arena/8cb1e849-bbs
+    paths:
+      - 'bbs-fs-source/**'
+      - '.github/workflows/client-smoke-1.21.11.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  client-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install virtual display and software OpenGL
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1-mesa-dri mesa-utils
+      - name: Launch the Minecraft client, open BBS, and capture a framebuffer screenshot
+        working-directory: bbs-fs-source
+        env:
+          BBS_CLIENT_SMOKE: 'true'
+          BBS_CLIENT_SMOKE_SCREENSHOT: ${{ github.workspace }}/artifacts/bbs-dashboard.png
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          GALLIUM_DRIVER: llvmpipe
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/artifacts"
+          xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew --no-daemon runClient
+      - name: Upload rendered screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bbs-fs-client-smoke-screenshot
+          path: artifacts/bbs-dashboard.png
+          if-no-files-found: warn
+          retention-days: 14

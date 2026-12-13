@@ -1,0 +1,145 @@
+package mchorse.bbs_mod.client;
+
+import mchorse.bbs_mod.BBSModClient;
+import mchorse.bbs_mod.ui.dashboard.UIDashboard;
+import mchorse.bbs_mod.ui.framework.UIScreen;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.MinecraftClient;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
+import java.util.HashSet;
+import java.util.Set;
+
+/** Optional CI-only probe that opens BBS in the real client and saves a framebuffer screenshot. */
+public final class ClientRuntimeSmoke
+{
+    private static final String ENABLED = "BBS_CLIENT_SMOKE";
+    private static final String SCREENSHOT = "BBS_CLIENT_SMOKE_SCREENSHOT";
+    private static final int MAX_TICKS = 2400;
+
+    private static int ticks;
+    private static File screenshot;
+    private static boolean started;
+    private static boolean captured;
+    private static int captureTick;
+
+    private ClientRuntimeSmoke()
+    {}
+
+    public static void install()
+    {
+        if (!Boolean.parseBoolean(System.getenv(ENABLED)))
+        {
+            return;
+        }
+
+        String path = System.getenv(SCREENSHOT);
+
+        if (path == null || path.isBlank())
+        {
+            throw new IllegalStateException(SCREENSHOT + " must point to the screenshot output file");
+        }
+
+        screenshot = new File(path).getAbsoluteFile();
+        System.out.println("[BBS client smoke] Enabled; screenshot: " + screenshot);
+
+        ClientTickEvents.END_CLIENT_TICK.register((client) -> tick(client));
+    }
+
+    private static void tick(MinecraftClient client)
+    {
+        ticks++;
+
+        if (ticks > MAX_TICKS)
+        {
+            fail("Timed out waiting for a rendered BBS dashboard and screenshot");
+        }
+
+        if (!started)
+        {
+            started = true;
+            UIScreen.open(BBSModClient.getDashboard());
+            System.out.println("[BBS client smoke] Opened BBS dashboard");
+
+            return;
+        }
+
+        if (!captured && ticks >= 80)
+        {
+            if (!(UIScreen.getCurrentMenu() instanceof UIDashboard))
+            {
+                fail("BBS dashboard did not remain the active screen");
+            }
+
+            screenshot.getParentFile().mkdirs();
+            BBSModClient.getScreenshotRecorder().takeScreenshot(
+                screenshot,
+                client.getWindow().getFramebufferWidth(),
+                client.getWindow().getFramebufferHeight()
+            );
+            captured = true;
+            captureTick = ticks;
+            System.out.println("[BBS client smoke] Captured framebuffer; waiting for PNG encoder");
+
+            return;
+        }
+
+        if (captured && screenshot.isFile() && screenshot.length() >= 4096)
+        {
+            try
+            {
+                BufferedImage image = ImageIO.read(screenshot);
+
+                if (image == null)
+                {
+                    if (ticks - captureTick < 100)
+                    {
+                        return;
+                    }
+
+                    fail("Screenshot did not become a decodable PNG: " + screenshot);
+                }
+
+                if (image.getWidth() < 640 || image.getHeight() < 360)
+                {
+                    fail("Screenshot dimensions are too small: " + image.getWidth() + "x" + image.getHeight());
+                }
+
+                Set<Integer> colors = new HashSet<>();
+
+                for (int y = 0; y < image.getHeight(); y += 8)
+                {
+                    for (int x = 0; x < image.getWidth(); x += 8)
+                    {
+                        colors.add(image.getRGB(x, y));
+                    }
+                }
+
+                if (colors.size() < 16)
+                {
+                    fail("Screenshot appears blank; sampled colors=" + colors.size());
+                }
+
+                System.out.println("[BBS client smoke] PASS: " + image.getWidth() + "x" + image.getHeight()
+                    + " PNG with " + colors.size() + " sampled colors at " + screenshot);
+                System.exit(0);
+            }
+            catch (IOException e)
+            {
+                if (ticks - captureTick >= 100)
+                {
+                    fail("Could not decode screenshot: " + e.getMessage());
+                }
+            }
+        }
+    }
+
+    private static void fail(String message)
+    {
+        System.err.println("[BBS client smoke] FAIL: " + message);
+        System.exit(1);
+    }
+}

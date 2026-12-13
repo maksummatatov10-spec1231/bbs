@@ -98,7 +98,7 @@
 |---|---|
 | Vignette / Pixelize | Добавлены в типы/редактор и шейдер; компиляция прошла. |
 | Bloom | Реализована многоуровневая 13-tap/Karis downsample + tent upsample пирамида по алгоритму upstream; требуется build и runtime-сверка в Minecraft. |
-| Отдельная анимация параметров фильтра | Перенесены embedded tracks на BaseKeyframeFactoryValue, evaluator в FilterClip, UI для создания/редактирования/удаления; сборка и тесты ожидаются. |
+| Отдельная анимация параметров фильтра | Перенесены embedded tracks на BaseKeyframeFactoryValue, evaluator в FilterClip, UI для создания/редактирования/удаления; `AnimationEvaluatorTest` подключён к Gradle `check`, ожидание первого CI результата. |
 | Вертикальный zoom клипов, additive Shift-selection | Перенесены ранее в UIClips. |
 | Waveform sampling/coloring | Фикс из upstream не нужен буквально: FS использует WaveformEnvelope с оконной выборкой. |
 | `render_late` replay | Перенесено. |
@@ -113,8 +113,9 @@
 
 - GitHub-проект [xCollateral/VulkanMod](https://github.com/xCollateral/VulkanMod) описывает Vulkan renderer, заменяющий renderer Minecraft; release [0.6.0](https://github.com/xCollateral/VulkanMod/releases/tag/0.6.0) включает исправление для Minecraft 1.21.11. Это отдельный client renderer/mod, а не переключатель API внутри BBS. Для реальной поддержки потребуется убрать raw OpenGL-доступы BBS и перенести texture/framebuffer/readback/video paths на абстракции, совместимые с этим рендерером, затем проверить каждый путь на Vulkan runtime.
 - Статический поиск по FS-исходникам ранее нашёл 262 совпадения прямых GL import/call-паттернов в 26 файлах (244 из них — импорты/символы OpenGL). Начат GPU-backend migration: `OffscreenTarget` и hover-highlight targets в `StencilFormFramebuffer` больше не отдают GL id для GUI-композитинга; их GpuTexture/GpuTextureView регистрируются через не-владеющую `GpuTextureBridge` и проходят через vanilla deferred GUI texture handle. Это лишь первый участок: наиболее крупные оставшиеся backend-зависимости — `Texture`/`TextureManager`, `Framebuffer`/`Renderbuffer`, `VideoRecorder`, `ScreenshotRecorder`, `StencilFormFramebuffer`, `ScreenPixelProbe`, `BBSRendering` и Iris PBR wrappers. VulkanMod runtime-совместимость и полный Vulkan-перенос не подтверждены.
-- В sandbox нет Java runtime, установленного Minecraft/launcher, графического дисплея, `/dev/dri`/Vulkan device или сохранённой авторизованной игровой сессии. Сетевой allowlist среды не включает Mojang/Microsoft CDN и authentication endpoints, поэтому установить официальный клиент и войти в лицензированный аккаунт отсюда нельзя; реальный Minecraft screenshot/runtime-тест не выполнен и не подменялся headless/фальшивым результатом.
-- Следующие незакрытые пункты полного переноса: animatable filter value model/editor, проверка chroma shading и всей film-filter цепочки в runtime, remaining per-feature audit, Vulkan renderer compatibility/port, и настоящий клиентский regression pass.
+- Добавлен opt-in CI client smoke test: GitHub Actions запускает настоящий `runClient` под Xvfb/llvmpipe, открывает BBS dashboard, снимает текущий framebuffer через `ScreenshotRecorder` и проверяет PNG (размер, декодирование и небланковое содержимое). Это проверит OpenGL-клиентский GUI путь; не означает runtime-проверку VulkanMod. Результат ещё ожидает запуска CI.
+- Локальная песочница по-прежнему не имеет Java, дисплея или Vulkan device; runtime-проверку перенесли на GitHub Actions вместо утверждения, что она невозможна вообще.
+- Следующие незакрытые пункты полного переноса: проверка chroma shading и всей film-filter цепочки в runtime, remaining per-feature audit, Vulkan renderer compatibility/port и отдельный VulkanMod client smoke/screenshot pass.
 
 ## Приложение: полные списки отличающихся путей
 

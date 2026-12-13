@@ -21,6 +21,7 @@ import mchorse.bbs_mod.fonts.FontManager;
 import mchorse.bbs_mod.video.VideoManager;
 import mchorse.bbs_mod.camera.controller.CameraController;
 import mchorse.bbs_mod.client.BBSRendering;
+import mchorse.bbs_mod.client.ClientRuntimeSmoke;
 import mchorse.bbs_mod.client.renderer.LivePlayerItemUse;
 import mchorse.bbs_mod.client.renderer.ModelBlockEntityRenderer;
 import mchorse.bbs_mod.client.renderer.ThirdPersonItemUse;
@@ -1091,6 +1092,9 @@ public class BBSModClient implements ClientModInitializer
         }
 
         BBSMod.events.post(new BBSClientReadyEvent());
+
+        /* A CI-only smoke probe. Disabled in normal launches unless its environment flag is set. */
+        ClientRuntimeSmoke.install();
     }
 
     private void keyRecordVideo(MinecraftClient mc)
