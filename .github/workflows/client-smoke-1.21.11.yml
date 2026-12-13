@@ -10,7 +10,7 @@ on:
       - '.github/workflows/client-smoke-1.21.11.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   client-smoke:
@@ -76,6 +76,31 @@ jobs:
             done || true
           fi
           find "$GITHUB_WORKSPACE" -type f \( -name latest.log -o -path '*/crash-reports/*.txt' \) -print | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Save screenshot and logs into the branch for direct visual review
+        if: always()
+        run: |
+          mkdir -p ci-smoke
+          [ ! -f artifacts/bbs-dashboard.png ] || cp artifacts/bbs-dashboard.png ci-smoke/latest-bbs-dashboard.png
+          [ ! -f artifacts/client.log ] || cp artifacts/client.log ci-smoke/latest-client.log
+          [ ! -f bbs-fs-source/run/logs/latest.log ] || cp bbs-fs-source/run/logs/latest.log ci-smoke/latest-minecraft.log
+          [ ! -f artifacts/xvfb.log ] || cp artifacts/xvfb.log ci-smoke/latest-xvfb.log
+          if [ -z "$(git status --porcelain -- ci-smoke)" ]; then
+            echo 'No new client diagnostics to persist.'
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ci-smoke/
+          git commit -m "Record latest BBS client smoke diagnostics"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}"
+          done
+          echo 'Failed to push smoke diagnostics after three attempts' >&2
+          exit 1
       - name: Upload rendered screenshot
         if: always()
         uses: actions/upload-artifact@v4

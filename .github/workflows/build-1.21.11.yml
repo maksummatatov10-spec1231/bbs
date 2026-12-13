@@ -5,6 +5,9 @@ on:
   push:
     branches:
       - arena/8cb1e849-bbs
+    paths:
+      - 'bbs-fs-source/**'
+      - '.github/workflows/build-1.21.11.yml'
 
 permissions:
   contents: write
