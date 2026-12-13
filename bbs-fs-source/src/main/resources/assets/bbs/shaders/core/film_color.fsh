@@ -18,7 +18,7 @@ float parameter(int index)
 uniform sampler2D Sampler0;
 uniform sampler2D Sampler3;
 
-layout(location = 0) in vec2 texCoord;
+in vec2 texCoord;
 layout(location = 0) out vec4 fragColor;
 
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
