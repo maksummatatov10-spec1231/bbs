@@ -386,6 +386,8 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
 
                         fail("One or more isolated color-filter branch screenshots did not finish writing");
                     }
+
+                    checkColorFilterBranchOutputs(colorFilterBaseline);
                 }
 
                 System.out.println("[BBS client smoke] PASS: scenario " + scenario + " remained active for "
@@ -656,6 +658,58 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
         }
 
         return true;
+    }
+
+    private static void checkColorFilterBranchOutputs(File baselineFile) throws IOException
+    {
+        BufferedImage baseline = ImageIO.read(baselineFile);
+
+        for (ColorFilterType type : ColorFilterType.values())
+        {
+            File branchFile = new File(screenshot.getParentFile(), "color-filter-" + type.id + ".png");
+            BufferedImage branch = ImageIO.read(branchFile);
+
+            if (branch == null || branch.getWidth() != baseline.getWidth() || branch.getHeight() != baseline.getHeight())
+            {
+                fail("Could not compare isolated " + type.id + " output against the baseline dimensions");
+            }
+
+            long differenceSum = 0L;
+            int samples = 0;
+            int changed = 0;
+
+            for (int y = 4; y < branch.getHeight(); y += 8)
+            {
+                for (int x = 4; x < branch.getWidth(); x += 8)
+                {
+                    int before = baseline.getRGB(x, y);
+                    int after = branch.getRGB(x, y);
+                    int difference = Math.abs(((before >> 16) & 0xff) - ((after >> 16) & 0xff))
+                        + Math.abs(((before >> 8) & 0xff) - ((after >> 8) & 0xff))
+                        + Math.abs((before & 0xff) - (after & 0xff));
+
+                    differenceSum += difference;
+                    samples++;
+
+                    if (difference >= 3)
+                    {
+                        changed++;
+                    }
+                }
+            }
+
+            double meanChannelDifference = differenceSum / (samples * 3.0);
+            double changedShare = changed / (double) samples;
+
+            if (meanChannelDifference < 0.75 || changedShare < 0.01)
+            {
+                fail(String.format("Isolated %s output was not visible: mean channel delta %.2f, changed sample share %.1f%%",
+                    type.id, meanChannelDifference, changedShare * 100));
+            }
+
+            System.out.println(String.format("[BBS client smoke] PASS: isolated %s screenshot differs from baseline (mean delta %.2f; %.1f%% changed)",
+                type.id, meanChannelDifference, changedShare * 100));
+        }
     }
 
     private static void checkColorFilterOutput(File baselineFile, File filteredFile) throws IOException
