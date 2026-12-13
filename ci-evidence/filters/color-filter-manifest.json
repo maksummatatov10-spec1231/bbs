@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "scope": "color-filter GPU shader smoke; not a Vulkan test or full film-timeline visual review",
-  "scenario": "exposure-shader-output",
-  "source_commit": "16e52d3f7308d765d40ebec6a3eb3f1bf12fed05",
-  "workflow_run_id": "49158014569",
-  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49158014569",
+  "scope": "all color-filter GPU shader branches over a composed client frame; not a Vulkan test or full film-timeline visual review",
+  "scenario": "all-color-filter-shader-output",
+  "source_commit": "c1958142f9d707347a47a1df06f2a3e79572be24",
+  "workflow_run_id": "49158499133",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49158499133",
   "minecraft": "1.21.11",
   "java": "21",
   "backend": "OpenGL / Mesa llvmpipe via Xvfb",
-  "expected": "A non-neutral exposure Filter.Pass rendered by FilmColorRenderer changes at least 25% of sampled composed-frame pixels with mean channel delta >= 8 against the saved unfiltered baseline.",
+  "expected": "All 12 active ColorFilterType shader branches are placed in Filter.Pass entries and rendered by FilmColorRenderer; output changes at least 25% of sampled pixels with mean channel delta >= 8 and remains more correlated with the upright baseline than its vertical flip.",
   "result": "PASS",
   "logs": [
     "ci-evidence/filters/color-filter-client.log",
@@ -16,17 +16,17 @@
   ],
   "baseline": {
     "path": "ci-evidence/filters/color-filter-before-opengl.png",
-    "sha256": "672d0209fe35293045b4a71a715dcf6971d79be3ca70dda9703e31688f1ff991",
+    "sha256": "0ed85a88bcd435b1ba76319fd3f84384198ff20f7620af60a04cf114d236b5e9",
     "width": 854,
     "height": 480,
-    "bytes": 412523
+    "bytes": 414077
   },
   "screenshot": {
     "path": "ci-evidence/filters/color-filter-opengl.png",
-    "sha256": "e9e2f056e56f6c071bdcbdcfebde77c75ffaf58f1248222e5153f547446a326e",
+    "sha256": "ff0a86c89cb5399fcf4b7cec1aa818853169f17b8dfba31ea4074f8f3024fcb8",
     "width": 854,
     "height": 480,
-    "bytes": 381143
+    "bytes": 36737
   },
   "renderer_is_vulkan": false,
   "visual_review": "pending human inspection"
