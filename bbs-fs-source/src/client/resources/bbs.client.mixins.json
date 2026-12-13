@@ -55,6 +55,7 @@
         "iris.ShaderPackMixin",
         "iris.CustomUniformsAccessor",
         "iris.CustomUniformsBuilderMixin",
+        "iris.SystemTimeUniformsTimerMixin",
         "iris.SliderElementWidgetMixin",
         "iris.StringElementWidgetInvoker"
     ],
