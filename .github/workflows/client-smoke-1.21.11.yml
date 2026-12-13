@@ -44,9 +44,9 @@ jobs:
         run: |
           if [ -f artifacts/client.log ]; then
             echo '## Client smoke diagnostics' >> "$GITHUB_STEP_SUMMARY"
-            grep -E 'BBS client smoke|Exception|ERROR|Error|WARN' artifacts/client.log | tail -n 80 | tee -a "$GITHUB_STEP_SUMMARY" | while IFS= read -r line; do
-              echo "::error title=Client smoke diagnostic::$line"
-            done || true
+            tail -n 80 artifacts/client.log | tee -a "$GITHUB_STEP_SUMMARY" | while IFS= read -r line; do
+              echo "::notice title=Client log::$line"
+            done
           fi
       - name: Upload rendered screenshot
         if: always()

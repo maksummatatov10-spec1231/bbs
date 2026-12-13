@@ -31,12 +31,12 @@ public final class ClientRuntimeSmoke
 
     public static void install()
     {
-        if (!Boolean.parseBoolean(System.getenv(ENABLED)))
+        if (!Boolean.parseBoolean(System.getProperty("bbs.ci.clientSmoke", System.getenv(ENABLED))))
         {
             return;
         }
 
-        String path = System.getenv(SCREENSHOT);
+        String path = System.getProperty("bbs.ci.clientScreenshot", System.getenv(SCREENSHOT));
 
         if (path == null || path.isBlank())
         {
