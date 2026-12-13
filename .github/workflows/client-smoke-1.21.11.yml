@@ -178,7 +178,7 @@ jobs:
             if [ "${{ job.status }}" = "success" ]; then FEATURE_TEST_RESULT=PASS; else FEATURE_TEST_RESULT=FAIL; fi
             export FEATURE_TEST_RESULT
             python3 - "$screenshot" artifacts/color-filter-before.png "$evidence_dir/color-filter-manifest.json" <<'PY'
-          import hashlib, json, os, struct, sys
+          import hashlib, json, os, re, struct, sys
           from pathlib import Path
           def describe(image_path, relative_path):
               path = Path(image_path)
@@ -194,6 +194,19 @@ jobs:
                   'bytes': len(image),
               }
           filter_types = ['exposure', 'brightness_contrast', 'hue_saturation', 'temperature_tint', 'levels', 'vibrance', 'fish_eye', 'chromatic_aberration', 'colorize', 'bloom', 'vignette', 'pixelize']
+          runtime_log = Path('bbs-fs-source/run/logs/latest.log').read_text(errors='replace')
+          branch_visual_checks = [
+              {
+                  'type': match.group(1),
+                  'result': 'PASS',
+                  'mean_channel_delta': float(match.group(2)),
+                  'changed_sample_share_percent': float(match.group(3)),
+              }
+              for match in re.finditer(
+                  r'PASS: isolated ([a-z_]+) screenshot differs from baseline \(mean delta ([0-9.]+); ([0-9.]+)% changed\)',
+                  runtime_log,
+              )
+          ]
           data = {
               'schema_version': 1,
               'scope': 'each active ColorFilter shader branch isolated in a real film-editor timeline runner, individually captured as OpenGL evidence, and rendered over the composed client frame; synthetic CI film data, not a Vulkan or upstream-reference comparison',
@@ -210,6 +223,7 @@ jobs:
               'baseline': describe(sys.argv[2], 'ci-evidence/filters/color-filter-before-opengl.png'),
               'screenshot': describe(sys.argv[1], 'ci-evidence/filters/color-filter-opengl.png'),
               'branch_screenshots': [describe(Path(sys.argv[1]).with_name(f"color-filter-{filter_type}.png"), f"ci-evidence/filters/color-filter-{filter_type}-opengl.png") for filter_type in filter_types],
+              'branch_visual_checks': branch_visual_checks,
               'renderer_is_vulkan': False,
               'visual_review': 'pending human inspection'
           }
