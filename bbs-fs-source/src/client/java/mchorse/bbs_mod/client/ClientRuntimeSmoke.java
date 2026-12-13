@@ -75,6 +75,19 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
     {
         ticks++;
 
+        /* A clean CI profile opens Minecraft's one-time accessibility onboarding screen just after
+         * startup, which can replace the screen we open on the first tick. Dismiss that vanilla
+         * notice and then reopen BBS on the next tick, just as a user would do after onboarding. */
+        if (client.currentScreen != null
+            && client.currentScreen.getClass().getSimpleName().equals("AccessibilityOnboardingScreen"))
+        {
+            System.out.println("[BBS client smoke] Dismissing first-run accessibility onboarding");
+            client.setScreen(null);
+            started = false;
+
+            return;
+        }
+
         if (ticks == 1 || ticks % 200 == 0)
         {
             System.out.println("[BBS client smoke] Client tick " + ticks + "; screen=" + client.currentScreen);

@@ -65,7 +65,16 @@ jobs:
           git add bbs-fs-2.7-1.21.11.jar
           if ! git diff --cached --quiet; then
             git commit -m "Build BBS FS 1.21.11 JAR"
-            git push
+            for attempt in 1 2 3; do
+              git fetch origin "${GITHUB_REF_NAME}"
+              git rebase "origin/${GITHUB_REF_NAME}"
+              if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+                exit 0
+              fi
+              sleep $((attempt * 5))
+            done
+            echo 'Failed to publish the built JAR after three push attempts' >&2
+            exit 1
           fi
       - name: Upload JAR
         uses: actions/upload-artifact@v4
