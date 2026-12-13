@@ -23,53 +23,34 @@ Cannot remap lambda$init$2 because it does not exist in any of the targets [net/
 Cannot remap push because it does not exist in any of the targets [net/minecraft/class_287]
 Cannot remap lambda$submit$0 because it does not exist in any of the targets [net/minecraft/class_840]
 Cannot remap lambda$tick$1 because it does not exist in any of the targets [net/minecraft/class_4897]
-Cannot remap lambda$addSkyPass$8 because it does not exist in any of the targets [net/minecraft/class_761]
-Cannot remap lambda$addSkyPass$8 because it does not exist in any of the targets [net/minecraft/class_761]
-Cannot remap lambda$addCloudsPass$3 because it does not exist in any of the targets [net/minecraft/class_761]
-Cannot remap lambda$addCloudsPass$3 because it does not exist in any of the targets [net/minecraft/class_761]
-Cannot remap lambda$addMainPass$1 because it does not exist in any of the targets [net/minecraft/class_761]
-Cannot remap lambda$addWeatherPass$4 because it does not exist in any of the targets [net/minecraft/class_761]
-Cannot remap lambda$addWeatherPass$4 because it does not exist in any of the targets [net/minecraft/class_761]
-Cannot remap lambda$addWeatherPass$4 because it does not exist in any of the targets [net/minecraft/class_761]
 Cannot remap lambda$addMainPass$1 because it does not exist in any of the targets [net/minecraft/class_761]
 Cannot remap lambda$addParticlesPass$2 because it does not exist in any of the targets [net/minecraft/class_761]
 Cannot remap lambda$addParticlesPass$2 because it does not exist in any of the targets [net/minecraft/class_761]
 Cannot remap sodium$setActive because it does not exist in any of the targets [net/minecraft/class_7764]
+Cannot remap lambda$addSkyPass$8 because it does not exist in any of the targets [net/minecraft/class_761]
+Cannot remap lambda$addSkyPass$8 because it does not exist in any of the targets [net/minecraft/class_761]
+Cannot remap lambda$addCloudsPass$3 because it does not exist in any of the targets [net/minecraft/class_761]
+Cannot remap lambda$addCloudsPass$3 because it does not exist in any of the targets [net/minecraft/class_761]
+Cannot remap lambda$addMainPass$1 because it does not exist in any of the targets [net/minecraft/class_761]
+Cannot remap lambda$addWeatherPass$4 because it does not exist in any of the targets [net/minecraft/class_761]
+Cannot remap lambda$addWeatherPass$4 because it does not exist in any of the targets [net/minecraft/class_761]
+Cannot remap lambda$addWeatherPass$4 because it does not exist in any of the targets [net/minecraft/class_761]
 Cannot remap lambda$addMainPass$1 because it does not exist in any of the targets [net/minecraft/class_761]
 Cannot remap lambda$reload$3 because it does not exist in any of the targets [net/minecraft/class_1060]
 Cannot remap iterateVisibleBlockEntities because it does not exist in any of the targets [net/minecraft/class_761]
 Cannot remap lambda$addSkyPass$8 because it does not exist in any of the targets [net/minecraft/class_761]
 
 > Task :compileJava
-/home/runner/work/bbs/bbs/bbs-fs-source/src/main/java/mchorse/bbs_mod/camera/clips/misc/Filter.java:6: error: cannot find symbol
-public class Filter implements Overlay
-                               ^
-  symbol: class Overlay
-/home/runner/work/bbs/bbs/bbs-fs-source/src/main/java/mchorse/bbs_mod/camera/clips/misc/FilterClip.java:11: error: cannot find symbol
-import mchorse.bbs_mod.utils.keyframes.AnimationEvaluator;
-                                      ^
-  symbol:   class AnimationEvaluator
-  location: package mchorse.bbs_mod.utils.keyframes
-/home/runner/work/bbs/bbs/bbs-fs-source/src/main/java/mchorse/bbs_mod/camera/clips/misc/FilterClip.java:51: error: cannot find symbol
-        List<BaseKeyframeFactoryValue<?>> properties = AnimationEvaluator.collectTracked(this.filters);
-                                                       ^
-  symbol:   variable AnimationEvaluator
+/home/runner/work/bbs/bbs/bbs-fs-source/src/main/java/mchorse/bbs_mod/camera/clips/misc/FilterClip.java:15: error: cannot find symbol
+    public static List<Filter> getFilters(ClipContext context)
+                  ^
+  symbol:   class List
   location: class FilterClip
-/home/runner/work/bbs/bbs/bbs-fs-source/src/main/java/mchorse/bbs_mod/camera/clips/misc/FilterClip.java:53: error: cannot find symbol
-        if (this.strength.hasTrack())
-                         ^
-  symbol:   method hasTrack()
-  location: variable strength of type ValueFloat
-/home/runner/work/bbs/bbs/bbs-fs-source/src/main/java/mchorse/bbs_mod/camera/clips/misc/FilterClip.java:60: error: cannot find symbol
-            property.getTrack().moveX(offset);
-                    ^
-  symbol:   method getTrack()
-  location: variable property of type BaseKeyframeFactoryValue<?>
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
-5 errors
+1 error
 
 > Task :compileJava FAILED
 
@@ -81,38 +62,19 @@ FAILURE: Build failed with an exception.
 Execution failed for task ':compileJava'.
 > Compilation failed; see the compiler output below.
   Note: Recompile with -Xlint:deprecation for details.
-  /home/runner/work/bbs/bbs/bbs-fs-source/src/main/java/mchorse/bbs_mod/camera/clips/misc/FilterClip.java:11: error: cannot find symbol
-  import mchorse.bbs_mod.utils.keyframes.AnimationEvaluator;
-                                        ^
-    symbol:   class AnimationEvaluator
-    location: package mchorse.bbs_mod.utils.keyframes
-  /home/runner/work/bbs/bbs/bbs-fs-source/src/main/java/mchorse/bbs_mod/camera/clips/misc/FilterClip.java:51: error: cannot find symbol
-          List<BaseKeyframeFactoryValue<?>> properties = AnimationEvaluator.collectTracked(this.filters);
-                                                         ^
-    symbol:   variable AnimationEvaluator
+  /home/runner/work/bbs/bbs/bbs-fs-source/src/main/java/mchorse/bbs_mod/camera/clips/misc/FilterClip.java:15: error: cannot find symbol
+      public static List<Filter> getFilters(ClipContext context)
+                    ^
+    symbol:   class List
     location: class FilterClip
   Note: Recompile with -Xlint:unchecked for details.
   Note: Some input files use or override a deprecated API.
-  /home/runner/work/bbs/bbs/bbs-fs-source/src/main/java/mchorse/bbs_mod/camera/clips/misc/Filter.java:6: error: cannot find symbol
-  public class Filter implements Overlay
-                                 ^
-    symbol: class Overlay
   Note: Some input files use unchecked or unsafe operations.
-  /home/runner/work/bbs/bbs/bbs-fs-source/src/main/java/mchorse/bbs_mod/camera/clips/misc/FilterClip.java:53: error: cannot find symbol
-          if (this.strength.hasTrack())
-                           ^
-    symbol:   method hasTrack()
-    location: variable strength of type ValueFloat
-  /home/runner/work/bbs/bbs/bbs-fs-source/src/main/java/mchorse/bbs_mod/camera/clips/misc/FilterClip.java:60: error: cannot find symbol
-              property.getTrack().moveX(offset);
-                      ^
-    symbol:   method getTrack()
-    location: variable property of type BaseKeyframeFactoryValue<?>
-  5 errors
+  1 error
 
 * Try:
 > Check your code and dependencies to fix the compilation error(s)
 > Run with --scan to generate a Build Scan (powered by Develocity).
 
-BUILD FAILED in 53s
+BUILD FAILED in 1m 14s
 1 actionable task: 1 executed
