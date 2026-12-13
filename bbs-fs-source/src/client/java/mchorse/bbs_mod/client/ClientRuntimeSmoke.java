@@ -494,13 +494,13 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             }
             case HUE_SATURATION ->
             {
-                setFloat(filter, "hue", 22F);
-                setFloat(filter, "saturation", 1.15F);
+                setFloat(filter, "hue", 90F);
+                setFloat(filter, "saturation", 1.35F);
             }
             case TEMPERATURE_TINT ->
             {
-                setFloat(filter, "temperature", 0.25F);
-                setFloat(filter, "tint", 0.15F);
+                setFloat(filter, "temperature", 0.65F);
+                setFloat(filter, "tint", 0.45F);
             }
             case LEVELS ->
             {
@@ -508,7 +508,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                 setFloat(filter, "white_point", 0.96F);
                 setFloat(filter, "gamma", 0.9F);
             }
-            case VIBRANCE -> setFloat(filter, "vibrance", 0.45F);
+            case VIBRANCE -> setFloat(filter, "vibrance", 1.5F);
             case FISH_EYE ->
             {
                 setFloat(filter, "distortion", 0.18F);
@@ -534,8 +534,8 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             }
             case VIGNETTE ->
             {
-                setFloat(filter, "size", 0.72F);
-                setFloat(filter, "falloff", 0.65F);
+                setFloat(filter, "size", 0.55F);
+                setFloat(filter, "falloff", 0.55F);
                 setColor(filter, "color", 0x101820);
             }
             case PIXELIZE -> setFloat(filter, "resolution", 8F);
