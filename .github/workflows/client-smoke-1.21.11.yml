@@ -42,17 +42,22 @@ jobs:
       - name: Publish smoke-test diagnostics
         if: always()
         run: |
-          if [ -f artifacts/client.log ]; then
-            echo '## Client smoke diagnostics' >> "$GITHUB_STEP_SUMMARY"
-            tail -n 80 artifacts/client.log | tee -a "$GITHUB_STEP_SUMMARY" | while IFS= read -r line; do
-              echo "::notice title=Client log::$line"
-            done
-          fi
+          for file in artifacts/client.log bbs-fs-source/run/logs/latest.log bbs-fs-source/run/crash-reports/*.txt; do
+            if [ -f "$file" ]; then
+              echo "## Diagnostics: $file" >> "$GITHUB_STEP_SUMMARY"
+              tail -n 80 "$file" | tee -a "$GITHUB_STEP_SUMMARY" | while IFS= read -r line; do
+                echo "::notice title=Client diagnostic::$line"
+              done
+            fi
+          done
       - name: Upload rendered screenshot
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: bbs-fs-client-smoke-screenshot
-          path: artifacts/*
+          path: |
+            artifacts/*
+            bbs-fs-source/run/logs/*.log
+            bbs-fs-source/run/crash-reports/*.txt
           if-no-files-found: warn
           retention-days: 14
