@@ -2,9 +2,9 @@
   "schema_version": 1,
   "scope": "each active ColorFilter shader branch isolated in a real film-editor timeline runner, individually captured as OpenGL evidence, and rendered over the composed client frame; synthetic CI film data, not a Vulkan or upstream-reference comparison",
   "scenario": "film-timeline-color-filter-shader-output",
-  "source_commit": "0dce7649cdf8104cd02c3bb14f44c4fe81bb86a4",
-  "workflow_run_id": "49165451742",
-  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49165451742",
+  "source_commit": "fed33924be14d493fc34f5eb8ac5ae0a3ea85269",
+  "workflow_run_id": "49166193852",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49166193852",
   "minecraft": "1.21.11",
   "java": "21",
   "backend": "OpenGL / Mesa llvmpipe via Xvfb",
@@ -79,10 +79,10 @@
   },
   "screenshot": {
     "path": "ci-evidence/filters/color-filter-opengl.png",
-    "sha256": "5967cafee1028bdd3349629e250cb0e5447cd47064d84ceb1dac6fc255b2f6af",
+    "sha256": "4d35647884d2a996325567385fa590c4f057ee68299b9b2024fea1ff374ffbe4",
     "width": 854,
     "height": 480,
-    "bytes": 28046
+    "bytes": 28140
   },
   "branch_screenshots": [
     {
@@ -150,24 +150,24 @@
     },
     {
       "path": "ci-evidence/filters/color-filter-bloom-opengl.png",
-      "sha256": "7c2af7a81f5a20610fb4a55090084e0863029da0cd82ce9eb4be943160807984",
+      "sha256": "4db7e82d5b0b3be3dfc54239204f1b191a48753c8d02ae06a9145bef192a2245",
       "width": 854,
       "height": 480,
-      "bytes": 87323
+      "bytes": 87114
     },
     {
       "path": "ci-evidence/filters/color-filter-vignette-opengl.png",
-      "sha256": "0032c70377cf4f70d50975aa09275deffebccd048822abd569492c25399a975e",
+      "sha256": "224ae8b8d1acde13cb811a0bf3207a243044416584bdd9ae1e20340e834b7317",
       "width": 854,
       "height": 480,
-      "bytes": 72031
+      "bytes": 72105
     },
     {
       "path": "ci-evidence/filters/color-filter-pixelize-opengl.png",
-      "sha256": "fa63da6365c9fd162d8270423b8b87326d85f4d8343956ff114e2ece1e0d56d1",
+      "sha256": "4358d03e97f4c4ff4f75aa15e4d6ed0e16d002756ab2829d686d50449513ea39",
       "width": 854,
       "height": 480,
-      "bytes": 18889
+      "bytes": 19003
     }
   ],
   "branch_visual_checks": [
