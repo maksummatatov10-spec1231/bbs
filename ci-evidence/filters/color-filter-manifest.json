@@ -2,13 +2,13 @@
   "schema_version": 1,
   "scope": "each active ColorFilter shader branch isolated in a real film-editor timeline runner, individually captured as OpenGL evidence, and rendered over the composed client frame; synthetic CI film data, not a Vulkan or upstream-reference comparison",
   "scenario": "film-timeline-color-filter-shader-output",
-  "source_commit": "e078191eae7411eaff76cd59fc9e827bd3aa924e",
-  "workflow_run_id": "49162504986",
-  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49162504986",
+  "source_commit": "52ea829814365c6f07fc15903f54c8baf996ff3b",
+  "workflow_run_id": "49163018575",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49163018575",
   "minecraft": "1.21.11",
   "java": "21",
   "backend": "OpenGL / Mesa llvmpipe via Xvfb",
-  "expected": "The film-editor timeline runner emits and individually screenshots each of 12 ColorFilterType shader passes in isolation, FilmColorRenderer completes each branch, then the final two-stop exposure-only client screenshot changes at least 25% of sampled pixels with mean channel delta >= 8 and remains more correlated with the upright baseline than its vertical flip.",
+  "expected": "The film-editor timeline runner emits and individually screenshots each of 12 ColorFilterType shader passes in isolation; every branch output changes at least 1% of baseline samples, and the final two-stop exposure-only client screenshot changes at least 25% of sampled pixels with mean channel delta >= 8 and remains more correlated with the upright baseline than its vertical flip.",
   "result": "PASS",
   "logs": [
     "ci-evidence/filters/color-filter-client.log",
@@ -16,10 +16,10 @@
   ],
   "baseline": {
     "path": "ci-evidence/filters/color-filter-before-opengl.png",
-    "sha256": "1dfe33dc24771f38664960f3c117851c3e8afe4ae1b340382d1c3c792f216521",
+    "sha256": "86a701f3410cab5c89c42113207b97520c3ad3fd972cfab755c5081413924421",
     "width": 854,
     "height": 480,
-    "bytes": 30912
+    "bytes": 31412
   },
   "screenshot": {
     "path": "ci-evidence/filters/color-filter-opengl.png",
@@ -31,10 +31,10 @@
   "branch_screenshots": [
     {
       "path": "ci-evidence/filters/color-filter-exposure-opengl.png",
-      "sha256": "3e894ab5994ffa60d70a76c716bed1038e9e65d09c940a1f8ce54cb8df520cf1",
+      "sha256": "19473fe65cd69c3d9a581dee67d96c51dacccf35932efb9aed7a1a22ae78ba8c",
       "width": 854,
       "height": 480,
-      "bytes": 27710
+      "bytes": 28066
     },
     {
       "path": "ci-evidence/filters/color-filter-brightness_contrast-opengl.png",
