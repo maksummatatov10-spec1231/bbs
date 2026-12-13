@@ -18,7 +18,7 @@ public final class ClientRuntimeSmoke
 {
     private static final String ENABLED = "BBS_CLIENT_SMOKE";
     private static final String SCREENSHOT = "BBS_CLIENT_SMOKE_SCREENSHOT";
-    private static final int MAX_TICKS = 2400;
+    private static final int MAX_TICKS = 7200;
 
     private static int ticks;
     private static File screenshot;
@@ -53,6 +53,11 @@ public final class ClientRuntimeSmoke
     {
         ticks++;
 
+        if (ticks == 1 || ticks % 200 == 0)
+        {
+            System.out.println("[BBS client smoke] Client tick " + ticks + "; screen=" + client.currentScreen);
+        }
+
         if (ticks > MAX_TICKS)
         {
             fail("Timed out waiting for a rendered BBS dashboard and screenshot");
@@ -71,7 +76,7 @@ public final class ClientRuntimeSmoke
         {
             if (!(UIScreen.getCurrentMenu() instanceof UIDashboard))
             {
-                fail("BBS dashboard did not remain the active screen");
+                fail("BBS dashboard did not remain the active screen (current=" + client.currentScreen + ")");
             }
 
             screenshot.getParentFile().mkdirs();

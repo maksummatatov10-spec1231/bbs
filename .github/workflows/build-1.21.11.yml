@@ -22,7 +22,17 @@ jobs:
           java-version: '21'
       - name: Build mod
         working-directory: bbs-fs-source
-        run: ./gradlew --no-daemon build
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon build --stacktrace 2>&1 | tee build.log
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bbs-fs-build-log
+          path: bbs-fs-source/build.log
+          if-no-files-found: warn
+          retention-days: 7
       - name: Copy built JAR to repository root
         run: cp bbs-fs-source/build/libs/bbs-2.7-1.21.11.jar bbs-fs-2.7-1.21.11.jar
       - name: Commit built JAR
