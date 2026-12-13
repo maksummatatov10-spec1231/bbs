@@ -3,7 +3,14 @@ package mchorse.bbs_mod.client;
 import mchorse.bbs_mod.BBSModClient;
 import mchorse.bbs_mod.BBSSettings;
 import mchorse.bbs_mod.film.Film;
+import mchorse.bbs_mod.film.FilmColorRenderer;
 import mchorse.bbs_mod.film.replays.Replay;
+import mchorse.bbs_mod.camera.clips.CameraClipContext;
+import mchorse.bbs_mod.camera.clips.misc.Filter;
+import mchorse.bbs_mod.camera.clips.misc.FilterClip;
+import mchorse.bbs_mod.film.filters.ColorFilter;
+import mchorse.bbs_mod.film.filters.ColorFilterType;
+import mchorse.bbs_mod.settings.values.numeric.ValueFloat;
 import mchorse.bbs_mod.graphics.ScreenPixelProbe;
 import mchorse.bbs_mod.ui.dashboard.UIDashboard;
 import mchorse.bbs_mod.ui.film.UIFilmPanel;
@@ -29,6 +36,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
     private static final String SCREENSHOT = "BBS_CLIENT_SMOKE_SCREENSHOT";
     private static final String SCENARIO = "BBS_CLIENT_SMOKE_SCENARIO";
     private static final String ACTOR_TOGGLE_SCENARIO = "actor-toggle";
+    private static final String COLOR_FILTER_SCENARIO = "color-filter";
     private static final int MAX_TICKS = 7200;
 
     private static int ticks;
@@ -41,6 +49,12 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
     private static boolean actorToggleScenarioSetup;
     private static boolean actorToggleInteractionVerified;
     private static List<Replay> actorToggleReplays;
+    private static File colorFilterBaseline;
+    private static CameraClipContext colorFilterContext;
+    private static boolean colorFilterBaselineRequested;
+    private static boolean colorFilterEnabled;
+    private static int colorFilterRenderCount;
+    private static int colorFilterBaselineTick;
     private static UIFilmPanel actorTogglePanel;
     private static int actorToggleSetupTick;
     private static String scenario = "dashboard";
@@ -92,9 +106,14 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             scenario = "dashboard";
         }
 
-        if (!scenario.equals("dashboard") && !scenario.equals(ACTOR_TOGGLE_SCENARIO))
+        if (!scenario.equals("dashboard") && !scenario.equals(ACTOR_TOGGLE_SCENARIO) && !scenario.equals(COLOR_FILTER_SCENARIO))
         {
             throw new IllegalArgumentException("Unsupported " + SCENARIO + ": " + scenario);
+        }
+
+        if (scenario.equals(COLOR_FILTER_SCENARIO))
+        {
+            colorFilterBaseline = new File(screenshot.getParentFile(), "color-filter-before.png");
         }
 
         System.out.println("[BBS client smoke] Enabled; scenario=" + scenario + "; screenshot: " + screenshot);
@@ -164,7 +183,56 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             return;
         }
 
-        if (!captured && (scenario.equals("dashboard") || actorToggleInteractionVerified)
+        if (scenario.equals(COLOR_FILTER_SCENARIO) && !colorFilterBaselineRequested
+            && ticks >= Math.max(80, dashboardOpenedAtTick + 200))
+        {
+            colorFilterBaseline.getParentFile().mkdirs();
+            BBSModClient.getScreenshotRecorder().takeScreenshot(
+                colorFilterBaseline,
+                client.getWindow().getFramebufferWidth(),
+                client.getWindow().getFramebufferHeight()
+            );
+            colorFilterBaselineRequested = true;
+            colorFilterBaselineTick = ticks;
+            System.out.println("[BBS client smoke] Captured unfiltered baseline; waiting for PNG encoder");
+
+            return;
+        }
+
+        if (scenario.equals(COLOR_FILTER_SCENARIO) && colorFilterBaselineRequested && !colorFilterEnabled)
+        {
+            if (colorFilterBaseline.isFile() && colorFilterBaseline.length() >= 4096)
+            {
+                try
+                {
+                    BufferedImage baseline = ImageIO.read(colorFilterBaseline);
+
+                    if (baseline == null || baseline.getWidth() < 640 || baseline.getHeight() < 360)
+                    {
+                        fail("Unfiltered color-filter baseline is not a valid client screenshot");
+                    }
+
+                    setupColorFilterScenario();
+                    colorFilterEnabled = true;
+                    System.out.println("[BBS client smoke] Enabled exposure shader pass after preserving baseline PNG");
+                }
+                catch (IOException e)
+                {
+                    fail("Could not validate unfiltered color-filter baseline: " + e.getMessage());
+                }
+            }
+            else if (ticks - colorFilterBaselineTick >= 100)
+            {
+                fail("Unfiltered color-filter baseline screenshot did not finish writing");
+            }
+
+            return;
+        }
+
+        boolean readyToCaptureColorFilter = scenario.equals(COLOR_FILTER_SCENARIO)
+            && colorFilterEnabled && colorFilterRenderCount >= 5;
+
+        if (!captured && (scenario.equals("dashboard") || actorToggleInteractionVerified || readyToCaptureColorFilter)
             && ticks >= Math.max(80, dashboardOpenedAtTick + 200))
         {
             if (!(UIScreen.getCurrentMenu() instanceof UIDashboard))
@@ -265,6 +333,11 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                     fail("Screenshot appears blank or is still a loading screen; sampled colors=" + colors.size());
                 }
 
+                if (scenario.equals(COLOR_FILTER_SCENARIO))
+                {
+                    checkColorFilterOutput(colorFilterBaseline, screenshot);
+                }
+
                 System.out.println("[BBS client smoke] PASS: scenario " + scenario + " remained active for "
                     + (ticks - dashboardOpenedAtTick) + " client ticks; " + image.getWidth() + "x" + image.getHeight()
                     + " PNG with " + colors.size() + " sampled colors at " + screenshot);
@@ -278,6 +351,88 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                 }
             }
         }
+    }
+
+    private static void setupColorFilterScenario()
+    {
+        ColorFilter exposure = new ColorFilter("ci_exposure", ColorFilterType.EXPOSURE);
+        ((ValueFloat) exposure.settings.get("exposure")).set(1.5F);
+
+        if (!exposure.isActive() || exposure.getType() != ColorFilterType.EXPOSURE)
+        {
+            fail("Could not prepare a non-neutral exposure color filter");
+        }
+
+        Filter filter = new Filter();
+        filter.passes.add(new Filter.Pass(exposure.getType().shaderId, exposure.getParameters(), exposure.getStrength()));
+        colorFilterContext = new CameraClipContext();
+        FilterClip.getFilters(colorFilterContext).add(filter);
+        colorFilterContext.setup(0, 0, 0F);
+    }
+
+    /** Called after GUI composition only for the CI shader-output scenario. */
+    public static void renderColorFilterFrame()
+    {
+        if (!scenario.equals(COLOR_FILTER_SCENARIO) || !colorFilterEnabled || colorFilterContext == null)
+        {
+            return;
+        }
+
+        FilmColorRenderer.render(colorFilterContext);
+        colorFilterRenderCount++;
+
+        if (colorFilterRenderCount == 1)
+        {
+            System.out.println("[BBS client smoke] Rendered exposure Filter.Pass through FilmColorRenderer after GUI composition");
+        }
+    }
+
+    private static void checkColorFilterOutput(File baselineFile, File filteredFile) throws IOException
+    {
+        BufferedImage baseline = ImageIO.read(baselineFile);
+        BufferedImage filtered = ImageIO.read(filteredFile);
+
+        if (baseline == null || filtered == null
+            || baseline.getWidth() != filtered.getWidth() || baseline.getHeight() != filtered.getHeight())
+        {
+            fail("Color-filter before/after screenshots could not be compared at equal dimensions");
+        }
+
+        long absoluteDifference = 0L;
+        int samples = 0;
+        int visiblyChanged = 0;
+
+        for (int y = 4; y < filtered.getHeight(); y += 8)
+        {
+            for (int x = 4; x < filtered.getWidth(); x += 8)
+            {
+                int before = baseline.getRGB(x, y);
+                int after = filtered.getRGB(x, y);
+                int difference = Math.abs(((before >> 16) & 0xff) - ((after >> 16) & 0xff))
+                    + Math.abs(((before >> 8) & 0xff) - ((after >> 8) & 0xff))
+                    + Math.abs((before & 0xff) - (after & 0xff));
+
+                absoluteDifference += difference;
+                samples++;
+
+                if (difference >= 18)
+                {
+                    visiblyChanged++;
+                }
+            }
+        }
+
+        double meanChannelDifference = absoluteDifference / (samples * 3.0);
+        double changedShare = visiblyChanged / (double) samples;
+
+        if (meanChannelDifference < 8.0 || changedShare < 0.25)
+        {
+            fail(String.format("Exposure shader output was not visible: mean channel delta %.2f, changed sample share %.1f%%",
+                meanChannelDifference, changedShare * 100));
+        }
+
+        System.out.println(String.format("[BBS client smoke] PASS: exposure shader changed rendered pixels (mean channel delta %.2f; %.1f%% samples visibly changed)",
+            meanChannelDifference, changedShare * 100));
     }
 
     private static void setupActorToggleScenario()

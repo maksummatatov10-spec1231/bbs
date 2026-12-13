@@ -696,6 +696,10 @@ public class BBSRendering
      */
     public static void onRenderAfterInterface()
     {
+        /* A CI-only shader output probe acts on the fully composed client frame so its before/after
+         * screenshots can prove that FilmColorRenderer reached the real GPU shader path. */
+        ClientRuntimeSmoke.renderColorFilterFrame();
+
         /* The one moment in the frame where the interface is actually on the framebuffer, so this is
          * where a read-back of it belongs (the colour picker's eyedropper). */
         ScreenPixelProbe.fulfill();

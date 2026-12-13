@@ -9,6 +9,7 @@ on:
         options:
           - dashboard
           - actor-toggle
+          - color-filter
         default: dashboard
         required: true
   push:
@@ -164,6 +165,52 @@ jobs:
           Path(sys.argv[2]).write_text(json.dumps(data, indent=2) + '\n')
           PY
             evidence_files+=("$evidence_dir/actor-toggle-manifest.json")
+          fi
+          if [ "$scenario" = "color-filter" ]; then
+            evidence_dir=ci-evidence/filters
+            copy_evidence "$screenshot" "$evidence_dir/color-filter-opengl.png"
+            copy_evidence artifacts/color-filter-before.png "$evidence_dir/color-filter-before-opengl.png"
+            copy_evidence artifacts/client.log "$evidence_dir/color-filter-client.log"
+            copy_evidence bbs-fs-source/run/logs/latest.log "$evidence_dir/color-filter-minecraft.log"
+            if [ "${{ job.status }}" = "success" ]; then FEATURE_TEST_RESULT=PASS; else FEATURE_TEST_RESULT=FAIL; fi
+            export FEATURE_TEST_RESULT
+            python3 - "$screenshot" artifacts/color-filter-before.png "$evidence_dir/color-filter-manifest.json" <<'PY'
+          import hashlib, json, os, struct, sys
+          from pathlib import Path
+          def describe(image_path, relative_path):
+              path = Path(image_path)
+              if not path.is_file():
+                  return None
+              image = path.read_bytes()
+              width, height = struct.unpack('>II', image[16:24])
+              return {
+                  'path': relative_path,
+                  'sha256': hashlib.sha256(image).hexdigest(),
+                  'width': width,
+                  'height': height,
+                  'bytes': len(image),
+              }
+          data = {
+              'schema_version': 1,
+              'scope': 'color-filter GPU shader smoke; not a Vulkan test or full film-timeline visual review',
+              'scenario': 'exposure-shader-output',
+              'source_commit': os.environ['GITHUB_SHA'],
+              'workflow_run_id': os.environ['GITHUB_RUN_ID'],
+              'workflow_run_url': f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
+              'minecraft': '1.21.11',
+              'java': '21',
+              'backend': 'OpenGL / Mesa llvmpipe via Xvfb',
+              'expected': 'A non-neutral exposure Filter.Pass rendered by FilmColorRenderer changes at least 25% of sampled composed-frame pixels with mean channel delta >= 8 against the saved unfiltered baseline.',
+              'result': os.environ['FEATURE_TEST_RESULT'],
+              'logs': ['ci-evidence/filters/color-filter-client.log', 'ci-evidence/filters/color-filter-minecraft.log'],
+              'baseline': describe(sys.argv[2], 'ci-evidence/filters/color-filter-before-opengl.png'),
+              'screenshot': describe(sys.argv[1], 'ci-evidence/filters/color-filter-opengl.png'),
+              'renderer_is_vulkan': False,
+              'visual_review': 'pending human inspection'
+          }
+          Path(sys.argv[3]).write_text(json.dumps(data, indent=2) + '\n')
+          PY
+            evidence_files+=("$evidence_dir/color-filter-manifest.json")
           fi
           if [ "${#evidence_files[@]}" -eq 0 ]; then
             echo 'No client diagnostics were produced.'
