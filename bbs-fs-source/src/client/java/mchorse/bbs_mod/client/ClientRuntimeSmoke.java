@@ -27,6 +27,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
     private static boolean captured;
     private static boolean registered;
     private static int captureTick;
+    private static int dashboardOpenedAtTick;
 
     public ClientRuntimeSmoke()
     {}
@@ -84,6 +85,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             System.out.println("[BBS client smoke] Dismissing first-run accessibility onboarding");
             client.setScreen(null);
             started = false;
+            dashboardOpenedAtTick = 0;
 
             return;
         }
@@ -101,13 +103,14 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
         if (!started)
         {
             started = true;
+            dashboardOpenedAtTick = ticks;
             UIScreen.open(BBSModClient.getDashboard());
-            System.out.println("[BBS client smoke] Opened BBS dashboard");
+            System.out.println("[BBS client smoke] Opened BBS dashboard at tick " + ticks);
 
             return;
         }
 
-        if (!captured && ticks >= 80)
+        if (!captured && ticks >= Math.max(80, dashboardOpenedAtTick + 200))
         {
             if (!(UIScreen.getCurrentMenu() instanceof UIDashboard))
             {
@@ -158,12 +161,13 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                     }
                 }
 
-                if (colors.size() < 16)
+                if (colors.size() < 64)
                 {
-                    fail("Screenshot appears blank; sampled colors=" + colors.size());
+                    fail("Screenshot appears blank or is still a loading screen; sampled colors=" + colors.size());
                 }
 
-                System.out.println("[BBS client smoke] PASS: " + image.getWidth() + "x" + image.getHeight()
+                System.out.println("[BBS client smoke] PASS: dashboard remained open for "
+                    + (ticks - dashboardOpenedAtTick) + " client ticks; " + image.getWidth() + "x" + image.getHeight()
                     + " PNG with " + colors.size() + " sampled colors at " + screenshot);
                 System.exit(0);
             }
