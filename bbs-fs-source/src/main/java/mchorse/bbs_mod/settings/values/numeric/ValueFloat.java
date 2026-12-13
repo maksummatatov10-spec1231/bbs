@@ -1,7 +1,6 @@
 package mchorse.bbs_mod.settings.values.numeric;
 
 import mchorse.bbs_mod.data.types.BaseType;
-import mchorse.bbs_mod.data.types.FloatType;
 import mchorse.bbs_mod.settings.values.base.BaseValueNumber;
 import mchorse.bbs_mod.utils.MathUtils;
 import mchorse.bbs_mod.utils.keyframes.factories.KeyframeFactories;
@@ -43,16 +42,13 @@ public class ValueFloat extends BaseValueNumber<Float>
     @Override
     public BaseType toData()
     {
-        return new FloatType(this.value);
+        return super.toData();
     }
 
     @Override
     public void fromData(BaseType data)
     {
-        if (data.isNumeric())
-        {
-            this.value = data.asNumeric().floatValue();
-        }
+        super.fromData(data);
     }
 
     @Override
