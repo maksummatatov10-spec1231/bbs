@@ -22,6 +22,8 @@ import net.minecraft.util.Identifier;
  */
 public class OffscreenTarget
 {
+    private static final java.util.concurrent.atomic.AtomicInteger NEXT_ID = new java.util.concurrent.atomic.AtomicInteger();
+
     private final String label;
 
     private GpuTexture texture;
@@ -35,7 +37,7 @@ public class OffscreenTarget
     public OffscreenTarget(String label)
     {
         this.label = label;
-        String path = "offscreen/" + label.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9/._-]", "_");
+        String path = "offscreen/" + label.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9/._-]", "_") + "_" + NEXT_ID.getAndIncrement();
         this.identifier = Identifier.of("bbs", path);
     }
 
