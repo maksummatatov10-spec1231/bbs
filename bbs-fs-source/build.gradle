@@ -143,8 +143,16 @@ tasks.register("animationEvaluatorTest", JavaExec) {
 	mainClass = "mchorse.bbs_mod.utils.keyframes.AnimationEvaluatorTest"
 }
 
+tasks.register("colorFilterSemanticsTest", JavaExec) {
+	group = "verification"
+	description = "Checks color-filter defaults, finite parameters, and legacy/unknown data round-trips."
+	dependsOn tasks.named("testClasses")
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = "mchorse.bbs_mod.film.filters.ColorFilterSemanticsTest"
+}
+
 tasks.named("check") {
-	dependsOn tasks.named("formRenderRecoveryTest"), tasks.named("migrationTest"), tasks.named("animationEvaluatorTest")
+	dependsOn tasks.named("formRenderRecoveryTest"), tasks.named("migrationTest"), tasks.named("animationEvaluatorTest"), tasks.named("colorFilterSemanticsTest")
 }
 
 tasks.register('anchorInterpolationTest', JavaExec) {
