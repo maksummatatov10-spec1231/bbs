@@ -1,0 +1,97 @@
+# План 2 — перенос всех графических путей BBS FS на Vulkan-compatible GPU API
+
+**Дата плана:** 2026-12-13  
+**Цель:** убрать backend-specific OpenGL из всех собственных графических путей BBS FS и добиться воспроизводимой работы проекта с Vulkan renderer на Minecraft 1.21.11.  
+**Важно:** использование `GpuTexture`, `CommandEncoder` или успешный запуск с llvmpipe само по себе не доказывает поддержку Vulkan. VulkanMod — отдельный renderer; финальное доказательство требует реального Vulkan backend и клиентского screenshot, где в логе зафиксирован этот backend.
+
+## Цель и критерий завершения
+
+Каждый BBS графический subsystem должен использовать renderer-neutral Minecraft GPU abstractions либо явно изолированный compatibility API, который подтверждён на целевом Vulkan renderer. По итогам инвентаря не должно оставаться незакрытых raw GL resource creation/binding/upload/readback/framebuffer calls в собственном BBS пути. Каждый subsystem проходит feature-specific test и проверку кадром.
+
+Порт считается завершённым только когда одновременно выполнены все условия:
+
+- весь GL-инвентарь закрыт строка за строкой и проверен повторным поиском/ревью;
+- обычный Minecraft renderer baseline не регрессировал;
+- тестовый клиент действительно использует VulkanMod/Vulkan, а не OpenGL fallback;
+- все smoke cases запускаются, скриншоты визуально проверены и сохранены в GitHub evidence;
+- shaders, textures, custom framebuffers, picking, recording, screenshots/readback, Iris/PBR и UI проверены соответствующими сценариями.
+
+## Этапы
+
+### V0. Полный GPU backend inventory и baseline
+
+- Зафиксировать все прямые GL imports, calls, implicit GL-ID casts и смешанные backend boundaries; сгруппировать по subsystems и caller graph.
+- Текущий узкий scan даёт 217 GL call/constant references в 24 файлах плюс 53 явных GL imports в 25 файлах; дополнить его semantic/code review, поскольку `GlTexture.getGlId()`, GL-backed wrappers и API-вызовы могут не ловиться простым grep.
+- Разделить список на texture lifecycle, framebuffer/renderbuffer/viewport, upload/parameters, draw pipelines/shaders, screenshot/readback, video/PBO, stencil/picking, BBS world rendering/resize, Iris/PBR wrappers, diagnostics/debug.
+- Записать текущие OpenGL baseline smoke/screenshots по каждому доступному сценарию и определить expected output для сравнения.
+
+**Выход:** таблица `GL call → subsystem → replacement API → dependent callers → test/screenshot`. Никаких GL-вызовов не удалять без замены и runtime-сценария.
+
+### V1. Texture ownership, upload, sampling, filtering и deletion
+
+- Перенести `graphics/texture/Texture.java`, `TextureManager`, `AnimatedTexture`, `Pixels` upload/update, filters/wrap/mipmap, ownership, hot reload and cleanup на device-owned `GpuTexture`/view/sampler и `CommandEncoder`.
+- Сохранить текущие функции BBS (formats, alpha/translucency scan, filtering, animation, cache/variants, Iris lookup), но заменить raw integer texture id API на typed GPU handles/Identifier boundary.
+- Найти и постепенно заменить consumers, которые напрямую используют `texture.id`, GL texture units, `GlTexture.getGlId()` или `drawAdoptedGlTexture`.
+
+**Критерии:** загрузка/перезагрузка/deletion тестовых текстур, alpha/mipmap/filter fixtures; рендер UI, model, form, particle и PBR-примера.  
+**Скриншоты:** texture browser (nearest/linear), прозрачная модель, анимированная текстура, фильтрованный material.
+
+### V2. Custom render targets, framebuffer/renderbuffer, stencil/picking
+
+- Заменить собственный `Framebuffer`/`Renderbuffer` FBO lifecycle на `GpuTextureView` attachments + `CommandEncoder.createRenderPass`, включая resize, clear, viewport, depth/stencil requirements.
+- Перенести `StencilFormFramebuffer` color/depth/index/highlight targets, picking и формы framebuffer; удалить private raw read FBO и любые `GlTexture` cast после эквивалентной GPU buffer/native image readback.
+- Перестроить `BBSRendering`/`WindowFramebuffer` resize/replace/composite так, чтобы backend не зависел от `glBindFramebuffer`, `glFramebufferTexture2D`, `glBlitFramebuffer` и raw `glViewport`.
+
+**Критерии:** корректное depth occlusion, selectable form/bone, hover outline, UI offscreen target, world/interface composition и resize/window scaling.  
+**Скриншоты:** модель-панель с highlight, film picker, Gizmo, framebuffer form, игровой кадр до/после resize.
+
+### V3. Draw pipelines, custom shaders и все BBS GUI/world/model графические пути
+
+- Свести собственные draw operations к RenderPipeline/RenderPass/DrawContext/typed GPU texture views; мигрировать `Batcher2D`/adopted textures и custom draw layers.
+- Проверить и адаптировать `BBSRendering`, `BBSShaders`, `ScreenQuadPass`, `BBSPickerRenderer`, `ModelPreviewRenderer`, `FramebufferFormRenderer`, `FormOverlay`, debug viewers, video/image/film rendering и все shader assets.
+- Сверить blend state, depth, stencil, sampler modes, color spaces, shader defines, attachment formats и pass ordering на обоих renderer backends.
+
+**Критерии:** no missing/black textures, no shader compile errors, screen composition order correct, no accidental GL-only pipeline calls.  
+**Скриншоты:** dashboard/UI, model editor, form preview, particle preview, replay viewport, film filter output и custom world render.
+
+### V4. GPU readback, screenshot, picker pixel, video capture/export
+
+- Довести `ScreenshotRecorder` произвольной BBS texture overload с текущего `glGetTexImage` до GPU/native readback API; сохранить clipboard/file/downscale semantics.
+- Заменить `VideoRecorder` GL pixel-pack buffers/map/readback на backend-neutral GPU buffer/copy/fence pipeline с нужной row pitch/format, frame ordering и cancellation semantics.
+- Мигрировать remaining `ScreenPixelProbe`, stencil/form picker region reads, `FramebufferDebug`, screen capture/composition in `BBSRendering` без GL framebuffer attachment/readback.
+- Учесть throttling/readback latency; не переносить полноэкранные CPU copies в каждый frame. Прямой one-pixel `copyTextureToBuffer` prototype ранее прошёл compile, но smoke обнаружил backend validation на staging buffer; prototype не считается готовым и не оставлен в рабочем коде.
+
+**Критерии:** pixel sample matches screenshot coordinate, image orientation/channel order validated, video exact frame count/duration/alpha and no dropped/frozen frames in deterministic test.  
+**Скриншоты/видео:** screenshot file, pixel-probe comparison log, короткий exported clip + representative frame(s), picker region result.
+
+### V5. Iris/PBR, Sodium/renderer integrations и cleanup
+
+- Изолировать или переписать `IrisPbrConstLoader`, `IrisTextureWrapper`, material variant IDs/cache and texture lifecycle so BBS does not cast GPU resource to `GlTexture`.
+- Проверить behavior с Iris/Sodium, без них, и на Vulkan renderer; иметь feature gates only where integration API is truly unsupported.
+- Удалить obsolete GL helpers/imports (`PixelPackState` etc.) только после того, как все consumers migrated; оставить dependency-specific compatibility layer отдельно.
+
+**Критерии:** PBR sample assets отображаются правильно на поддерживаемых renderer sets; корректные ошибки/disabled UI для неподдерживаемой optional integration, без crash.
+
+### V6. Настоящий Vulkan CI/client acceptance
+
+- Подготовить отдельный client runtime job с Vulkan-capable runner. Сначала проверить доступность Vulkan ICD/driver и запустить тестовый Vulkan renderer; если hosted runner не имеет hardware Vulkan, изучить software Vulkan ICD (например, Lavapipe) либо отдельный self-hosted GPU runner. Нельзя подменять это `LIBGL_ALWAYS_SOFTWARE=1`/llvmpipe: это OpenGL.
+- Установить фиксированную совместимую версию Minecraft 1.21.11 + VulkanMod/renderer, записать renderer/device/API/driver/version и доказать в логе отсутствие OpenGL fallback.
+- Пройти stage-specific client matrix V1–V5, сравнить ожидаемые UI/scene/film output, снять кадры и подтвердить, что тестовый кадр получен именно под Vulkan.
+- Если нет возможности получить Vulkan-capable GitHub runner, это блокер для заявления о полной Vulkan-совместимости; перед финальным завершением настроить и использовать self-hosted/доступный Vulkan runtime, не закрывать пункт статическим анализом.
+
+**Критерии:** clean launch, smoke cases pass, actual Vulkan renderer logged, screenshot artifacts per feature, no GL-only path errors, визуальная проверка кадров.
+
+## Обязательный протокол GitHub и screenshot evidence для каждого этапа V0–V6
+
+- В текущую ветку добавляются код, проверки и постоянные screenshots: `ci-evidence/vulkan/Vx/`; `ci-smoke/latest-bbs-dashboard.png` — лишь latest generic smoke и не заменяет per-feature proof.
+- GitHub Actions для каждого этапа сохраняет PNG/log/video/manifest как artifact, публикует summary с commit SHA/run ID/backend/device/test case и, после успешной проверки, коммитит snapshots в текущую ветку. Секреты/токены в логах и manifest не сохраняются.
+- Каждый screenshot получает предсказуемое имя: `<scenario>-<backend>-<resolution>.png`; в manifest включаются hash, renderer, version, feature, expected result, test result и run URL.
+- В OpenGL smoke screenshot отмечается как baseline; в Vulkan acceptance — только screenshot из подтверждённого Vulkan renderer. Для каждого существенного графического изменения должны быть кадры UI и соответствующей функции, а не только dashboard.
+- Человеческий визуальный review является gate после CI. Build success без работающего client smoke и screenshot не принимает этап.
+
+## Стартовое состояние и ограничения
+
+- В проекте уже есть ранние backend-neutral targets/bridge (`OffscreenTarget`, `GpuTextureBridge`, часть picker/form GPU render-pass пути), но они не покрывают все потребители BBS texture/framebuffer API.
+- Обычный screenshot path и throttled eyedropper path используют API Minecraft и проходят текущий software-OpenGL smoke. Arbitrary BBS texture capture, video PBO/readback, legacy texture lifecycle, custom FBO/renderbuffer, parts of `BBSRendering` и Iris/PBR wrappers остаются незакрытыми.
+- Текущие GitHub runners запускали Xvfb + Mesa llvmpipe/OpenGL; они не доказывают поддержку VulkanMod.
+- Полный Vulkan перенос не завершён и не будет объявлен завершённым до V6.

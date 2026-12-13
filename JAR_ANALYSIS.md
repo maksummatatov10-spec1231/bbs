@@ -4,6 +4,7 @@
 
 ## Короткий вывод
 
+- Рабочие планы полного переноса: [MIGRATION_PLAN_FUNCTIONS.md](MIGRATION_PLAN_FUNCTIONS.md) (BBS → BBS FS) и [MIGRATION_PLAN_VULKAN.md](MIGRATION_PLAN_VULKAN.md) (все graphics paths → Vulkan-compatible renderer API). Это планирующие документы; новые этапы implementation начнутся после их публикации/сверки.
 - `bbs-2.5-26.3.jar` — Fabric-мод с `id=bbs`, версией мода `2.5-26.3`, заявленной игрой Minecraft `~26.3`, Java `>=25`, Fabric Loader `>=0.19.5`; имя `BBS mod`, описание — «Animation studio (BBS FS fork)».
 - `bbs-2.7-1.21.11.jar` — Fabric-мод с тем же `id=bbs`, версией мода `2.7-1.21.11`, заявленной игрой `~1.21.11`, Java `>=21`, Fabric Loader `>=0.19.3`; имя `BBS FS mod`.
 - Это разные сборки для несовместимых целевых версий Minecraft. JAR 26.3 нельзя безопасно «влить» в 1.21.11 копированием классов: у них разные байткод Java, namespace mappings и Minecraft/Fabric API; различаются mixin/access-widener и рендерные ресурсы.
