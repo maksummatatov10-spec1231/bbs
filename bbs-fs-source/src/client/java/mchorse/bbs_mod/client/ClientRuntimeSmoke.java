@@ -1,6 +1,7 @@
 package mchorse.bbs_mod.client;
 
 import mchorse.bbs_mod.BBSModClient;
+import mchorse.bbs_mod.BBSSettings;
 import mchorse.bbs_mod.ui.dashboard.UIDashboard;
 import mchorse.bbs_mod.ui.framework.UIScreen;
 import net.fabricmc.api.ClientModInitializer;
@@ -104,6 +105,11 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
         {
             started = true;
             dashboardOpenedAtTick = ticks;
+            BBSSettings.onboardingWelcomeSeen.set(true);
+            BBSSettings.onboardingToursDone.set(Set.of(
+                "dashboard", "film", "morphing", "model_blocks", "particles", "model_editor", "textures", "audio"
+            ));
+            System.out.println("[BBS client smoke] Suppressed first-run BBS tours for a clean dashboard capture");
             UIScreen.open(BBSModClient.getDashboard());
             System.out.println("[BBS client smoke] Opened BBS dashboard at tick " + ticks);
 
