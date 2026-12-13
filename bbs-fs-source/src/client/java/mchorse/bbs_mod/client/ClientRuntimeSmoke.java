@@ -314,8 +314,15 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                 fail("Replay list did not build both actor-toggle test rows");
             }
 
-            actorTogglePanel.replayEditor.replaysList.replays.selection.setAll(entries);
-            System.out.println("[BBS client smoke] Opened replay editor with two selected replay rows (actor on/off)");
+            var replayRows = actorTogglePanel.replayEditor.replaysList.replays;
+            replayRows.selection.setAll(entries);
+
+            if (!replayRows.pick(replayRows.getList().indexOf(entries.get(0))))
+            {
+                fail("Could not dispatch the selected replay-list callback for the actor-toggle scenario");
+            }
+
+            System.out.println("[BBS client smoke] Opened replay editor with two selected replay rows (actor on/off); selection callback dispatched");
         }
         catch (Throwable e)
         {
