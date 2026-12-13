@@ -6,6 +6,7 @@ import mchorse.bbs_mod.film.Film;
 import mchorse.bbs_mod.film.FilmColorRenderer;
 import mchorse.bbs_mod.film.replays.Replay;
 import mchorse.bbs_mod.camera.clips.CameraClipContext;
+import mchorse.bbs_mod.camera.clips.misc.Filter;
 import mchorse.bbs_mod.camera.clips.misc.FilterClip;
 import mchorse.bbs_mod.film.filters.ColorFilter;
 import mchorse.bbs_mod.film.filters.ColorFilterType;
