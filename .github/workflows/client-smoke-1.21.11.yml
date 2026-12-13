@@ -2,6 +2,15 @@ name: BBS FS client smoke test
 
 on:
   workflow_dispatch:
+    inputs:
+      scenario:
+        description: Client scenario to render and validate
+        type: choice
+        options:
+          - dashboard
+          - actor-toggle
+        default: dashboard
+        required: true
   push:
     branches:
       - arena/8cb1e849-bbs
@@ -37,7 +46,8 @@ jobs:
         working-directory: bbs-fs-source
         env:
           BBS_CLIENT_SMOKE: 'true'
-          BBS_CLIENT_SMOKE_SCREENSHOT: ${{ github.workspace }}/artifacts/bbs-dashboard.png
+          BBS_CLIENT_SMOKE_SCENARIO: ${{ github.event.inputs.scenario || 'dashboard' }}
+          BBS_CLIENT_SMOKE_SCREENSHOT: ${{ github.workspace }}/artifacts/${{ github.event.inputs.scenario || 'dashboard' }}.png
           LIBGL_ALWAYS_SOFTWARE: '1'
           GALLIUM_DRIVER: llvmpipe
         run: |
@@ -52,7 +62,7 @@ jobs:
             sleep 1
           done
           xdpyinfo -display "$DISPLAY" >/dev/null
-          echo "BBS_CLIENT_SMOKE=$BBS_CLIENT_SMOKE screenshot=$BBS_CLIENT_SMOKE_SCREENSHOT DISPLAY=$DISPLAY" | tee "$GITHUB_WORKSPACE/artifacts/environment.log"
+          echo "BBS_CLIENT_SMOKE=$BBS_CLIENT_SMOKE scenario=$BBS_CLIENT_SMOKE_SCENARIO screenshot=$BBS_CLIENT_SMOKE_SCREENSHOT DISPLAY=$DISPLAY" | tee "$GITHUB_WORKSPACE/artifacts/environment.log"
           for attempt in 1 2 3; do
             echo "Gradle client attempt $attempt/3" | tee -a "$GITHUB_WORKSPACE/artifacts/client.log"
             if ./gradlew --no-daemon runClient 2>&1 | tee -a "$GITHUB_WORKSPACE/artifacts/client.log"; then
@@ -94,19 +104,63 @@ jobs:
       - name: Save screenshot and logs into the branch for direct visual review
         if: always()
         run: |
+          scenario="${{ github.event.inputs.scenario || 'dashboard' }}"
+          screenshot="artifacts/${scenario}.png"
           mkdir -p ci-smoke
-          [ ! -f artifacts/bbs-dashboard.png ] || cp artifacts/bbs-dashboard.png ci-smoke/latest-bbs-dashboard.png
+          if [ "$scenario" = "dashboard" ] && [ -f "$screenshot" ]; then
+            cp "$screenshot" ci-smoke/latest-bbs-dashboard.png
+          fi
           [ ! -f artifacts/client.log ] || cp artifacts/client.log ci-smoke/latest-client.log
           [ ! -f bbs-fs-source/run/logs/latest.log ] || cp bbs-fs-source/run/logs/latest.log ci-smoke/latest-minecraft.log
           [ ! -f artifacts/xvfb.log ] || cp artifacts/xvfb.log ci-smoke/latest-xvfb.log
-          if [ -z "$(git status --porcelain -- ci-smoke)" ]; then
+          if [ "$scenario" = "actor-toggle" ] && [ -f "$screenshot" ]; then
+            evidence_dir=ci-evidence/functions/F1
+            mkdir -p "$evidence_dir"
+            cp "$screenshot" "$evidence_dir/replay-list-actor-toggle-opengl-854x480.png"
+            cp artifacts/client.log "$evidence_dir/actor-toggle-client.log"
+            [ ! -f bbs-fs-source/run/logs/latest.log ] || cp bbs-fs-source/run/logs/latest.log "$evidence_dir/actor-toggle-minecraft.log"
+            if [ "${{ job.status }}" = "success" ]; then FEATURE_TEST_RESULT=PASS; else FEATURE_TEST_RESULT=FAIL; fi
+            export FEATURE_TEST_RESULT
+            python3 - "$screenshot" "$evidence_dir/actor-toggle-manifest.json" <<'PY'
+          import hashlib, json, os, struct, sys
+          from pathlib import Path
+          image = Path(sys.argv[1]).read_bytes()
+          width, height = struct.unpack('>II', image[16:24])
+          data = {
+              'schema_version': 1,
+              'stage': 'F1',
+              'scenario': 'replay-list-actor-toggle',
+              'source_commit': os.environ['GITHUB_SHA'],
+              'workflow_run_id': os.environ['GITHUB_RUN_ID'],
+              'workflow_run_url': f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
+              'minecraft': '1.21.11',
+              'java': '21',
+              'backend': 'OpenGL / Mesa llvmpipe via Xvfb',
+              'expected': 'Replay list shows actor toggle; CI test toggles selected replay off and on and verifies model/UI state after each transition.',
+              'result': os.environ['FEATURE_TEST_RESULT'],
+              'logs': ['ci-evidence/functions/F1/actor-toggle-client.log', 'ci-evidence/functions/F1/actor-toggle-minecraft.log'],
+              'screenshot': {
+                  'path': 'ci-evidence/functions/F1/replay-list-actor-toggle-opengl-854x480.png',
+                  'sha256': hashlib.sha256(image).hexdigest(),
+                  'width': width,
+                  'height': height,
+                  'bytes': len(image),
+              },
+              'renderer_is_vulkan': False,
+              'visual_review': 'pending human inspection'
+          }
+          Path(sys.argv[2]).write_text(json.dumps(data, indent=2) + '\n')
+          PY
+          fi
+          if [ -z "$(git status --porcelain -- ci-smoke ci-evidence/functions/F1)" ]; then
             echo 'No new client diagnostics to persist.'
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ci-smoke/
-          git commit -m "Record latest BBS client smoke diagnostics"
+          git add -A ci-smoke/
+          if [ -d ci-evidence/functions/F1 ]; then git add -A ci-evidence/functions/F1/; fi
+          git commit -m "Record BBS client smoke evidence for $scenario"
           for attempt in 1 2 3; do
             if git push origin "HEAD:${GITHUB_REF_NAME}"; then
               exit 0

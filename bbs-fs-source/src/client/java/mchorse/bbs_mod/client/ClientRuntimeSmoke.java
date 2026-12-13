@@ -2,9 +2,14 @@ package mchorse.bbs_mod.client;
 
 import mchorse.bbs_mod.BBSModClient;
 import mchorse.bbs_mod.BBSSettings;
+import mchorse.bbs_mod.film.Film;
+import mchorse.bbs_mod.film.replays.Replay;
 import mchorse.bbs_mod.graphics.ScreenPixelProbe;
 import mchorse.bbs_mod.ui.dashboard.UIDashboard;
+import mchorse.bbs_mod.ui.film.UIFilmPanel;
+import mchorse.bbs_mod.ui.film.replays.ReplayListEntry;
 import mchorse.bbs_mod.ui.framework.UIScreen;
+import mchorse.bbs_mod.ui.framework.elements.buttons.UIClickable;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
@@ -14,6 +19,7 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /** Optional CI-only probe that opens BBS in the real client and saves a framebuffer screenshot. */
@@ -21,6 +27,8 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
 {
     private static final String ENABLED = "BBS_CLIENT_SMOKE";
     private static final String SCREENSHOT = "BBS_CLIENT_SMOKE_SCREENSHOT";
+    private static final String SCENARIO = "BBS_CLIENT_SMOKE_SCENARIO";
+    private static final String ACTOR_TOGGLE_SCENARIO = "actor-toggle";
     private static final int MAX_TICKS = 7200;
 
     private static int ticks;
@@ -30,6 +38,12 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
     private static boolean pixelProbeRequested;
     private static boolean pixelProbeVerified;
     private static boolean registered;
+    private static boolean actorToggleScenarioSetup;
+    private static boolean actorToggleInteractionVerified;
+    private static List<Replay> actorToggleReplays;
+    private static UIFilmPanel actorTogglePanel;
+    private static int actorToggleSetupTick;
+    private static String scenario = "dashboard";
     private static int captureTick;
     private static int dashboardOpenedAtTick;
 
@@ -71,7 +85,19 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
         }
 
         screenshot = new File(path).getAbsoluteFile();
-        System.out.println("[BBS client smoke] Enabled; screenshot: " + screenshot);
+        scenario = System.getProperty("bbs.ci.clientScenario", System.getenv(SCENARIO));
+
+        if (scenario == null || scenario.isBlank())
+        {
+            scenario = "dashboard";
+        }
+
+        if (!scenario.equals("dashboard") && !scenario.equals(ACTOR_TOGGLE_SCENARIO))
+        {
+            throw new IllegalArgumentException("Unsupported " + SCENARIO + ": " + scenario);
+        }
+
+        System.out.println("[BBS client smoke] Enabled; scenario=" + scenario + "; screenshot: " + screenshot);
 
         ClientTickEvents.END_CLIENT_TICK.register((client) -> tick(client));
     }
@@ -119,7 +145,27 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             return;
         }
 
-        if (!captured && ticks >= Math.max(80, dashboardOpenedAtTick + 200))
+        if (scenario.equals(ACTOR_TOGGLE_SCENARIO) && !actorToggleScenarioSetup
+            && ticks >= dashboardOpenedAtTick + 40)
+        {
+            setupActorToggleScenario();
+            actorToggleScenarioSetup = true;
+            actorToggleSetupTick = ticks;
+
+            return;
+        }
+
+        if (scenario.equals(ACTOR_TOGGLE_SCENARIO) && actorToggleScenarioSetup && !actorToggleInteractionVerified
+            && ticks >= actorToggleSetupTick + 20)
+        {
+            verifyActorToggleInteraction();
+            actorToggleInteractionVerified = true;
+
+            return;
+        }
+
+        if (!captured && (scenario.equals("dashboard") || actorToggleInteractionVerified)
+            && ticks >= Math.max(80, dashboardOpenedAtTick + 200))
         {
             if (!(UIScreen.getCurrentMenu() instanceof UIDashboard))
             {
@@ -219,7 +265,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                     fail("Screenshot appears blank or is still a loading screen; sampled colors=" + colors.size());
                 }
 
-                System.out.println("[BBS client smoke] PASS: dashboard remained open for "
+                System.out.println("[BBS client smoke] PASS: scenario " + scenario + " remained active for "
                     + (ticks - dashboardOpenedAtTick) + " client ticks; " + image.getWidth() + "x" + image.getHeight()
                     + " PNG with " + colors.size() + " sampled colors at " + screenshot);
                 System.exit(0);
@@ -231,6 +277,96 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                     fail("Could not decode screenshot: " + e.getMessage());
                 }
             }
+        }
+    }
+
+    private static void setupActorToggleScenario()
+    {
+        try
+        {
+            UIDashboard dashboard = BBSModClient.getDashboard();
+            dashboard.finishBuilding();
+            actorTogglePanel = dashboard.getPanel(UIFilmPanel.class);
+
+            if (actorTogglePanel == null)
+            {
+                fail("Film dashboard panel was not registered");
+            }
+
+            Film film = new Film();
+            Replay first = film.replays.addReplay();
+            first.label.set("CI actor A");
+            first.actor.set(true);
+            Replay second = film.replays.addReplay();
+            second.label.set("CI actor B");
+            second.actor.set(false);
+            actorToggleReplays = List.of(first, second);
+
+            actorTogglePanel.fill(film);
+            dashboard.setPanel(actorTogglePanel);
+            actorTogglePanel.showPanel(actorTogglePanel.replayEditor);
+            List<ReplayListEntry> entries = actorTogglePanel.replayEditor.replaysList.replays.getList().stream()
+                .filter((entry) -> entry.isReplay() && actorToggleReplays.contains(entry.replay))
+                .toList();
+
+            if (entries.size() != actorToggleReplays.size())
+            {
+                fail("Replay list did not build both actor-toggle test rows");
+            }
+
+            actorTogglePanel.replayEditor.replaysList.replays.selection.setAll(entries);
+            System.out.println("[BBS client smoke] Opened replay editor with two selected replay rows (actor on/off)");
+        }
+        catch (Throwable e)
+        {
+            fail("Could not prepare replay-list actor-toggle scenario: " + e);
+        }
+    }
+
+    private static void verifyActorToggleInteraction()
+    {
+        try
+        {
+            var panel = actorTogglePanel.replayEditor.replaysList;
+
+            if (!panel.replays.getSelectedReplays().containsAll(actorToggleReplays)
+                || panel.replays.getSelectedReplays().size() != actorToggleReplays.size())
+            {
+                fail("Both actor-toggle test replays are not selected in the replay list");
+            }
+
+            if (!panel.actor.isEnabled() || !panel.actor.getValue() || !actorToggleReplays.get(0).actor.get()
+                || actorToggleReplays.get(1).actor.get())
+            {
+                fail("Actor toggle did not initialize from the first selected replay");
+            }
+
+            var click = UIClickable.class.getDeclaredMethod("clickItselfWithoutContext", int.class);
+            click.setAccessible(true);
+            click.invoke(panel.actor, 0);
+
+            if (panel.actor.getValue() || actorToggleReplays.stream().anyMatch((replay) -> replay.actor.get()))
+            {
+                fail("Turning the actor toggle off did not update every selected replay");
+            }
+
+            click.invoke(panel.actor, 0);
+
+            if (!panel.actor.getValue() || actorToggleReplays.stream().anyMatch((replay) -> !replay.actor.get()))
+            {
+                fail("Turning the actor toggle on did not restore every selected replay state");
+            }
+
+            if (actorTogglePanel.replayProperties.actorPickup == null)
+            {
+                fail("Replay actor-pickup property was lost while moving the actor toggle");
+            }
+
+            System.out.println("[BBS client smoke] PASS: replay-list actor toggle updated two selected replays off and back on; actor-pickup remains in properties");
+        }
+        catch (Throwable e)
+        {
+            fail("Replay-list actor-toggle interaction failed: " + e);
         }
     }
 
