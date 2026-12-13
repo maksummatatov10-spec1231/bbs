@@ -170,6 +170,9 @@ jobs:
             evidence_dir=ci-evidence/filters
             copy_evidence "$screenshot" "$evidence_dir/color-filter-opengl.png"
             copy_evidence artifacts/color-filter-before.png "$evidence_dir/color-filter-before-opengl.png"
+            for filter_type in exposure brightness_contrast hue_saturation temperature_tint levels vibrance fish_eye chromatic_aberration colorize bloom vignette pixelize; do
+              copy_evidence "artifacts/color-filter-${filter_type}.png" "$evidence_dir/color-filter-${filter_type}-opengl.png"
+            done
             copy_evidence artifacts/client.log "$evidence_dir/color-filter-client.log"
             copy_evidence bbs-fs-source/run/logs/latest.log "$evidence_dir/color-filter-minecraft.log"
             if [ "${{ job.status }}" = "success" ]; then FEATURE_TEST_RESULT=PASS; else FEATURE_TEST_RESULT=FAIL; fi
@@ -190,9 +193,10 @@ jobs:
                   'height': height,
                   'bytes': len(image),
               }
+          filter_types = ['exposure', 'brightness_contrast', 'hue_saturation', 'temperature_tint', 'levels', 'vibrance', 'fish_eye', 'chromatic_aberration', 'colorize', 'bloom', 'vignette', 'pixelize']
           data = {
               'schema_version': 1,
-              'scope': 'each active ColorFilter shader branch isolated in a real film-editor timeline runner and rendered over the composed client frame; synthetic CI film data, not a Vulkan or upstream-reference comparison',
+              'scope': 'each active ColorFilter shader branch isolated in a real film-editor timeline runner, individually captured as OpenGL evidence, and rendered over the composed client frame; synthetic CI film data, not a Vulkan or upstream-reference comparison',
               'scenario': 'film-timeline-color-filter-shader-output',
               'source_commit': os.environ['GITHUB_SHA'],
               'workflow_run_id': os.environ['GITHUB_RUN_ID'],
@@ -200,11 +204,12 @@ jobs:
               'minecraft': '1.21.11',
               'java': '21',
               'backend': 'OpenGL / Mesa llvmpipe via Xvfb',
-              'expected': 'The film-editor timeline runner emits each of 12 ColorFilterType shader passes in isolation, FilmColorRenderer completes each branch, then the final two-stop exposure-only client screenshot changes at least 25% of sampled pixels with mean channel delta >= 8 and remains more correlated with the upright baseline than its vertical flip.',
+              'expected': 'The film-editor timeline runner emits and individually screenshots each of 12 ColorFilterType shader passes in isolation, FilmColorRenderer completes each branch, then the final two-stop exposure-only client screenshot changes at least 25% of sampled pixels with mean channel delta >= 8 and remains more correlated with the upright baseline than its vertical flip.',
               'result': os.environ['FEATURE_TEST_RESULT'],
               'logs': ['ci-evidence/filters/color-filter-client.log', 'ci-evidence/filters/color-filter-minecraft.log'],
               'baseline': describe(sys.argv[2], 'ci-evidence/filters/color-filter-before-opengl.png'),
               'screenshot': describe(sys.argv[1], 'ci-evidence/filters/color-filter-opengl.png'),
+              'branch_screenshots': [describe(Path(sys.argv[1]).with_name(f"color-filter-{filter_type}.png"), f"ci-evidence/filters/color-filter-{filter_type}-opengl.png") for filter_type in filter_types],
               'renderer_is_vulkan': False,
               'visual_review': 'pending human inspection'
           }

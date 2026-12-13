@@ -376,6 +376,16 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                 if (scenario.equals(COLOR_FILTER_SCENARIO))
                 {
                     checkColorFilterOutput(colorFilterBaseline, screenshot);
+
+                    if (!areColorFilterBranchScreenshotsReady())
+                    {
+                        if (ticks - captureTick < 100)
+                        {
+                            return;
+                        }
+
+                        fail("One or more isolated color-filter branch screenshots did not finish writing");
+                    }
                 }
 
                 System.out.println("[BBS client smoke] PASS: scenario " + scenario + " remained active for "
@@ -591,8 +601,15 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
 
         if (newTypeRendered)
         {
+            File branchScreenshot = new File(screenshot.getParentFile(), "color-filter-" + expectedType.id + ".png");
+            BBSModClient.getScreenshotRecorder().takeScreenshot(
+                branchScreenshot,
+                MinecraftClient.getInstance().getWindow().getFramebufferWidth(),
+                MinecraftClient.getInstance().getWindow().getFramebufferHeight()
+            );
             System.out.println("[BBS client smoke] PASS: film timeline rendered isolated " + expectedType.id
-                + " shader pass (" + colorFilterRenderedTypes.size() + "/" + ColorFilterType.values().length + ")");
+                + " shader pass (" + colorFilterRenderedTypes.size() + "/" + ColorFilterType.values().length
+                + "); branch screenshot requested at " + branchScreenshot);
         }
 
         if (colorFilterRenderedTypes.size() == ColorFilterType.values().length)
@@ -617,6 +634,28 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
 
             selectColorFilterProbe(nextIndex);
         }
+    }
+
+    private static boolean areColorFilterBranchScreenshotsReady() throws IOException
+    {
+        for (ColorFilterType type : ColorFilterType.values())
+        {
+            File branchScreenshot = new File(screenshot.getParentFile(), "color-filter-" + type.id + ".png");
+
+            if (!branchScreenshot.isFile() || branchScreenshot.length() < 4096)
+            {
+                return false;
+            }
+
+            BufferedImage image = ImageIO.read(branchScreenshot);
+
+            if (image == null || image.getWidth() < 640 || image.getHeight() < 360)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private static void checkColorFilterOutput(File baselineFile, File filteredFile) throws IOException
