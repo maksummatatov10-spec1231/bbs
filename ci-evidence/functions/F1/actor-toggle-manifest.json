@@ -2,9 +2,9 @@
   "schema_version": 1,
   "stage": "F1",
   "scenario": "replay-list-actor-toggle",
-  "source_commit": "cada9616a20bc8ab0078d396403876623cf89922",
-  "workflow_run_id": "49154351882",
-  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49154351882",
+  "source_commit": "b0cb31a98303fa1be86cb7a90f9aee4d07d348e8",
+  "workflow_run_id": "49155168330",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49155168330",
   "minecraft": "1.21.11",
   "java": "21",
   "backend": "OpenGL / Mesa llvmpipe via Xvfb",
@@ -22,5 +22,5 @@
     "bytes": 37247
   },
   "renderer_is_vulkan": false,
-  "visual_review": "reviewed: actor toggle and both CI replay rows are visible; OpenGL/llvmpipe only"
+  "visual_review": "pending human inspection"
 }
