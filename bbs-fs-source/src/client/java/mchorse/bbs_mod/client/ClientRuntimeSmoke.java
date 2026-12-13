@@ -303,6 +303,11 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             actorToggleReplays = List.of(first, second);
 
             actorTogglePanel.fill(film);
+            /* The synthetic CI profile has no in-world player; skip only the distance warning
+             * that UIFilmPanel emits after a real user opens a film inside a world. */
+            var entered = UIFilmPanel.class.getDeclaredField("entered");
+            entered.setAccessible(true);
+            entered.setBoolean(actorTogglePanel, false);
             dashboard.setPanel(actorTogglePanel);
             actorTogglePanel.showPanel(actorTogglePanel.replayEditor);
             List<ReplayListEntry> entries = actorTogglePanel.replayEditor.replaysList.replays.getList().stream()
