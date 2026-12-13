@@ -2,6 +2,7 @@ package mchorse.bbs_mod.client;
 
 import mchorse.bbs_mod.BBSModClient;
 import mchorse.bbs_mod.BBSSettings;
+import mchorse.bbs_mod.camera.Camera;
 import mchorse.bbs_mod.film.Film;
 import mchorse.bbs_mod.film.FilmColorRenderer;
 import mchorse.bbs_mod.film.replays.Replay;
@@ -543,6 +544,11 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
         {
             return;
         }
+
+        /* The synthetic client has no active world camera to drive the paused editor runner. Evaluate
+         * its real timeline at the current cursor before reading the pass list, as the normal camera
+         * controller does during film preview playback. */
+        colorFilterPanel.getRunner().setup(new Camera(), 0F);
 
         List<Filter.Pass> activePasses = FilterClip.getFilters(colorFilterContext).stream()
             .flatMap((filter) -> filter.passes.stream())
