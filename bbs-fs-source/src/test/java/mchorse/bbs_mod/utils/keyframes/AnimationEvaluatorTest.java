@@ -18,7 +18,7 @@ public class AnimationEvaluatorTest
         near(value.getOriginalValue(), 1F, "authored value stays unchanged");
 
         AnimationEvaluator.evaluate(value, -1F);
-        near(value.get(), 1F, "outside track falls back to authored value");
+        near(value.get(), 0F, "before the first keyframe clamps to the first keyframe");
 
         BaseType serialized = value.toData();
         ValueFloat restored = new ValueFloat("strength", 0F);
