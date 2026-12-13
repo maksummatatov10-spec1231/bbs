@@ -66,6 +66,16 @@ jobs:
               done || true
             fi
           done
+          if [ -f artifacts/client.log ]; then
+            echo '## Client log around display startup' >> "$GITHUB_STEP_SUMMARY"
+            sed -n '55,90p' artifacts/client.log | tee -a "$GITHUB_STEP_SUMMARY" | while IFS= read -r line; do
+              echo "::notice title=Client startup context::$line"
+            done
+            grep -Ein 'BBS client smoke|Exception|FATAL|NoClassDef|xauth|error-file' artifacts/client.log | tail -n 80 | while IFS= read -r line; do
+              echo "::notice title=Client startup marker::$line"
+            done || true
+          fi
+          find "$GITHUB_WORKSPACE" -type f \( -name latest.log -o -path '*/crash-reports/*.txt' \) -print | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Upload rendered screenshot
         if: always()
         uses: actions/upload-artifact@v4
