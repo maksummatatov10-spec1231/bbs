@@ -48,6 +48,9 @@ jobs:
               tail -n 80 "$file" | tee -a "$GITHUB_STEP_SUMMARY" | while IFS= read -r line; do
                 echo "::notice title=Client diagnostic::$line"
               done
+              grep -Ein 'BBS client smoke|Exception|ERROR|FATAL|failed|error|NoClassDef|could not|unable to' "$file" | tail -n 80 | while IFS= read -r line; do
+                echo "::error title=Client failure detail::$line"
+              done || true
             fi
           done
       - name: Upload rendered screenshot
