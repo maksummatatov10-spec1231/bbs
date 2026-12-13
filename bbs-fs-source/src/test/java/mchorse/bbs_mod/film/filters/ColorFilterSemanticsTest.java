@@ -11,6 +11,7 @@ import mchorse.bbs_mod.settings.values.numeric.ValueFloat;
 import mchorse.bbs_mod.utils.keyframes.AnimationEvaluator;
 import mchorse.bbs_mod.utils.keyframes.KeyframeChannel;
 import mchorse.bbs_mod.utils.keyframes.factories.KeyframeFactories;
+import mchorse.bbs_mod.utils.colors.Color;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -59,6 +60,8 @@ public class ColorFilterSemanticsTest
                 throw new AssertionError(type.id + " returned the wrong shader parameter count");
             }
 
+            assertNeutralParameters(type, parameters);
+
             for (float parameter : parameters)
             {
                 if (!Float.isFinite(parameter))
@@ -72,6 +75,35 @@ public class ColorFilterSemanticsTest
             if (filter.isActive() != colorBased)
             {
                 throw new AssertionError(type.id + " neutral active state was " + filter.isActive() + ", expected " + colorBased);
+            }
+        }
+    }
+
+    private static void assertNeutralParameters(ColorFilterType type, float[] actual)
+    {
+        float[] expected = new float[ColorFilterType.SLOTS];
+        int slot = 0;
+
+        for (ColorFilterType.Parameter parameter : type.parameters)
+        {
+            if (parameter.isColor())
+            {
+                Color color = Color.rgb(parameter.color());
+                expected[slot++] = color.r;
+                expected[slot++] = color.g;
+                expected[slot++] = color.b;
+            }
+            else
+            {
+                expected[slot++] = parameter.neutral();
+            }
+        }
+
+        for (int i = 0; i < expected.length; i++)
+        {
+            if (Math.abs(actual[i] - expected[i]) > 0.0001F)
+            {
+                throw new AssertionError(type.id + " shader slot " + i + " was " + actual[i] + ", expected neutral/default " + expected[i]);
             }
         }
     }
