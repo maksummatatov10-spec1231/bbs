@@ -1052,7 +1052,7 @@ public class UIModelBlockPanel extends UIDashboardPanel implements GizmoViewport
             int vw = this.gizmoStencil.getHighlightWidth();
             int vh = this.gizmoStencil.getHighlightHeight();
 
-            context.batcher.texturedBox(this.gizmoStencil.getHighlightGlId(), Colors.WHITE,
+            context.batcher.texturedBox(this.gizmoStencil.getHighlightIdentifier(), Colors.WHITE,
                 0, 0, context.menu.width, context.menu.height, 0, vh, vw, 0, vw, vh);
         }
     }

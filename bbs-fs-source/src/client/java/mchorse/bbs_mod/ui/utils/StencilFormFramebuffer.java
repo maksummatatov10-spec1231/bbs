@@ -10,6 +10,7 @@ import mchorse.bbs_mod.forms.forms.Form;
 import mchorse.bbs_mod.graphics.Framebuffer;
 import mchorse.bbs_mod.graphics.PixelPackState;
 import mchorse.bbs_mod.graphics.Renderbuffer;
+import mchorse.bbs_mod.graphics.texture.GpuTextureBridge;
 import mchorse.bbs_mod.graphics.texture.Texture;
 import mchorse.bbs_mod.resources.Link;
 import mchorse.bbs_mod.utils.MathUtils;
@@ -17,6 +18,7 @@ import mchorse.bbs_mod.ui.framework.UIContext;
 import mchorse.bbs_mod.ui.framework.elements.utils.StencilMap;
 import mchorse.bbs_mod.utils.Pair;
 import net.minecraft.client.texture.GlTexture;
+import net.minecraft.util.Identifier;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
@@ -26,6 +28,7 @@ import org.lwjgl.system.MemoryStack;
 import java.nio.FloatBuffer;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * The off-screen colour target the picker shaders render the per-form/per-bone index colours into, plus the
@@ -43,6 +46,9 @@ import java.util.Map;
  */
 public class StencilFormFramebuffer
 {
+    private static final AtomicInteger NEXT_HIGHLIGHT_ID = new AtomicInteger();
+
+    private final Identifier highlightIdentifier = Identifier.of("bbs", "offscreen/stencil_highlight_" + NEXT_HIGHLIGHT_ID.getAndIncrement());
     private Framebuffer framebuffer;
 
     private int index;
@@ -75,6 +81,8 @@ public class StencilFormFramebuffer
      */
     private GpuTexture highlightTex;
     private GpuTextureView highlightView;
+    private GpuTexture registeredHighlightTex;
+    private GpuTextureView registeredHighlightView;
     private int highlightWidth = -1;
     private int highlightHeight = -1;
 
@@ -99,10 +107,22 @@ public class StencilFormFramebuffer
         return this.highlightView;
     }
 
-    /** Raw GL id of this viewport's highlight texture, for the recorded {@code texturedBox(int,...)} blit. */
-    public int getHighlightGlId()
+    /** Registered GUI handle for this viewport's highlight, with the target-owned GPU view borrowed. */
+    public Identifier getHighlightIdentifier()
     {
-        return this.highlightTex == null ? -1 : ((GlTexture) this.highlightTex).getGlId();
+        if (this.highlightTex == null || this.highlightView == null)
+        {
+            return null;
+        }
+
+        if (this.highlightTex != this.registeredHighlightTex || this.highlightView != this.registeredHighlightView)
+        {
+            GpuTextureBridge.register(this.highlightIdentifier, this.highlightTex, this.highlightView, false);
+            this.registeredHighlightTex = this.highlightTex;
+            this.registeredHighlightView = this.highlightView;
+        }
+
+        return this.highlightIdentifier;
     }
 
     public int getHighlightWidth()
@@ -131,6 +151,8 @@ public class StencilFormFramebuffer
 
         this.highlightWidth = -1;
         this.highlightHeight = -1;
+        this.registeredHighlightTex = null;
+        this.registeredHighlightView = null;
     }
 
     /** This target's picking colour texture — the one ITS index colours were rendered into. */

@@ -501,7 +501,7 @@ public class BBSPickerRenderer
      * pipeline, the pixels of the last picking colour target whose encoded index equals {@code index} with
      * {@code highlightColor}, discarding the rest. The result (transparent except the highlighted bone/form/
      * gizmo) is left in the off-screen target; the caller blits it back over the viewport via the recorded
-     * two-phase-GUI {@code texturedBox(getHighlightGlId(), ...)} path.
+     * two-phase-GUI identifier-based {@code texturedBox(...)} path.
      *
      * <p>This is the faithful 1.21.11 replacement for the 1.21.1 {@code program.getUniform("Target").set(index)}
      * + {@code "HighlightColor"} set + {@code texturedBox(getPickerPreviewProgram, getMainTexture().id, ...)}.

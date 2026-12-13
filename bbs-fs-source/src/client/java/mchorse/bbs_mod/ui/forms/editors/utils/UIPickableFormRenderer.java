@@ -380,7 +380,7 @@ public class UIPickableFormRenderer extends UIFormRenderer implements GizmoViewp
             int vw = this.stencil.getHighlightWidth();
             int vh = this.stencil.getHighlightHeight();
 
-            context.batcher.texturedBox(this.stencil.getHighlightGlId(), Colors.WHITE,
+            context.batcher.texturedBox(this.stencil.getHighlightIdentifier(), Colors.WHITE,
                 this.area.x, this.area.y, this.area.w, this.area.h, 0, vh, vw, 0, vw, vh);
         }
 

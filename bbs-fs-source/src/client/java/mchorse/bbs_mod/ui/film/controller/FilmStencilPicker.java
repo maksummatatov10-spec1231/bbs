@@ -232,7 +232,7 @@ public class FilmStencilPicker
             int vw = this.stencil.getHighlightWidth();
             int vh = this.stencil.getHighlightHeight();
 
-            context.batcher.texturedBox(this.stencil.getHighlightGlId(), Colors.WHITE,
+            context.batcher.texturedBox(this.stencil.getHighlightIdentifier(), Colors.WHITE,
                 area.x, area.y, area.w, area.h, 0, vh, vw, 0, vw, vh);
         }
 

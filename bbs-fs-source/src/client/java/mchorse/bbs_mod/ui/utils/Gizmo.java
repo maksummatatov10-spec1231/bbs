@@ -614,7 +614,7 @@ public class Gizmo
             int vw = this.sphereHighlight.getHighlightWidth();
             int vh = this.sphereHighlight.getHighlightHeight();
 
-            context.batcher.texturedBox(this.sphereHighlight.getHighlightGlId(), Colors.WHITE,
+            context.batcher.texturedBox(this.sphereHighlight.getHighlightIdentifier(), Colors.WHITE,
                 area.x, area.y, area.w, area.h, 0, vh, vw, 0, vw, vh);
         }
     }
