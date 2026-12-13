@@ -27,7 +27,7 @@ jobs:
       - name: Install virtual display and software OpenGL
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb libgl1-mesa-dri mesa-utils
+          sudo apt-get install -y xvfb xauth x11-utils libgl1-mesa-dri mesa-utils
       - name: Launch the Minecraft client, open BBS, and capture a framebuffer screenshot
         working-directory: bbs-fs-source
         env:
@@ -38,11 +38,20 @@ jobs:
         run: |
           mkdir -p "$GITHUB_WORKSPACE/artifacts"
           set -o pipefail
-          xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew --no-daemon runClient 2>&1 | tee "$GITHUB_WORKSPACE/artifacts/client.log"
+          Xvfb :99 -screen 0 1280x720x24 -ac +extension GLX +render -noreset > "$GITHUB_WORKSPACE/artifacts/xvfb.log" 2>&1 &
+          xvfb_pid=$!
+          trap 'kill "$xvfb_pid" 2>/dev/null || true' EXIT
+          export DISPLAY=:99
+          for attempt in $(seq 1 30); do
+            if xdpyinfo -display "$DISPLAY" >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          xdpyinfo -display "$DISPLAY" >/dev/null
+          ./gradlew --no-daemon runClient 2>&1 | tee "$GITHUB_WORKSPACE/artifacts/client.log"
       - name: Publish smoke-test diagnostics
         if: always()
         run: |
-          for file in artifacts/client.log bbs-fs-source/run/logs/latest.log bbs-fs-source/run/crash-reports/*.txt; do
+          for file in artifacts/client.log artifacts/xvfb.log bbs-fs-source/run/logs/latest.log bbs-fs-source/run/crash-reports/*.txt; do
             if [ -f "$file" ]; then
               echo "## Diagnostics: $file" >> "$GITHUB_STEP_SUMMARY"
               tail -n 80 "$file" | tee -a "$GITHUB_STEP_SUMMARY" | while IFS= read -r line; do
