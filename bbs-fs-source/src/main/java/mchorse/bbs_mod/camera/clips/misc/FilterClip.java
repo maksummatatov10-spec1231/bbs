@@ -4,13 +4,9 @@ import mchorse.bbs_mod.camera.clips.CameraClip;
 import mchorse.bbs_mod.camera.data.Position;
 import mchorse.bbs_mod.film.filters.ColorFilter;
 import mchorse.bbs_mod.film.filters.ColorFilters;
-import mchorse.bbs_mod.settings.values.base.BaseKeyframeFactoryValue;
 import mchorse.bbs_mod.settings.values.numeric.ValueFloat;
 import mchorse.bbs_mod.utils.clips.Clip;
 import mchorse.bbs_mod.utils.clips.ClipContext;
-import mchorse.bbs_mod.utils.keyframes.AnimationEvaluator;
-
-import java.util.List;
 
 public class FilterClip extends CameraClip
 {
@@ -30,35 +26,6 @@ public class FilterClip extends CameraClip
     {
         this.add(this.strength);
         this.add(this.filters);
-    }
-
-    @Override
-    public void shiftLeft(int tick)
-    {
-        this.shiftTracks(this.tick.get() - tick);
-    }
-
-    @Override
-    protected void breakDownClip(Clip original, int offset)
-    {
-        super.breakDownClip(original, offset);
-
-        this.shiftTracks(-offset);
-    }
-
-    private void shiftTracks(int offset)
-    {
-        List<BaseKeyframeFactoryValue<?>> properties = AnimationEvaluator.collectTracked(this.filters);
-
-        if (this.strength.hasTrack())
-        {
-            properties.add(this.strength);
-        }
-
-        for (BaseKeyframeFactoryValue<?> property : properties)
-        {
-            property.getTrack().moveX(offset);
-        }
     }
 
     @Override
