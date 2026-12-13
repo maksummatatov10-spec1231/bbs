@@ -2,9 +2,9 @@
   "schema_version": 1,
   "scope": "each active ColorFilter shader branch isolated in a real film-editor timeline runner, individually captured as OpenGL evidence, and rendered over the composed client frame; synthetic CI film data, not a Vulkan or upstream-reference comparison",
   "scenario": "film-timeline-color-filter-shader-output",
-  "source_commit": "52ea829814365c6f07fc15903f54c8baf996ff3b",
-  "workflow_run_id": "49163018575",
-  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49163018575",
+  "source_commit": "b3c7c36d77a86f8f4d5abf3f5f115c2b3db2682e",
+  "workflow_run_id": "49163861774",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49163861774",
   "minecraft": "1.21.11",
   "java": "21",
   "backend": "OpenGL / Mesa llvmpipe via Xvfb",
@@ -16,25 +16,25 @@
   ],
   "baseline": {
     "path": "ci-evidence/filters/color-filter-before-opengl.png",
-    "sha256": "86a701f3410cab5c89c42113207b97520c3ad3fd972cfab755c5081413924421",
+    "sha256": "1dfe33dc24771f38664960f3c117851c3e8afe4ae1b340382d1c3c792f216521",
     "width": 854,
     "height": 480,
-    "bytes": 31412
+    "bytes": 30912
   },
   "screenshot": {
     "path": "ci-evidence/filters/color-filter-opengl.png",
-    "sha256": "3e894ab5994ffa60d70a76c716bed1038e9e65d09c940a1f8ce54cb8df520cf1",
+    "sha256": "227e6d4b85ffab74b08c065e9e47f80f64b5d230d698966be3395a3d8dfe253b",
     "width": 854,
     "height": 480,
-    "bytes": 27710
+    "bytes": 28502
   },
   "branch_screenshots": [
     {
       "path": "ci-evidence/filters/color-filter-exposure-opengl.png",
-      "sha256": "19473fe65cd69c3d9a581dee67d96c51dacccf35932efb9aed7a1a22ae78ba8c",
+      "sha256": "3e894ab5994ffa60d70a76c716bed1038e9e65d09c940a1f8ce54cb8df520cf1",
       "width": 854,
       "height": 480,
-      "bytes": 28066
+      "bytes": 27710
     },
     {
       "path": "ci-evidence/filters/color-filter-brightness_contrast-opengl.png",
@@ -87,31 +87,105 @@
     },
     {
       "path": "ci-evidence/filters/color-filter-colorize-opengl.png",
-      "sha256": "bbb00e50c62d967b5dcaecc2739e68b0d891357e0bbe980a16e2171a4dfa6bd7",
+      "sha256": "b6bd19f657d5dfe05623b980ca6fb58871866561020770ed77ef30035ef7eae1",
       "width": 854,
       "height": 480,
-      "bytes": 136885
+      "bytes": 137020
     },
     {
       "path": "ci-evidence/filters/color-filter-bloom-opengl.png",
-      "sha256": "7c2af7a81f5a20610fb4a55090084e0863029da0cd82ce9eb4be943160807984",
+      "sha256": "9db5d17d63a7019dec3505a1a34720f069eafd0e4718bacd166362a59b6657ea",
       "width": 854,
       "height": 480,
-      "bytes": 87323
+      "bytes": 87511
     },
     {
       "path": "ci-evidence/filters/color-filter-vignette-opengl.png",
-      "sha256": "52fc7ffe87f01b6060431d466956c2d6dd6bd37f91e29c02688e969b016dbb2d",
+      "sha256": "e3314ae7a2cdb80d2f5252784f778e1688b82278f96587782f64e0ea7b586c09",
       "width": 854,
       "height": 480,
-      "bytes": 64513
+      "bytes": 65056
     },
     {
       "path": "ci-evidence/filters/color-filter-pixelize-opengl.png",
-      "sha256": "bc868a513d87f1e1b6b94ebea3d80ae5d4023efb96b62c9e98ca4a6d53f3ed2b",
+      "sha256": "7f3467245c78c64b2348d144e04e388ca5d0cf2e728f87442aa555cdcd439d8d",
       "width": 854,
       "height": 480,
-      "bytes": 18889
+      "bytes": 19049
+    }
+  ],
+  "branch_visual_checks": [
+    {
+      "type": "exposure",
+      "result": "PASS",
+      "mean_channel_delta": 32.45,
+      "changed_sample_share_percent": 98.6
+    },
+    {
+      "type": "brightness_contrast",
+      "result": "PASS",
+      "mean_channel_delta": 9.26,
+      "changed_sample_share_percent": 98.6
+    },
+    {
+      "type": "hue_saturation",
+      "result": "PASS",
+      "mean_channel_delta": 2.75,
+      "changed_sample_share_percent": 96.9
+    },
+    {
+      "type": "temperature_tint",
+      "result": "PASS",
+      "mean_channel_delta": 2.57,
+      "changed_sample_share_percent": 90.2
+    },
+    {
+      "type": "levels",
+      "result": "PASS",
+      "mean_channel_delta": 8.74,
+      "changed_sample_share_percent": 98.4
+    },
+    {
+      "type": "vibrance",
+      "result": "PASS",
+      "mean_channel_delta": 1.75,
+      "changed_sample_share_percent": 91.7
+    },
+    {
+      "type": "fish_eye",
+      "result": "PASS",
+      "mean_channel_delta": 18.84,
+      "changed_sample_share_percent": 44.3
+    },
+    {
+      "type": "chromatic_aberration",
+      "result": "PASS",
+      "mean_channel_delta": 6.25,
+      "changed_sample_share_percent": 25.6
+    },
+    {
+      "type": "colorize",
+      "result": "PASS",
+      "mean_channel_delta": 31.54,
+      "changed_sample_share_percent": 98.6
+    },
+    {
+      "type": "bloom",
+      "result": "PASS",
+      "mean_channel_delta": 3.78,
+      "changed_sample_share_percent": 70.9
+    },
+    {
+      "type": "vignette",
+      "result": "PASS",
+      "mean_channel_delta": 2.96,
+      "changed_sample_share_percent": 39.7
+    },
+    {
+      "type": "pixelize",
+      "result": "PASS",
+      "mean_channel_delta": 8.0,
+      "changed_sample_share_percent": 17.9
     }
   ],
   "renderer_is_vulkan": false,
