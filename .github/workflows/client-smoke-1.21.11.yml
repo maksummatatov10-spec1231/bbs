@@ -28,6 +28,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: gradle
       - name: Install virtual display and software OpenGL
         run: |
           sudo apt-get update
@@ -52,7 +53,17 @@ jobs:
           done
           xdpyinfo -display "$DISPLAY" >/dev/null
           echo "BBS_CLIENT_SMOKE=$BBS_CLIENT_SMOKE screenshot=$BBS_CLIENT_SMOKE_SCREENSHOT DISPLAY=$DISPLAY" | tee "$GITHUB_WORKSPACE/artifacts/environment.log"
-          ./gradlew --no-daemon runClient 2>&1 | tee "$GITHUB_WORKSPACE/artifacts/client.log"
+          for attempt in 1 2 3; do
+            echo "Gradle client attempt $attempt/3" | tee -a "$GITHUB_WORKSPACE/artifacts/client.log"
+            if ./gradlew --no-daemon runClient 2>&1 | tee -a "$GITHUB_WORKSPACE/artifacts/client.log"; then
+              exit 0
+            fi
+            if ! grep -qE 'HTTP 429|status code 429|Too Many Requests' "$GITHUB_WORKSPACE/artifacts/client.log"; then
+              exit 1
+            fi
+            sleep $((attempt * 20))
+          done
+          exit 1
       - name: Publish smoke-test diagnostics
         if: always()
         run: |

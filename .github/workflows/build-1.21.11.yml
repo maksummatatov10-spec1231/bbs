@@ -23,11 +23,22 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: gradle
       - name: Build mod
         working-directory: bbs-fs-source
         run: |
           set -o pipefail
-          ./gradlew --no-daemon build --stacktrace 2>&1 | tee build.log
+          for attempt in 1 2 3; do
+            echo "Gradle build attempt $attempt/3" | tee -a build.log
+            if ./gradlew --no-daemon build --stacktrace 2>&1 | tee -a build.log; then
+              exit 0
+            fi
+            if ! grep -qE 'HTTP 429|status code 429|Too Many Requests' build.log; then
+              exit 1
+            fi
+            sleep $((attempt * 20))
+          done
+          exit 1
       - name: Publish build diagnostics
         if: always()
         run: |
