@@ -44,6 +44,9 @@ jobs:
         run: |
           if [ -f bbs-fs-source/build.log ]; then
             echo '## Build diagnostics' >> "$GITHUB_STEP_SUMMARY"
+            grep -n -B 6 -A 10 -E '(^e: |error:|FAILURE:|What went wrong:|Execution failed for task|AssertionError|Exception in thread|No tests found)' bbs-fs-source/build.log | tail -n 120 | tee -a "$GITHUB_STEP_SUMMARY" | while IFS= read -r line; do
+              echo "::error title=Build failure detail::$line"
+            done || true
             tail -n 80 bbs-fs-source/build.log | tee -a "$GITHUB_STEP_SUMMARY" | while IFS= read -r line; do
               echo "::notice title=Build log::$line"
             done
