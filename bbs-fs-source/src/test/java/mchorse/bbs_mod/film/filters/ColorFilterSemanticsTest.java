@@ -135,12 +135,24 @@ public class ColorFilterSemanticsTest
             shaderTypes.add(Integer.parseInt(matcher.group(1)));
         }
 
+        Set<Integer> modelTypes = new HashSet<>();
+
         for (ColorFilterType type : ColorFilterType.values())
         {
+            if (!modelTypes.add(type.shaderId))
+            {
+                throw new AssertionError(type.id + " duplicates shader id " + type.shaderId);
+            }
+
             if (!shaderTypes.contains(type.shaderId))
             {
                 throw new AssertionError(type.id + " shader id " + type.shaderId + " has no implementation branch");
             }
+        }
+
+        if (!shaderTypes.equals(modelTypes))
+        {
+            throw new AssertionError("shader branches " + shaderTypes + " do not exactly match model ids " + modelTypes);
         }
 
         if (!shader.contains("vec4 Parameters0") || !shader.contains("vec4 Parameters1"))
