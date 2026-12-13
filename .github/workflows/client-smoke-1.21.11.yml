@@ -47,18 +47,19 @@ jobs:
             sleep 1
           done
           xdpyinfo -display "$DISPLAY" >/dev/null
+          echo "BBS_CLIENT_SMOKE=$BBS_CLIENT_SMOKE screenshot=$BBS_CLIENT_SMOKE_SCREENSHOT DISPLAY=$DISPLAY" | tee "$GITHUB_WORKSPACE/artifacts/environment.log"
           ./gradlew --no-daemon runClient 2>&1 | tee "$GITHUB_WORKSPACE/artifacts/client.log"
       - name: Publish smoke-test diagnostics
         if: always()
         run: |
-          for file in artifacts/client.log artifacts/xvfb.log bbs-fs-source/run/logs/latest.log bbs-fs-source/run/crash-reports/*.txt; do
+          for file in artifacts/environment.log artifacts/client.log artifacts/xvfb.log bbs-fs-source/run/logs/latest.log bbs-fs-source/run/crash-reports/*.txt; do
             if [ -f "$file" ]; then
               echo "## Diagnostics: $file" >> "$GITHUB_STEP_SUMMARY"
               tail -n 80 "$file" | tee -a "$GITHUB_STEP_SUMMARY" | while IFS= read -r line; do
-                echo "::notice title=Client diagnostic::$line"
+                echo "::notice title=Client diagnostic ($file)::$line"
               done
               grep -Ein 'BBS client smoke|Exception|ERROR|FATAL|failed|error|NoClassDef|could not|unable to' "$file" | tail -n 80 | while IFS= read -r line; do
-                echo "::error title=Client failure detail::$line"
+                echo "::error title=Client failure detail ($file)::$line"
               done || true
             fi
           done
