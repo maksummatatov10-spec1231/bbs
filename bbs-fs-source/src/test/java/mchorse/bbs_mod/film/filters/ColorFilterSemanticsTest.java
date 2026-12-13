@@ -7,6 +7,7 @@ import mchorse.bbs_mod.camera.clips.CameraClipContext;
 import mchorse.bbs_mod.camera.clips.misc.Filter;
 import mchorse.bbs_mod.camera.clips.misc.FilterClip;
 import mchorse.bbs_mod.camera.data.Position;
+import mchorse.bbs_mod.settings.values.core.ValueColor;
 import mchorse.bbs_mod.settings.values.numeric.ValueFloat;
 import mchorse.bbs_mod.utils.keyframes.AnimationEvaluator;
 import mchorse.bbs_mod.utils.keyframes.KeyframeChannel;
@@ -150,14 +151,58 @@ public class ColorFilterSemanticsTest
 
     private static void checkNonFiniteInputsAreSafe()
     {
-        ColorFilter filter = new ColorFilter("filter", ColorFilterType.EXPOSURE);
-        ((ValueFloat) filter.settings.get("exposure")).set(Float.NaN);
+        float[] invalidValues = {Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY};
 
-        if (filter.isActive() || filter.getParameters()[0] != 0F)
+        for (ColorFilterType type : ColorFilterType.values())
         {
-            throw new AssertionError("non-finite exposure should resolve to its neutral value and stay inactive");
+            int slot = 0;
+
+            for (ColorFilterType.Parameter parameter : type.parameters)
+            {
+                for (float invalid : invalidValues)
+                {
+                    ColorFilter filter = new ColorFilter("filter", type);
+
+                    if (parameter.isColor())
+                    {
+                        ((ValueColor) filter.settings.get(parameter.id())).set(new Color(invalid, invalid, invalid));
+                        Color fallback = Color.rgb(parameter.color());
+                        float[] values = filter.getParameters();
+
+                        if (values[slot] != fallback.r || values[slot + 1] != fallback.g || values[slot + 2] != fallback.b)
+                        {
+                            throw new AssertionError(type.id + "." + parameter.id() + " did not replace non-finite RGB channels with the default color");
+                        }
+                    }
+                    else
+                    {
+                        ((ValueFloat) filter.settings.get(parameter.id())).set(invalid);
+
+                        if (filter.getParameters()[slot] != parameter.neutral())
+                        {
+                            throw new AssertionError(type.id + "." + parameter.id() + " did not resolve to its neutral value");
+                        }
+
+                        if (!type.parameters.stream().anyMatch(ColorFilterType.Parameter::isColor) && filter.isActive())
+                        {
+                            throw new AssertionError(type.id + " remained active with only non-finite numeric inputs");
+                        }
+                    }
+
+                    for (float value : filter.getParameters())
+                    {
+                        if (!Float.isFinite(value))
+                        {
+                            throw new AssertionError(type.id + " emitted a non-finite shader parameter after invalid input");
+                        }
+                    }
+                }
+
+                slot += parameter.isColor() ? 3 : 1;
+            }
         }
 
+        ColorFilter filter = new ColorFilter("filter", ColorFilterType.EXPOSURE);
         filter.strength.set(Float.POSITIVE_INFINITY);
 
         if (filter.isActive() || filter.getStrength() != 0F)

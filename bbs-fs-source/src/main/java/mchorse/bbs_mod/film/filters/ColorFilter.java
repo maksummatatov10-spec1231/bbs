@@ -78,10 +78,11 @@ public class ColorFilter extends ValueGroup
             if (parameter.isColor())
             {
                 Color color = ((ValueColor) this.settings.get(parameter.id())).get();
+                Color fallback = Color.rgb(parameter.color());
 
-                slot = this.putSlot(values, slot, color.r);
-                slot = this.putSlot(values, slot, color.g);
-                slot = this.putSlot(values, slot, color.b);
+                slot = this.putSlot(values, slot, Float.isFinite(color.r) ? color.r : fallback.r);
+                slot = this.putSlot(values, slot, Float.isFinite(color.g) ? color.g : fallback.g);
+                slot = this.putSlot(values, slot, Float.isFinite(color.b) ? color.b : fallback.b);
             }
             else
             {
