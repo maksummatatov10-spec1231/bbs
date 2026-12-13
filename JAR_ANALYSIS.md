@@ -90,6 +90,32 @@
 - Перенос фильтров ещё не эквивалентен upstream: в FS нет используемого 26.3 `AnimationEvaluator`/треков на filter-параметрах, поэтому отдельная keyframe-анимация strength/параметров пока не перенесена; Bloom сейчас сделан однопроходным 5×5 glow, а не исходным multilevel downsample/upsample. Эти пробелы и оставшийся полный аудит должны быть устранены до заявления о завершении.
 - Полный аудит остальных функциональных различий BBS 2.5/2.6 и FS 2.7 и их перенос остаются незавершёнными; исходный JAR 26.3 по-прежнему не используется как бинарный патч.
 
+### Актуальная сверка истории 2.5 → BBS 26.3
+
+Проверено 14 коммитов от подтверждённого источника JAR `4452865` до HEAD BBS `4dc9977`. Это список изменений исходника, а не доказательство отсутствия реализации в FS:
+
+| Upstream-функция | Состояние FS 2.7 |
+|---|---|
+| Vignette / Pixelize | Добавлены в типы/редактор и шейдер; компиляция прошла. |
+| Bloom | Фильтр подключён, но текущая 5×5 glow-аппроксимация не совпадает с upstream multilevel bloom. |
+| Отдельная анимация параметров фильтра | Не перенесена: embedded keyframe tracks upstream отсутствуют в value model FS. |
+| Вертикальный zoom клипов, additive Shift-selection | Перенесены ранее в UIClips. |
+| Waveform sampling/coloring | Фикс из upstream не нужен буквально: FS использует WaveformEnvelope с оконной выборкой. |
+| `render_late` replay | Перенесено. |
+| Zoom/scale viewport keyframe/clip редакторов | Уже присутствует в целевом FS. |
+| Новые addon registration APIs | Эквиваленты уже есть в FS: `RegisterFrameOverlaysEvent`, `RegisterFormEditorsEvent`, `RegisterFormRenderersEvent`, `RegisterFormSectionsEvent`, `RegisterKeyframeEditorsEvent`, `RegisterTrackCategoriesEvent` и `bbs-client-addon`. |
+| Shutter angle / temporal stepping для held-frame video и накопительных screenshot shader-ов | Перенесены `video.shutter`, weighted tick stepping, запись кадра на последнем held render, freeze интегрированного сервера и многокадровый screenshot; время Iris shader timer также останавливается во время held screenshot. Сборка run [49092759202](https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49092759202) успешна; игровой runtime не проверен. |
+| Очистка MotionPath cache при смене мира | Добавлен reset к disconnect lifecycle. |
+| Chroma block directional shade override | Не перенесён автоматически: upstream использует поле block-model формата 26.3, совместимость поля с 1.21.11 надо подтвердить на клиенте. |
+| Actor toggle перемещён из Replay Properties в replay-list options | В FS actor toggle остаётся доступен в свойствах replay (рядом есть отдельная настройка actor pickup); точное расположение UI отличается. |
+
+### Проверка запроса о Vulkan и реальном клиенте
+
+- GitHub-проект [xCollateral/VulkanMod](https://github.com/xCollateral/VulkanMod) описывает Vulkan renderer, заменяющий renderer Minecraft; release [0.6.0](https://github.com/xCollateral/VulkanMod/releases/tag/0.6.0) включает исправление для Minecraft 1.21.11. Это отдельный client renderer/mod, а не переключатель API внутри BBS. Для реальной поддержки потребуется убрать raw OpenGL-доступы BBS и перенести texture/framebuffer/readback/video paths на абстракции, совместимые с этим рендерером, затем проверить каждый путь на Vulkan runtime.
+- Статический поиск по FS-исходникам нашёл 262 совпадения прямых GL import/call-паттернов в 26 файлах (244 из них — импорты/символы OpenGL). Наиболее крупные backend-зависимости — `Texture`/`TextureManager`, `Framebuffer`/`Renderbuffer`, `VideoRecorder`, `ScreenshotRecorder`, `StencilFormFramebuffer`, `ScreenPixelProbe`, `BBSRendering` и Iris PBR wrappers. Полного Vulkan-переноса нет.
+- В sandbox нет Java runtime, установленного Minecraft/launcher, графического дисплея, `/dev/dri`/Vulkan device или сохранённой авторизованной игровой сессии. Сетевой allowlist среды не включает Mojang/Microsoft CDN и authentication endpoints, поэтому установить официальный клиент и войти в лицензированный аккаунт отсюда нельзя; реальный Minecraft screenshot/runtime-тест не выполнен и не подменялся headless/фальшивым результатом.
+- Следующие незакрытые пункты полного переноса: animatable filter value model/editor, точный multilevel bloom, проверка chroma shading, remaining per-feature audit, Vulkan renderer compatibility/port, и настоящий клиентский regression pass.
+
 ## Приложение: полные списки отличающихся путей
 
 ### Есть только в 26.3 — классы
