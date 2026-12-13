@@ -55,6 +55,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Predicate;
@@ -95,6 +96,15 @@ public class UIClips extends UITimelineCanvas
 
     /* Selection */
     private List<Integer> selection = new ArrayList<>();
+    private List<Integer> selectionBase = new ArrayList<>();
+
+    /* Time scaling */
+    private boolean scaling;
+    private int scalingAnchor;
+    private double scalingTick;
+    private float scaleFactor = 1F;
+    private List<Clip> scaledClips = Collections.emptyList();
+    private List<Vector3i> scaledData = new ArrayList<>();
 
     /* Embedded view */
     private UIIcon embeddedClose;
@@ -212,6 +222,7 @@ public class UIClips extends UITimelineCanvas
         this.keys().register(Keys.CLIP_SELECT_TRACK, this::selectTrack).category(KEYS_CATEGORY).active(canUseKeybinds);
         this.keys().register(Keys.CLIP_SELECT_TRACK_BEFORE, this::selectTrackBefore).category(KEYS_CATEGORY).active(canUseKeybinds);
         this.keys().register(Keys.CLIP_SELECT_TRACK_AFTER, this::selectTrackAfter).category(KEYS_CATEGORY).active(canUseKeybinds);
+        this.keys().register(Keys.CLIP_SCALE_TIME, this::scaleTime).inside().category(KEYS_CATEGORY).active(() -> this.scaling || canUseKeybindsSelected.get());
         this.keys().register(Keys.CLIP_SELECT_AFTER, this::selectAfter).category(KEYS_CATEGORY).active(canUseKeybinds);
         this.keys().register(Keys.CLIP_SELECT_BEFORE, this::selectBefore).category(KEYS_CATEGORY).active(canUseKeybinds);
         this.keys().register(Keys.CLIP_LAYER_UP, () -> this.moveSelectedBy(0, 1)).category(KEYS_CATEGORY).active(canUseKeybindsSelected);
@@ -710,6 +721,99 @@ public class UIClips extends UITimelineCanvas
         this.delegate.fillData();
     }
 
+    /** Enter/leave proportional time scaling for the selected clips. */
+    private void scaleTime()
+    {
+        if (this.scaling)
+        {
+            this.scaling = false;
+
+            return;
+        }
+
+        List<Clip> clips = this.getClipsFromSelection();
+
+        if (clips.isEmpty())
+        {
+            return;
+        }
+
+        this.scaling = true;
+        this.scaleFactor = 1F;
+        this.scaledClips = clips;
+        this.scaledData.clear();
+        this.scalingAnchor = Integer.MAX_VALUE;
+        this.scalingTick = this.xAxis.from(this.getContext().mouseX);
+
+        for (Clip clip : clips)
+        {
+            this.scaledData.add(new Vector3i(clip.tick.get(), clip.layer.get(), clip.duration.get()));
+            this.scalingAnchor = Math.min(this.scalingAnchor, clip.tick.get());
+        }
+    }
+
+    private void cancelScaling()
+    {
+        this.scaling = false;
+
+        for (int i = 0; i < this.scaledClips.size(); i++)
+        {
+            Clip clip = this.scaledClips.get(i);
+            Vector3i data = this.scaledData.get(i);
+
+            clip.tick.set(data.x());
+            clip.duration.set(data.z());
+        }
+
+        this.delegate.fillData();
+    }
+
+    private void applyScaling(int mouseX)
+    {
+        double span = this.scalingTick - this.scalingAnchor;
+
+        if (Math.abs(span) < 0.0001D)
+        {
+            return;
+        }
+
+        float ratio = (float) Math.max(0D, (this.xAxis.from(mouseX) - this.scalingAnchor) / span);
+
+        if (ratio == this.scaleFactor)
+        {
+            return;
+        }
+
+        this.scaleFactor = ratio;
+
+        for (int i = 0; i < this.scaledClips.size(); i++)
+        {
+            Clip clip = this.scaledClips.get(i);
+            Vector3i data = this.scaledData.get(i);
+            int start = this.scalingAnchor + Math.round((data.x() - this.scalingAnchor) * ratio);
+            int end = this.scalingAnchor + Math.round((data.x() + data.z() - this.scalingAnchor) * ratio);
+
+            clip.tick.set(start);
+            clip.duration.set(Math.max(1, end - start));
+        }
+
+        this.delegate.fillData();
+    }
+
+    private int getScaledSpan()
+    {
+        int min = Integer.MAX_VALUE;
+        int max = Integer.MIN_VALUE;
+
+        for (Clip clip : this.scaledClips)
+        {
+            min = Math.min(min, clip.tick.get());
+            max = Math.max(max, clip.tick.get() + clip.duration.get());
+        }
+
+        return max - min;
+    }
+
     private void selectBefore()
     {
         int cursor = this.delegate.getCursor();
@@ -915,6 +1019,7 @@ public class UIClips extends UITimelineCanvas
     {
         this.clips = clips;
         this.addPreview = null;
+        this.scaling = false;
 
         this.centerScrollOnRender = true;
         this.clearSelection();
@@ -1203,6 +1308,13 @@ public class UIClips extends UITimelineCanvas
     @Override
     protected boolean subMouseClicked(UIContext context)
     {
+        if (this.scaling && this.area.isInside(context))
+        {
+            this.scaling = false;
+
+            return true;
+        }
+
         if (this.area.isInside(context)) this.xAxis.stopZoom();
         if (this.vertical.mouseClicked(context))
         {
@@ -1329,6 +1441,7 @@ public class UIClips extends UITimelineCanvas
 
         if (shift && !this.hasEmbeddedView() && !this.isInRuler(mouseY))
         {
+            this.selectionBase = new ArrayList<>(this.selection);
             this.marquee.press(mouseX, mouseY);
 
             this.setMouse(mouseX, mouseY);
@@ -1502,6 +1615,7 @@ public class UIClips extends UITimelineCanvas
         if (this.marquee.isPressed())
         {
             this.pickLastSelectedClip();
+            this.selectionBase.clear();
         }
 
         this.grabMode = 0;
@@ -1523,6 +1637,13 @@ public class UIClips extends UITimelineCanvas
     protected boolean subKeyPressed(UIContext context)
     {
         this.xAxis.stopZoom();
+
+        if (this.scaling && context.isPressed(GLFW.GLFW_KEY_ESCAPE))
+        {
+            this.cancelScaling();
+
+            return true;
+        }
         if (this.embedded != null && context.isPressed(GLFW.GLFW_KEY_ESCAPE))
         {
             this.embedView(null);
@@ -1562,6 +1683,13 @@ public class UIClips extends UITimelineCanvas
             this.handleInput(context.mouseX, context.mouseY);
             this.handleScrolling(context.mouseX, context.mouseY);
             this.renderCameraWork(context);
+
+            if (this.scaling)
+            {
+                String card = String.format(Locale.ENGLISH, "x%.2f, %s", this.scaleFactor, TimeUtils.formatTime(this.getScaledSpan()));
+                context.batcher.textCard(card, context.mouseX + 12, context.mouseY + 12, Colors.WHITE, Colors.A50);
+            }
+
             BBSProfiler.end(BBSProfiler.Timer.UI_TIMELINE);
         }
 
@@ -1576,7 +1704,11 @@ public class UIClips extends UITimelineCanvas
 
     private void handleInput(int mouseX, int mouseY)
     {
-        if (this.markers.isDragging())
+        if (this.scaling)
+        {
+            this.applyScaling(mouseX);
+        }
+        else if (this.markers.isDragging())
         {
             this.markers.dragTo(this.fromGraphTick(mouseX));
         }
@@ -1865,7 +1997,8 @@ public class UIClips extends UITimelineCanvas
 
     private void captureSelection(Area area)
     {
-        this.clearSelection();
+        /* The marquee is recomputed each frame; begin from the pre-drag selection. */
+        this.setSelection(this.selectionBase);
 
         for (Clip clip : this.clips.get())
         {
