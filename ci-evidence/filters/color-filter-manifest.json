@@ -2,31 +2,31 @@
   "schema_version": 1,
   "scope": "each active ColorFilter shader branch isolated in a real film-editor timeline runner and rendered over the composed client frame; synthetic CI film data, not a Vulkan or upstream-reference comparison",
   "scenario": "film-timeline-color-filter-shader-output",
-  "source_commit": "f9fd7aeee98f2aef3655b4e50707c830760ee35b",
-  "workflow_run_id": "49161340977",
-  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49161340977",
+  "source_commit": "8753a5884bc6211eebad43d7ef9b2bce64336b6d",
+  "workflow_run_id": "49161557532",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49161557532",
   "minecraft": "1.21.11",
   "java": "21",
   "backend": "OpenGL / Mesa llvmpipe via Xvfb",
-  "expected": "The film-editor timeline runner emits each of 12 ColorFilterType shader passes in isolation, FilmColorRenderer completes each branch, then the final exposure-only client screenshot changes at least 25% of sampled pixels with mean channel delta >= 8 and remains more correlated with the upright baseline than its vertical flip.",
-  "result": "PASS",
+  "expected": "The film-editor timeline runner emits each of 12 ColorFilterType shader passes in isolation, FilmColorRenderer completes each branch, then the final two-stop exposure-only client screenshot changes at least 25% of sampled pixels with mean channel delta >= 8 and remains more correlated with the upright baseline than its vertical flip.",
+  "result": "FAIL",
   "logs": [
     "ci-evidence/filters/color-filter-client.log",
     "ci-evidence/filters/color-filter-minecraft.log"
   ],
   "baseline": {
     "path": "ci-evidence/filters/color-filter-before-opengl.png",
-    "sha256": "ba5d5d102fcb63ca607a1bf9fbdd59fea36f86755e7db60fb4fd83d921eacb0d",
+    "sha256": "1dfe33dc24771f38664960f3c117851c3e8afe4ae1b340382d1c3c792f216521",
     "width": 854,
     "height": 480,
-    "bytes": 30902
+    "bytes": 30912
   },
   "screenshot": {
     "path": "ci-evidence/filters/color-filter-opengl.png",
-    "sha256": "1fa2a155e907656e34514b577e6c0e143cdeb088d3663d30678cc1f07551fee8",
+    "sha256": "3e894ab5994ffa60d70a76c716bed1038e9e65d09c940a1f8ce54cb8df520cf1",
     "width": 854,
     "height": 480,
-    "bytes": 30052
+    "bytes": 27710
   },
   "renderer_is_vulkan": false,
   "visual_review": "pending human inspection"
