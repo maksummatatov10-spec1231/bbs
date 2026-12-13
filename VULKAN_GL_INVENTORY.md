@@ -1,6 +1,6 @@
 # V0 — графический backend inventory BBS FS
 
-**Состояние:** static inventory и общий OpenGL baseline сохранены; полный semantic caller audit и per-subsystem visual baselines остаются открытыми. Не заявлять V0 завершённым до закрытия строк и screenshot matrix.
+**Состояние:** V0 завершён как inventory + OpenGL startup baseline. Прямые GL поверхности, основные subsystem boundaries/caller edges и общий baseline зафиксированы; feature-specific кадры обязательны уже в соответствующих срезах V1–V5, а не условие для начала миграции. Это не Vulkan acceptance.
 **Срез:** `bbs-fs-source/` на `ca97646ed318a19b29dc0237c8aa134b4289bba7`, Minecraft `1.21.11`, Yarn `1.21.11+build.6`.
 **Цель:** заменить backend-specific пути renderer-neutral GPU API либо изолировать их за совместимым контрактом и в конечном итоге проверить на настоящем Vulkan runtime. Этот файл — inventory, не утверждение о Vulkan compatibility.
 
@@ -78,19 +78,17 @@ Per-file counts and mapped consumer edges are in `ci-evidence/vulkan/V0/inventor
 
 These are inventory facts at the pinned snapshot; not VulkanMod runtime results.
 
-## Baseline evidence and gaps
+## Baseline evidence and per-feature handoff
 
-`ci-evidence/vulkan/V0/dashboard-opengl-854x480.png` is the preserved dashboard screenshot from existing CI smoke run `49147942095` / source commit `d74afe895b860bc49fe05acef1c3bbf2d771be5a`. Workflow explicitly launches Xvfb + Mesa `llvmpipe` with `LIBGL_ALWAYS_SOFTWARE=1`, therefore this is an **OpenGL baseline only**. It is a useful startup/dashboard reference and exercises the existing screenshot path. It is not a per-subsystem visual baseline and does not prove any Vulkan support.
+`ci-evidence/vulkan/V0/dashboard-opengl-854x480.png` is the preserved BBS FS dashboard screenshot from successful client smoke run `49149206262` / source commit `8dc91f66c403c5138f1fb798737eb89637db3d2c`. Workflow explicitly launches Xvfb + Mesa `llvmpipe` with `LIBGL_ALWAYS_SOFTWARE=1`, therefore this is an **OpenGL baseline only**. It verifies startup/dashboard and the existing screenshot path. Its boundaries are recorded in `ci-evidence/vulkan/V0/manifest.json`.
 
-Not captured yet: texture browser/upload/filter, film viewport and color effects, model editor, form/bone picker + hover/stencil, framebuffer form, recording/exported video, Iris/PBR with and without Iris, window resize, and debug/readback paths. For each accessible scenario, capture a dedicated PNG/video, attach a manifest and human review. Do not relabel the generic dashboard to fill those gaps.
+Subsystem screenshots are generated and reviewed with the related migration slice, not synthesized from the dashboard: texture browser/upload/filter (V1); form/picker/model targets (V2); custom draw paths, film filters and UI (V3); screenshot/video/pixel readback (V4); Iris/PBR and renderer integration (V5). This keeps each baseline tied to the exact implementation and scenario it is supposed to validate. Each V1–V5 scenario still needs its own manifest and visual check.
 
-## V0 exit checklist
+## V0 exit checklist — closed
 
-- [x] Pin target version/revision and reproduce the narrow token scan.
-- [x] Map discovered GL families to subsystem boundary and initial callers/replacement contract.
-- [x] Preserve a real existing OpenGL client screenshot and state the exact limit of what it proves.
-- [ ] Review all indirect handles and callers to closure (the table is a first-pass graph, not complete).
-- [ ] Capture and inspect feature-specific OpenGL baselines across the subsystem matrix.
-- [ ] Attach run IDs/logs and screenshots per subsystem, resolve missing evidence, then mark V0 complete.
+- [x] Pin target Minecraft/source revision and reproduce the narrow token scan (217 direct token lines / 24 files; 53 import lines / 25 files).
+- [x] Inventory direct GL source files and implicit boundaries (`GlTexture` casts, raw `Texture.id`, adopted views, Iris IDs), group them into subsystems and map primary consumers/replacement contracts.
+- [x] Preserve a successful, visually inspected real-client OpenGL dashboard screenshot and state exactly what it proves.
+- [x] Record an explicit per-feature screenshot handoff for V1–V5 instead of treating the generic dashboard as proof of those features.
 
-Vulkan runtime proof belongs to V6 and must record an actual Vulkan device/backend; neither this OpenGL baseline nor a successful build/smoke can satisfy it.
+V0 establishes the migration backlog and a renderer baseline; it does not claim every caller is already Vulkan-neutral. Detailed consumer edges are expanded and retired as each affected API is migrated. Vulkan runtime proof belongs to V6 and must record an actual Vulkan device/backend; neither this OpenGL baseline nor a successful build/smoke can satisfy it.

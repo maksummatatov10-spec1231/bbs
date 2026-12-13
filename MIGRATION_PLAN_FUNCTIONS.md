@@ -12,14 +12,14 @@
 
 ## Этапы
 
-### F0. Зафиксировать базу сравнения и протокол доказательств
+### F0. Зафиксировать базу сравнения и протокол доказательств — ЗАВЕРШЁН 2026-12-13
 
 - Сохранить точные SHA-256 JAR, upstream commit, FS commit, версии Minecraft/Java и состав тестового клиента.
 - Сверить предоставленные архивы с исходными репозиториями; отличать изменения между BBS 2.5, BBS 2.6 и BBS FS 2.7.
 - Создать единую таблицу аудита: ID, исходный commit/класс/ресурс, наблюдаемое поведение BBS, поведение FS, статус, портируемые файлы, тесты, screenshot/evidence links.
 - Не переносить уникальные классы/ресурсы «по имени» без выяснения их вызывающего кода, данных и пользовательского сценария.
 
-**Проверка/артефакт:** зафиксированные SHA и инвентарь; базовый dashboard screenshot `ci-smoke/latest-bbs-dashboard.png` остаётся ориентиром стартового клиента, а не доказательством всех функций.
+**Проверка/артефакт:** зафиксированные SHA и инвентарь; базовый dashboard screenshot `ci-smoke/latest-bbs-dashboard.png` остаётся ориентиром стартового клиента, а не доказательством всех функций. F0 закрыт артефактами [`FUNCTION_AUDIT_BASELINE.md`](FUNCTION_AUDIT_BASELINE.md) и [`ci-evidence/functions/F0/manifest.json`](ci-evidence/functions/F0/manifest.json). JAR pinned по его hash и metadata; upstream commit — recorded attribution, не reproducible binary claim.
 
 ### F1. Закрыть аудит изменений BBS после исходного JAR
 
@@ -93,9 +93,10 @@
 4. Если feature имеет визуальный результат — скриншоты до/после и при необходимости промежуточные состояния. Если визуально показать внутреннее поведение нельзя — screenshot тестового UI плюс unit/round-trip logs. Не заявлять этап пройденным по одному build.
 5. После теста screenshot проверяется человеком/визуально до отметки `Принято`; dashboard screenshot не засчитывается за проверку фильтра, модели, replay или другого не показанного поведения.
 
-## Текущий статус на старте плана
+## Текущий статус
 
-- Полный audit и перенос **не завершены**.
+- F0 завершён; полный audit и перенос **ещё не завершены**.
+- F1 начат: реализуется first candidate из upstream 26.3 — перенос `actor` toggle из replay properties в панель replay list. Feature-specific UI/runtime acceptance ожидает CI client scenario; не считать перенос принятым до проверки.
 - Есть отдельные ранее сделанные переносы по replay/timeline/filter и client-test harness; точные детали/ограничения остаются в `JAR_ANALYSIS.md`.
 - Latest dashboard smoke показывает только запуск и BBS FS dashboard. Pixel-probe sample дополнительно сравнивается с тем же пикселем screenshot; это проверяет один GPU readback path, не полный набор UI-функций.
 - Known explicit audit item: actor-toggle расположение в replay UI отличается. Film/chroma runtime-проверки, остальные feature clusters и финальная матрица ещё требуют закрытия.

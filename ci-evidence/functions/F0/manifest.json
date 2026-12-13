@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "stage": "F0",
-  "status": "baseline_protocol_recorded",
+  "status": "completed",
   "captured_at_utc": "2026-12-13",
   "repository": "maksummatatov10-spec1231/bbs",
   "branch": "arena/8cb1e849-bbs",
@@ -45,5 +45,6 @@
     "Iris/PBR",
     "window resize",
     "debug/readback"
-  ]
+  ],
+  "completion_scope": "Input JARs and source revisions are pinned by exact hashes/IDs; the 14-commit source comparison and repeatable behavior-audit protocol are recorded. The source attribution is not claimed as a reproducible binary build."
 }

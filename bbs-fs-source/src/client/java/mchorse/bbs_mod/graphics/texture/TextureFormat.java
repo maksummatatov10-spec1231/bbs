@@ -1,19 +1,21 @@
 package mchorse.bbs_mod.graphics.texture;
 
-import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL30;
-
+/**
+ * Renderer-neutral description of the pixel data and attachment role of a BBS texture.
+ *
+ * <p>This type deliberately contains no OpenGL enum values. Backend-specific format mapping
+ * belongs in an adapter such as {@link GlTextureFormat}; this lets the texture contract be
+ * consumed by Minecraft's GPU API or a Vulkan renderer without leaking GL constants into callers.
+ */
 public enum TextureFormat
 {
-    RGBA_U8(GL11.GL_RGBA8, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, GL30.GL_COLOR_ATTACHMENT0),
-    RGB_U8(GL11.GL_RGB8, GL11.GL_RGB, GL11.GL_UNSIGNED_BYTE, GL30.GL_COLOR_ATTACHMENT0),
-    RGBA_F16(GL30.GL_RGBA16F, GL11.GL_RGBA, GL11.GL_FLOAT, GL30.GL_COLOR_ATTACHMENT0),
-    DEPTH_F24(GL30.GL_DEPTH_COMPONENT24, GL30.GL_DEPTH_COMPONENT, GL30.GL_FLOAT, GL30.GL_DEPTH_ATTACHMENT);
+    RGBA_U8(ChannelOrder.RGBA, SampleType.UNORM8),
+    RGB_U8(ChannelOrder.RGB, SampleType.UNORM8),
+    RGBA_F16(ChannelOrder.RGBA, SampleType.FLOAT16),
+    DEPTH_F24(ChannelOrder.DEPTH, SampleType.DEPTH24);
 
-    public final int internal;
-    public final int format;
-    public final int type;
-    public final int attachment;
+    public final ChannelOrder channels;
+    public final SampleType sampleType;
 
     public static TextureFormat getByName(String name)
     {
@@ -21,29 +23,39 @@ public enum TextureFormat
         {
             return valueOf(name.toUpperCase());
         }
-        catch (Exception e)
+        catch (Exception ignored)
         {
-            e.printStackTrace();
+            return RGBA_U8;
         }
-
-        return RGBA_U8;
     }
 
-    private TextureFormat(int internal, int format, int type, int attachment)
+    TextureFormat(ChannelOrder channels, SampleType sampleType)
     {
-        this.internal = internal;
-        this.format = format;
-        this.type = type;
-        this.attachment = attachment;
+        this.channels = channels;
+        this.sampleType = sampleType;
     }
 
     public boolean isDepth()
     {
-        return this.format == GL30.GL_DEPTH_COMPONENT;
+        return this.channels == ChannelOrder.DEPTH;
     }
 
     public boolean isColor()
     {
-        return this.attachment == GL30.GL_COLOR_ATTACHMENT0;
+        return !this.isDepth();
+    }
+
+    public enum ChannelOrder
+    {
+        RGB,
+        RGBA,
+        DEPTH
+    }
+
+    public enum SampleType
+    {
+        UNORM8,
+        FLOAT16,
+        DEPTH24
     }
 }

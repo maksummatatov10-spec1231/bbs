@@ -10,6 +10,7 @@ import mchorse.bbs_mod.ui.forms.editors.UIForms;
 import mchorse.bbs_mod.ui.framework.UIContext;
 import mchorse.bbs_mod.ui.framework.elements.UIElement;
 import mchorse.bbs_mod.ui.framework.elements.UISection;
+import mchorse.bbs_mod.ui.framework.elements.buttons.UIToggle;
 import mchorse.bbs_mod.ui.framework.elements.buttons.UIIcon;
 import mchorse.bbs_mod.ui.framework.elements.input.text.UITextbox;
 import mchorse.bbs_mod.ui.utils.UIConstants;
@@ -23,12 +24,14 @@ public class UIReplaysListPanel extends UIElement
     private static final int BAR_HEIGHT = 20;
     private static final int BAR_ICON_SIZE = 20;
     private static final int BAR_ICON_MARGIN = 2;
+    private static final int ACTOR_TOGGLE_WIDTH = 96;
 
     private final UIFilmPanel filmPanel;
 
     public final UIElement content = new UIElement();
     public final UIElement bar = new UIElement();
     public final UIIcon addReplay;
+    public final UIToggle actor;
     /**
      * The one thing the bar is worth its height for. Duplicating, removing and presets live in the
      * list's own context menu, where every other thing done to a replay lives; searching has
@@ -44,7 +47,11 @@ public class UIReplaysListPanel extends UIElement
     public UIReplaysListPanel(UIFilmPanel panel, Consumer<List<Replay>> callback, Consumer<Form> formConsumer, Consumer<String> partConsumer)
     {
         this.filmPanel = panel;
-        this.replays = new UIReplayList(callback, formConsumer, panel);
+        this.replays = new UIReplayList((selected) ->
+        {
+            this.syncActorToggle(selected.isEmpty() ? null : selected.get(0));
+            callback.accept(selected);
+        }, formConsumer, panel);
         this.bodyParts = new UIForms(list ->
         {
             if (!list.isEmpty())
@@ -55,6 +62,15 @@ public class UIReplaysListPanel extends UIElement
 
         this.addReplay = new UIIcon(Icons.ADD, (b) -> this.replays.addReplay());
         this.addReplay.tooltip(UIKeys.SCENE_REPLAYS_CONTEXT_ADD);
+        this.actor = new UIToggle(UIKeys.FILM_REPLAY_ACTOR, (button) ->
+        {
+            for (Replay replay : this.replays.getSelectedReplays())
+            {
+                replay.actor.set(button.getValue());
+            }
+        });
+        this.actor.tooltip(UIKeys.FILM_REPLAY_ACTOR_TOOLTIP);
+        this.actor.h(BAR_HEIGHT - 4);
 
         this.search = new UITextbox(1000, (text) -> this.replays.filter(text));
         this.search.placeholder(UIKeys.GENERAL_SEARCH);
@@ -62,9 +78,11 @@ public class UIReplaysListPanel extends UIElement
         this.bar.relative(this.content).x(0).y(0).w(1F).h(BAR_HEIGHT);
 
         this.addReplay.relative(this.bar).x(0).y(0).w(BAR_ICON_SIZE).h(BAR_HEIGHT);
-        this.search.relative(this.bar).x(BAR_ICON_SIZE + BAR_ICON_MARGIN).y(0).w(1F, -BAR_ICON_SIZE - BAR_ICON_MARGIN).h(BAR_HEIGHT);
+        this.actor.relative(this.bar).x(BAR_ICON_SIZE + BAR_ICON_MARGIN).y(3).w(ACTOR_TOGGLE_WIDTH).h(BAR_HEIGHT - 4);
+        int searchOffset = BAR_ICON_SIZE + BAR_ICON_MARGIN * 2 + ACTOR_TOGGLE_WIDTH;
+        this.search.relative(this.bar).x(searchOffset).y(0).w(1F, -searchOffset).h(BAR_HEIGHT);
 
-        this.bar.add(this.addReplay, this.search);
+        this.bar.add(this.addReplay, this.actor, this.search);
 
         this.replays.relative(this.content).x(0).y(0, BAR_HEIGHT).w(1F).h(1F, -BAR_HEIGHT);
         int padding = UIConstants.MARGIN;
@@ -76,6 +94,14 @@ public class UIReplaysListPanel extends UIElement
 
         this.content.relative(this).x(0).y(0).w(1F).h(1F);
         this.add(this.content);
+    }
+
+    private void syncActorToggle(Replay replay)
+    {
+        if (this.actor != null)
+        {
+            this.actor.setValue(replay != null && replay.actor.get());
+        }
     }
 
     public String setBodyPartsReplay(Replay replay, String path)
@@ -116,6 +142,9 @@ public class UIReplaysListPanel extends UIElement
         int barBg = BBSSettings.baseSurface();
 
         this.addReplay.setEnabled(this.filmPanel.getData() != null);
+        List<Replay> selected = this.replays.getSelectedReplays();
+        this.actor.setEnabled(!selected.isEmpty());
+        this.syncActorToggle(selected.isEmpty() ? null : selected.get(0));
         context.batcher.box(this.bar.area.x, this.bar.area.y, this.bar.area.ex(), this.bar.area.ey(), barBg);
 
         super.render(context);

@@ -233,7 +233,8 @@ public class Texture
         this.width = width;
         this.height = height;
 
-        GL11.glTexImage2D(this.target, 0, this.format.internal, width, height, 0, this.format.format, this.format.type, 0);
+        GlTextureFormat glFormat = GlTextureFormat.of(this.format);
+        GL11.glTexImage2D(this.target, 0, glFormat.internal, width, height, 0, glFormat.external, glFormat.dataType, 0);
     }
 
     public void updateTexture(Pixels pixels)
@@ -282,7 +283,8 @@ public class Texture
         GL11.glPixelStorei(GL11.GL_UNPACK_SKIP_PIXELS, 0);
         GL11.glPixelStorei(GL11.GL_UNPACK_SKIP_ROWS, 0);
 
-        GL11.glTexImage2D(target, level, this.format.internal, w, h, 0, this.format.format, this.format.type, buffer);
+        GlTextureFormat glFormat = GlTextureFormat.of(this.format);
+        GL11.glTexImage2D(target, level, glFormat.internal, w, h, 0, glFormat.external, glFormat.dataType, buffer);
 
         if (level == 0)
         {

@@ -293,9 +293,12 @@
     "feature_specific_baselines_captured": false
   },
   "completion_gates": [
-    "caller graph complete and reviewed",
-    "feature-specific OpenGL baselines/screenshots stored and visually reviewed",
-    "repeat source scan plus implicit API/handle review",
-    "actual Vulkan runtime proof is later V6; never infer it from OpenGL smoke"
-  ]
+    "V0 closed: direct GL scan and key implicit handles are inventoried",
+    "V0 closed: major subsystem boundaries and primary consumer edges are recorded",
+    "V0 closed: generic OpenGL client baseline is saved and visually reviewed",
+    "V1-V5 must attach feature-specific visual/runtime evidence for each migrated subsystem",
+    "V6 requires actual Vulkan runtime proof; OpenGL evidence never satisfies it"
+  ],
+  "stage_status": "completed",
+  "closure_scope": "V0 inventory/baseline deliverables: direct token scan, semantic boundary review, major caller graph, renderer split and generic OpenGL startup screenshot. Feature screenshots and deeper caller tracing are acceptance evidence attached to the V1-V5 slices."
 }

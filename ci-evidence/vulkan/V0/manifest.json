@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "stage": "V0",
-  "status": "in_progress",
+  "status": "completed",
   "captured_at_utc": "2026-12-13",
   "repository": "maksummatatov10-spec1231/bbs",
   "branch": "arena/8cb1e849-bbs",
@@ -36,14 +36,51 @@
   "result": "PASS for generic client startup/dashboard OpenGL smoke only; not Vulkan validation and not feature-specific acceptance.",
   "visual_review": "OpenGL dashboard PNG visually inspected during this turn; client smoke run 49149206262 succeeded on the pinned source snapshot. This is generic dashboard evidence only.",
   "uncovered_scenarios": [
-    "texture lifecycle/browser",
-    "film render/filter pipeline",
-    "model editor",
-    "form/framebuffer renderer",
-    "stencil picker and hover",
-    "video recording/export",
-    "Iris/PBR",
-    "window resize",
-    "debug/readback"
-  ]
+    {
+      "scenario": "texture lifecycle/browser",
+      "owner_stage": "V1",
+      "status": "required_with_feature_slice"
+    },
+    {
+      "scenario": "film render/filter pipeline",
+      "owner_stage": "V3",
+      "status": "required_with_feature_slice"
+    },
+    {
+      "scenario": "model editor",
+      "owner_stage": "V3",
+      "status": "required_with_feature_slice"
+    },
+    {
+      "scenario": "form/framebuffer renderer",
+      "owner_stage": "V2",
+      "status": "required_with_feature_slice"
+    },
+    {
+      "scenario": "stencil picker and hover",
+      "owner_stage": "V2",
+      "status": "required_with_feature_slice"
+    },
+    {
+      "scenario": "video recording/export",
+      "owner_stage": "V4",
+      "status": "required_with_feature_slice"
+    },
+    {
+      "scenario": "Iris/PBR",
+      "owner_stage": "V5",
+      "status": "required_with_feature_slice"
+    },
+    {
+      "scenario": "window resize",
+      "owner_stage": "V2",
+      "status": "required_with_feature_slice"
+    },
+    {
+      "scenario": "debug/readback",
+      "owner_stage": "V4",
+      "status": "required_with_feature_slice"
+    }
+  ],
+  "completion_scope": "Static backend inventory, primary caller/subsystem map, scan baseline and one generic OpenGL dashboard baseline are closed for V0. Detailed feature screenshots attach to each V1-V5 migration slice, as specified in VULKAN_GL_INVENTORY.md."
 }

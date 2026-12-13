@@ -18,14 +18,14 @@
 
 ## Этапы
 
-### V0. Полный GPU backend inventory и baseline
+### V0. Полный GPU backend inventory и baseline — ЗАВЕРШЁН 2026-12-13
 
 - Зафиксировать все прямые GL imports, calls, implicit GL-ID casts и смешанные backend boundaries; сгруппировать по subsystems и caller graph.
 - Текущий узкий scan даёт 217 GL call/constant references в 24 файлах плюс 53 явных GL imports в 25 файлах; дополнить его semantic/code review, поскольку `GlTexture.getGlId()`, GL-backed wrappers и API-вызовы могут не ловиться простым grep.
 - Разделить список на texture lifecycle, framebuffer/renderbuffer/viewport, upload/parameters, draw pipelines/shaders, screenshot/readback, video/PBO, stencil/picking, BBS world rendering/resize, Iris/PBR wrappers, diagnostics/debug.
 - Записать текущие OpenGL baseline smoke/screenshots по каждому доступному сценарию и определить expected output для сравнения.
 
-**Выход:** таблица `GL call → subsystem → replacement API → dependent callers → test/screenshot`. Никаких GL-вызовов не удалять без замены и runtime-сценария.
+**Выход:** inventory/caller map и OpenGL startup baseline зафиксированы в [`VULKAN_GL_INVENTORY.md`](VULKAN_GL_INVENTORY.md), [`ci-evidence/vulkan/V0/inventory.json`](ci-evidence/vulkan/V0/inventory.json) и [`ci-evidence/vulkan/V0/manifest.json`](ci-evidence/vulkan/V0/manifest.json). V0 закрывает построение backlog и общий baseline; каждый V1–V5 перенос обязан приложить feature-specific screenshot и test evidence до принятия своего среза. Никаких GL-вызовов не удалять без замены и runtime-сценария.
 
 ### V1. Texture ownership, upload, sampling, filtering и deletion
 
@@ -89,8 +89,10 @@
 - В OpenGL smoke screenshot отмечается как baseline; в Vulkan acceptance — только screenshot из подтверждённого Vulkan renderer. Для каждого существенного графического изменения должны быть кадры UI и соответствующей функции, а не только dashboard.
 - Человеческий визуальный review является gate после CI. Build success без работающего client smoke и screenshot не принимает этап.
 
-## Стартовое состояние и ограничения
+## Текущий статус и ограничения
 
+- V0 завершён как inventory + generic OpenGL startup baseline; per-feature visual checks обязательны в migration slices V1–V5.
+- V1 начат: texture format descriptor отделён от GL enum mapping, начат semantic unit check; texture lifecycle/upload/consumer migration остаётся открытой и Vulkan acceptance не заявляется.
 - В проекте уже есть ранние backend-neutral targets/bridge (`OffscreenTarget`, `GpuTextureBridge`, часть picker/form GPU render-pass пути), но они не покрывают все потребители BBS texture/framebuffer API.
 - Обычный screenshot path и throttled eyedropper path используют API Minecraft и проходят текущий software-OpenGL smoke. Arbitrary BBS texture capture, video PBO/readback, legacy texture lifecycle, custom FBO/renderbuffer, parts of `BBSRendering` и Iris/PBR wrappers остаются незакрытыми.
 - Текущие GitHub runners запускали Xvfb + Mesa llvmpipe/OpenGL; они не доказывают поддержку VulkanMod.

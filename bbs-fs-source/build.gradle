@@ -160,6 +160,18 @@ tasks.named('check') {
 	dependsOn tasks.named('migrationTest'), tasks.named('formRenderRecoveryTest'), tasks.named('anchorInterpolationTest')
 }
 
+tasks.register('textureFormatSemanticsTest', JavaExec) {
+	group = 'verification'
+	description = 'Checks renderer-neutral texture format semantics without starting Minecraft.'
+	dependsOn tasks.named('testClasses'), tasks.named('clientClasses')
+	classpath = sourceSets.test.runtimeClasspath + sourceSets.client.runtimeClasspath
+	mainClass = 'mchorse.bbs_mod.graphics.texture.TextureFormatSemanticsTest'
+}
+
+tasks.named('check') {
+	dependsOn tasks.named('textureFormatSemanticsTest')
+}
+
 java {
 	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
 	// if it is present.
