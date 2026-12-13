@@ -110,9 +110,11 @@ jobs:
           if [ "$scenario" = "dashboard" ] && [ -f "$screenshot" ]; then
             cp "$screenshot" ci-smoke/latest-bbs-dashboard.png
           fi
-          [ ! -f artifacts/client.log ] || cp artifacts/client.log ci-smoke/latest-client.log
-          [ ! -f bbs-fs-source/run/logs/latest.log ] || cp bbs-fs-source/run/logs/latest.log ci-smoke/latest-minecraft.log
-          [ ! -f artifacts/xvfb.log ] || cp artifacts/xvfb.log ci-smoke/latest-xvfb.log
+          if [ "$scenario" = "dashboard" ]; then
+            [ ! -f artifacts/client.log ] || cp artifacts/client.log ci-smoke/latest-client.log
+            [ ! -f bbs-fs-source/run/logs/latest.log ] || cp bbs-fs-source/run/logs/latest.log ci-smoke/latest-minecraft.log
+            [ ! -f artifacts/xvfb.log ] || cp artifacts/xvfb.log ci-smoke/latest-xvfb.log
+          fi
           if [ "$scenario" = "actor-toggle" ]; then
             evidence_dir=ci-evidence/functions/F1
             mkdir -p "$evidence_dir"
