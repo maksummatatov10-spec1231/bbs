@@ -2,9 +2,9 @@
   "schema_version": 1,
   "scope": "each active ColorFilter shader branch isolated in a real film-editor timeline runner and rendered over the composed client frame; synthetic CI film data, not a Vulkan or upstream-reference comparison",
   "scenario": "film-timeline-color-filter-shader-output",
-  "source_commit": "3f6afb8a94140be8d8f9e0e1b4af1dd4eecc3230",
-  "workflow_run_id": "49160569158",
-  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49160569158",
+  "source_commit": "f9fd7aeee98f2aef3655b4e50707c830760ee35b",
+  "workflow_run_id": "49161340977",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49161340977",
   "minecraft": "1.21.11",
   "java": "21",
   "backend": "OpenGL / Mesa llvmpipe via Xvfb",
@@ -16,17 +16,17 @@
   ],
   "baseline": {
     "path": "ci-evidence/filters/color-filter-before-opengl.png",
-    "sha256": "1dfe33dc24771f38664960f3c117851c3e8afe4ae1b340382d1c3c792f216521",
+    "sha256": "ba5d5d102fcb63ca607a1bf9fbdd59fea36f86755e7db60fb4fd83d921eacb0d",
     "width": 854,
     "height": 480,
-    "bytes": 30912
+    "bytes": 30902
   },
   "screenshot": {
     "path": "ci-evidence/filters/color-filter-opengl.png",
-    "sha256": "3e4434cfed078d93514e19ae60091595e01ee0220a80d539f110e5b5b5f3f138",
+    "sha256": "1fa2a155e907656e34514b577e6c0e143cdeb088d3663d30678cc1f07551fee8",
     "width": 854,
     "height": 480,
-    "bytes": 28730
+    "bytes": 30052
   },
   "renderer_is_vulkan": false,
   "visual_review": "pending human inspection"
