@@ -192,15 +192,15 @@ jobs:
               }
           data = {
               'schema_version': 1,
-              'scope': 'all color-filter GPU shader branches over a composed client frame; not a Vulkan test or full film-timeline visual review',
-              'scenario': 'all-color-filter-shader-output',
+              'scope': 'each active ColorFilter shader branch isolated in a real film-editor timeline runner and rendered over the composed client frame; synthetic CI film data, not a Vulkan or upstream-reference comparison',
+              'scenario': 'film-timeline-color-filter-shader-output',
               'source_commit': os.environ['GITHUB_SHA'],
               'workflow_run_id': os.environ['GITHUB_RUN_ID'],
               'workflow_run_url': f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
               'minecraft': '1.21.11',
               'java': '21',
               'backend': 'OpenGL / Mesa llvmpipe via Xvfb',
-              'expected': 'All 12 active ColorFilterType shader branches are placed in Filter.Pass entries and rendered by FilmColorRenderer; output changes at least 25% of sampled pixels with mean channel delta >= 8 and remains more correlated with the upright baseline than its vertical flip.',
+              'expected': 'The film-editor timeline runner emits each of 12 ColorFilterType shader passes in isolation, FilmColorRenderer completes each branch, then the final exposure-only client screenshot changes at least 25% of sampled pixels with mean channel delta >= 8 and remains more correlated with the upright baseline than its vertical flip.',
               'result': os.environ['FEATURE_TEST_RESULT'],
               'logs': ['ci-evidence/filters/color-filter-client.log', 'ci-evidence/filters/color-filter-minecraft.log'],
               'baseline': describe(sys.argv[2], 'ci-evidence/filters/color-filter-before-opengl.png'),

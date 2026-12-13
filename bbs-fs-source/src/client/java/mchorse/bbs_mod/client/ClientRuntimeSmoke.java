@@ -6,7 +6,6 @@ import mchorse.bbs_mod.film.Film;
 import mchorse.bbs_mod.film.FilmColorRenderer;
 import mchorse.bbs_mod.film.replays.Replay;
 import mchorse.bbs_mod.camera.clips.CameraClipContext;
-import mchorse.bbs_mod.camera.clips.misc.Filter;
 import mchorse.bbs_mod.camera.clips.misc.FilterClip;
 import mchorse.bbs_mod.film.filters.ColorFilter;
 import mchorse.bbs_mod.film.filters.ColorFilterType;
@@ -53,10 +52,17 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
     private static List<Replay> actorToggleReplays;
     private static File colorFilterBaseline;
     private static CameraClipContext colorFilterContext;
+    private static FilterClip colorFilterClip;
+    private static UIFilmPanel colorFilterPanel;
+    private static boolean colorFilterScenarioSetup;
     private static boolean colorFilterBaselineRequested;
     private static boolean colorFilterEnabled;
     private static int colorFilterRenderCount;
     private static int colorFilterBaselineTick;
+    private static int colorFilterEnabledTick;
+    private static int colorFilterProbeIndex;
+    private static boolean colorFilterFinalCaptureReady;
+    private static final Set<Integer> colorFilterRenderedTypes = new HashSet<>();
     private static UIFilmPanel actorTogglePanel;
     private static int actorToggleSetupTick;
     private static String scenario = "dashboard";
@@ -185,6 +191,15 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             return;
         }
 
+        if (scenario.equals(COLOR_FILTER_SCENARIO) && !colorFilterScenarioSetup
+            && ticks >= dashboardOpenedAtTick + 40)
+        {
+            setupColorFilterScenario();
+            colorFilterScenarioSetup = true;
+
+            return;
+        }
+
         if (scenario.equals(COLOR_FILTER_SCENARIO) && !colorFilterBaselineRequested
             && ticks >= Math.max(80, dashboardOpenedAtTick + 200))
         {
@@ -214,9 +229,11 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                         fail("Unfiltered color-filter baseline is not a valid client screenshot");
                     }
 
-                    setupColorFilterScenario();
+                    colorFilterClip.enabled.set(true);
+                    selectColorFilterProbe(0);
                     colorFilterEnabled = true;
-                    System.out.println("[BBS client smoke] Enabled exposure shader pass after preserving baseline PNG");
+                    colorFilterEnabledTick = ticks;
+                    System.out.println("[BBS client smoke] Enabled the film-timeline filter clip after preserving baseline PNG");
                 }
                 catch (IOException e)
                 {
@@ -232,7 +249,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
         }
 
         boolean readyToCaptureColorFilter = scenario.equals(COLOR_FILTER_SCENARIO)
-            && colorFilterEnabled && colorFilterRenderCount >= 5;
+            && colorFilterEnabled && colorFilterFinalCaptureReady;
 
         if (!captured && (scenario.equals("dashboard") || actorToggleInteractionVerified || readyToCaptureColorFilter)
             && ticks >= Math.max(80, dashboardOpenedAtTick + 200))
@@ -357,7 +374,20 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
 
     private static void setupColorFilterScenario()
     {
-        Filter filter = new Filter();
+        UIDashboard dashboard = BBSModClient.getDashboard();
+        dashboard.finishBuilding();
+        colorFilterPanel = dashboard.getPanel(UIFilmPanel.class);
+
+        if (colorFilterPanel == null)
+        {
+            fail("Film editor panel was not registered for the color-filter client scenario");
+        }
+
+        Film film = new Film();
+        colorFilterClip = new FilterClip();
+        colorFilterClip.title.set("CI color-filter shader coverage");
+        colorFilterClip.duration.set(240);
+        colorFilterClip.enabled.set(false);
 
         for (ColorFilterType type : ColorFilterType.values())
         {
@@ -377,12 +407,44 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                 }
             }
 
-            filter.passes.add(new Filter.Pass(type.shaderId, parameters, model.getStrength()));
+            ColorFilter stored = colorFilterClip.filters.addFilter(type);
+            stored.fromData(model.toData());
+            stored.enabled.set(false);
         }
 
-        colorFilterContext = new CameraClipContext();
-        FilterClip.getFilters(colorFilterContext).add(filter);
-        colorFilterContext.setup(0, 0, 0F);
+        film.camera.addClip(colorFilterClip);
+        colorFilterPanel.fill(film);
+
+        /* Match the standalone editor fixture used by the actor smoke: it has no server undo pump. */
+        try
+        {
+            var undoHandler = UIFilmPanel.class.getDeclaredField("undoHandler");
+            undoHandler.setAccessible(true);
+            undoHandler.set(colorFilterPanel, null);
+            var entered = UIFilmPanel.class.getDeclaredField("entered");
+            entered.setAccessible(true);
+            entered.setBoolean(colorFilterPanel, false);
+        }
+        catch (ReflectiveOperationException e)
+        {
+            fail("Could not prepare the film editor color-filter fixture: " + e);
+        }
+
+        dashboard.setPanel(colorFilterPanel);
+        colorFilterPanel.showPanel(colorFilterPanel.cameraEditor);
+        colorFilterContext = colorFilterPanel.getRunner().getContext();
+        System.out.println("[BBS client smoke] Opened the real film editor with a disabled timeline filter clip containing all "
+            + ColorFilterType.values().length + " filter models; baseline capture is next");
+    }
+
+    private static void selectColorFilterProbe(int index)
+    {
+        colorFilterProbeIndex = index;
+
+        for (int i = 0; i < colorFilterClip.filters.getList().size(); i++)
+        {
+            colorFilterClip.filters.getList().get(i).enabled.set(i == index);
+        }
     }
 
     private static ColorFilter createSmokeFilter(ColorFilterType type)
@@ -467,13 +529,63 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             return;
         }
 
-        FilmColorRenderer.render(colorFilterContext);
-        colorFilterRenderCount++;
+        List<Filter.Pass> activePasses = FilterClip.getFilters(colorFilterContext).stream()
+            .flatMap((filter) -> filter.passes.stream())
+            .toList();
 
-        if (colorFilterRenderCount == 1)
+        if (activePasses.size() != 1)
         {
-            System.out.println("[BBS client smoke] Rendered " + FilterClip.getFilters(colorFilterContext).get(0).passes.size()
-                + " active color-filter shader passes through FilmColorRenderer after GUI composition");
+            if (ticks - colorFilterEnabledTick >= 100)
+            {
+                fail("Film timeline produced " + activePasses.size() + " active color-filter passes; expected one isolated pass");
+            }
+
+            return;
+        }
+
+        ColorFilterType expectedType = ColorFilterType.values()[colorFilterProbeIndex];
+
+        if (activePasses.get(0).type() != expectedType.shaderId)
+        {
+            if (ticks - colorFilterEnabledTick >= 100)
+            {
+                fail("Film timeline emitted shader type " + activePasses.get(0).type() + " while probing " + expectedType.id);
+            }
+
+            return;
+        }
+
+        if (!FilmColorRenderer.render(colorFilterContext))
+        {
+            fail("FilmColorRenderer did not complete the active " + expectedType.id + " shader pass");
+        }
+
+        colorFilterRenderCount++;
+        colorFilterRenderedTypes.add(expectedType.shaderId);
+        System.out.println("[BBS client smoke] PASS: film timeline rendered isolated " + expectedType.id
+            + " shader pass (" + colorFilterRenderedTypes.size() + "/" + ColorFilterType.values().length + ")");
+
+        if (colorFilterRenderedTypes.size() == ColorFilterType.values().length)
+        {
+            if (expectedType == ColorFilterType.EXPOSURE)
+            {
+                colorFilterFinalCaptureReady = true;
+            }
+            else
+            {
+                selectColorFilterProbe(ColorFilterType.EXPOSURE.ordinal());
+            }
+        }
+        else
+        {
+            int nextIndex = (colorFilterProbeIndex + 1) % ColorFilterType.values().length;
+
+            while (colorFilterRenderedTypes.contains(ColorFilterType.values()[nextIndex].shaderId))
+            {
+                nextIndex = (nextIndex + 1) % ColorFilterType.values().length;
+            }
+
+            selectColorFilterProbe(nextIndex);
         }
     }
 

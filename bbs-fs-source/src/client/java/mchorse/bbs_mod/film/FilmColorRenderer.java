@@ -58,18 +58,18 @@ public final class FilmColorRenderer
             .build());
     }
 
-    public static void render(CameraClipContext context)
+    public static boolean render(CameraClipContext context)
     {
         if (context == null)
         {
-            return;
+            return false;
         }
 
         List<Filter> filters = FilterClip.getFilters(context);
 
-        if (filters.isEmpty())
+        if (filters.stream().noneMatch((filter) -> !filter.passes.isEmpty()))
         {
-            return;
+            return false;
         }
 
         Framebuffer framebuffer = MinecraftClient.getInstance().getFramebuffer();
@@ -79,7 +79,7 @@ public final class FilmColorRenderer
 
         if (worldColor == null || width <= 0 || height <= 0)
         {
-            return;
+            return false;
         }
 
         GpuTextureView first = FIRST.ensure(width, height);
@@ -105,7 +105,7 @@ public final class FilmColorRenderer
 
                 if (!drawn)
                 {
-                    return;
+                    return false;
                 }
 
                 GpuTextureView swap = source;
@@ -116,6 +116,8 @@ public final class FilmColorRenderer
 
         RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(
             source.texture(), worldColor, 0, 0, 0, 0, 0, width, height);
+
+        return true;
     }
 
     private static boolean renderBloom(GpuTextureView source, GpuTextureView destination, int width, int height, float[] parameters, float strength, float tanHalfFov)
