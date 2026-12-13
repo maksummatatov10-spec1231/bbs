@@ -151,6 +151,35 @@ public class UIFilmPanel extends UIDataDashboardPanel<Film> implements IFlightSu
 
     private FilmQueueExporter queueExporter;
 
+    /** Settings retain listeners; detach this panel's callback when its dashboard closes. */
+    private final IValueListener refreshPreviewOnVideoResolution = (v, f) ->
+    {
+        if (this.isVisible()) this.applyPreviewSizeToBBS();
+    };
+
+    private void addPreviewSizeCallbacks()
+    {
+        for (BaseValue setting : getPreviewSizeSettings())
+        {
+            setting.postCallback(this.refreshPreviewOnVideoResolution);
+        }
+    }
+
+    private void removePreviewSizeCallbacks()
+    {
+        for (BaseValue setting : getPreviewSizeSettings())
+        {
+            setting.removePostCallback(this.refreshPreviewOnVideoResolution);
+        }
+    }
+
+    private static List<BaseValue> getPreviewSizeSettings()
+    {
+        return List.of(BBSSettings.videoWidth, BBSSettings.videoHeight, BBSSettings.editorPreviewSizeMode,
+            BBSSettings.editorPreviewCustomWidth, BBSSettings.editorPreviewCustomHeight,
+            BBSSettings.editorPreviewResolutionScale);
+    }
+
     /* Docking: panel ids arranged by the dock layout */
     private static final String PANEL_MAIN_ID = "main";
     private static final String PANEL_PREVIEW_ID = "preview";
@@ -358,22 +387,13 @@ public class UIFilmPanel extends UIDataDashboardPanel<Film> implements IFlightSu
         this.add(element);
         this.add(new UIUndoKeys(this::undo, this::redo).full(this));
 
-        IValueListener refreshPreviewOnVideoResolution = (v, f) ->
-        {
-            if (this.isVisible()) this.applyPreviewSizeToBBS();
-        };
-        BBSSettings.videoWidth.postCallback(refreshPreviewOnVideoResolution);
-        BBSSettings.videoHeight.postCallback(refreshPreviewOnVideoResolution);
-        BBSSettings.editorPreviewSizeMode.postCallback(refreshPreviewOnVideoResolution);
-        BBSSettings.editorPreviewCustomWidth.postCallback(refreshPreviewOnVideoResolution);
-        BBSSettings.editorPreviewCustomHeight.postCallback(refreshPreviewOnVideoResolution);
-        BBSSettings.editorPreviewResolutionScale.postCallback(refreshPreviewOnVideoResolution);
-
         this.mountLanding();
 
         this.onOpen(this::pickUpRecording);
+        this.onOpen(this::addPreviewSizeCallbacks);
         this.onAppear(this::enterEditing);
         this.onDisappear(this::leaveEditing);
+        this.onClose(this::removePreviewSizeCallbacks);
         this.onClose(this::leaveScreen);
     }
 
