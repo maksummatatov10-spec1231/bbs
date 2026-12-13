@@ -22,7 +22,25 @@ jobs:
           java-version: '21'
       - name: Build mod
         working-directory: bbs-fs-source
-        run: ./gradlew --no-daemon build
+        run: |
+          set +e
+          ./gradlew --no-daemon build > build.log 2>&1
+          status=$?
+          cat build.log
+          if [ "$status" -ne 0 ]; then
+            cp build.log ../build-failure.log
+          fi
+          exit "$status"
+      - name: Preserve build failure details
+        if: failure()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add build-failure.log
+          if ! git diff --cached --quiet; then
+            git commit -m "Capture 1.21.11 build diagnostics"
+            git push
+          fi
       - name: Copy built JAR to repository root
         run: cp bbs-fs-source/build/libs/bbs-2.7-1.21.11.jar bbs-fs-2.7-1.21.11.jar
       - name: Commit built JAR
