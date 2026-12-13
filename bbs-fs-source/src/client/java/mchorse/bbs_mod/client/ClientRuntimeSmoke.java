@@ -31,8 +31,16 @@ public final class ClientRuntimeSmoke
 
     public static void install()
     {
-        if (!Boolean.parseBoolean(System.getProperty("bbs.ci.clientSmoke", System.getenv(ENABLED))))
+        boolean enabled = Boolean.parseBoolean(System.getProperty("bbs.ci.clientSmoke", System.getenv(ENABLED)));
+
+        if (!enabled)
         {
+            if (Boolean.parseBoolean(System.getenv("CI")))
+            {
+                System.out.println("[BBS client smoke] Disabled; system property=" + System.getProperty("bbs.ci.clientSmoke")
+                    + ", env=" + System.getenv(ENABLED));
+            }
+
             return;
         }
 
