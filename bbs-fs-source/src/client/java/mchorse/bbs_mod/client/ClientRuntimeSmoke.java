@@ -469,7 +469,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
 
         switch (type)
         {
-            case EXPOSURE -> setFloat(filter, "exposure", 1F);
+            case EXPOSURE -> setFloat(filter, "exposure", 2F);
             case BRIGHTNESS_CONTRAST ->
             {
                 setFloat(filter, "brightness", 0.08F);
