@@ -357,7 +357,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                 fail("Turning the actor toggle on did not restore every selected replay state");
             }
 
-            if (actorTogglePanel.replayProperties.actorPickup == null)
+            if (actorTogglePanel.replayEditor.replayProperties.actorPickup == null)
             {
                 fail("Replay actor-pickup property was lost while moving the actor toggle");
             }
