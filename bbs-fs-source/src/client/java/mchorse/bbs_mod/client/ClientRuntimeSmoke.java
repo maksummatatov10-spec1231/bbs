@@ -321,10 +321,14 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
 
             var replayRows = actorTogglePanel.replayEditor.replaysList.replays;
             replayRows.selection.setAll(entries);
+            var fireSelection = replayRows.getClass().getDeclaredMethod("fireSelectionCallback");
+            fireSelection.setAccessible(true);
+            fireSelection.invoke(replayRows);
 
-            if (!replayRows.pick(replayRows.getList().indexOf(entries.get(0))))
+            if (!replayRows.getSelectedReplays().containsAll(actorToggleReplays)
+                || replayRows.getSelectedReplays().size() != actorToggleReplays.size())
             {
-                fail("Could not dispatch the selected replay-list callback for the actor-toggle scenario");
+                fail("Could not select both actor-toggle replay rows without collapsing the group");
             }
 
             System.out.println("[BBS client smoke] Opened replay editor with two selected replay rows (actor on/off); selection callback dispatched");
