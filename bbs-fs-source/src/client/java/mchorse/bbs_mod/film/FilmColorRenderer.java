@@ -201,7 +201,8 @@ public final class FilmColorRenderer
 
         return ScreenQuadPass.draw("bbs:film_color", new ScreenQuadPass.Quad(PIPELINE, destination, width, height)
             .rect(0, 0, width, height)
-            .uv(0F, 0F, 1F, 1F)
+            /* ScreenQuadPass coordinates are y-down, while GPU texture v=0 is the bottom edge. */
+            .uv(0F, 1F, 1F, 0F)
             .texture(source, ScreenQuadPass.linear())
             .texture3("Sampler3", secondary, ScreenQuadPass.linear())
             .ubo("FilterInfo", info)

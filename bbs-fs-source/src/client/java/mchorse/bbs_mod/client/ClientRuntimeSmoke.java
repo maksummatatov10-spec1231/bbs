@@ -11,6 +11,8 @@ import mchorse.bbs_mod.camera.clips.misc.FilterClip;
 import mchorse.bbs_mod.film.filters.ColorFilter;
 import mchorse.bbs_mod.film.filters.ColorFilterType;
 import mchorse.bbs_mod.settings.values.numeric.ValueFloat;
+import mchorse.bbs_mod.settings.values.core.ValueColor;
+import mchorse.bbs_mod.utils.colors.Color;
 import mchorse.bbs_mod.graphics.ScreenPixelProbe;
 import mchorse.bbs_mod.ui.dashboard.UIDashboard;
 import mchorse.bbs_mod.ui.film.UIFilmPanel;
@@ -355,19 +357,106 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
 
     private static void setupColorFilterScenario()
     {
-        ColorFilter exposure = new ColorFilter("ci_exposure", ColorFilterType.EXPOSURE);
-        ((ValueFloat) exposure.settings.get("exposure")).set(1.5F);
+        Filter filter = new Filter();
 
-        if (!exposure.isActive() || exposure.getType() != ColorFilterType.EXPOSURE)
+        for (ColorFilterType type : ColorFilterType.values())
         {
-            fail("Could not prepare a non-neutral exposure color filter");
+            ColorFilter model = createSmokeFilter(type);
+            float[] parameters = model.getParameters();
+
+            if (!model.isActive() || model.getType() != type || parameters.length != ColorFilterType.SLOTS)
+            {
+                fail("Could not prepare active shader parameters for " + type.id);
+            }
+
+            for (float parameter : parameters)
+            {
+                if (!Float.isFinite(parameter))
+                {
+                    fail("Non-finite smoke shader parameter for " + type.id);
+                }
+            }
+
+            filter.passes.add(new Filter.Pass(type.shaderId, parameters, model.getStrength()));
         }
 
-        Filter filter = new Filter();
-        filter.passes.add(new Filter.Pass(exposure.getType().shaderId, exposure.getParameters(), exposure.getStrength()));
         colorFilterContext = new CameraClipContext();
         FilterClip.getFilters(colorFilterContext).add(filter);
         colorFilterContext.setup(0, 0, 0F);
+    }
+
+    private static ColorFilter createSmokeFilter(ColorFilterType type)
+    {
+        ColorFilter filter = new ColorFilter("ci_" + type.id, type);
+
+        switch (type)
+        {
+            case EXPOSURE -> setFloat(filter, "exposure", 0.35F);
+            case BRIGHTNESS_CONTRAST ->
+            {
+                setFloat(filter, "brightness", 0.08F);
+                setFloat(filter, "contrast", 1.12F);
+            }
+            case HUE_SATURATION ->
+            {
+                setFloat(filter, "hue", 22F);
+                setFloat(filter, "saturation", 1.15F);
+            }
+            case TEMPERATURE_TINT ->
+            {
+                setFloat(filter, "temperature", 0.25F);
+                setFloat(filter, "tint", 0.15F);
+            }
+            case LEVELS ->
+            {
+                setFloat(filter, "black_point", 0.02F);
+                setFloat(filter, "white_point", 0.96F);
+                setFloat(filter, "gamma", 0.9F);
+            }
+            case VIBRANCE -> setFloat(filter, "vibrance", 0.45F);
+            case FISH_EYE ->
+            {
+                setFloat(filter, "distortion", 0.18F);
+                setFloat(filter, "zoom", 1.02F);
+                setFloat(filter, "softness", 0.04F);
+            }
+            case CHROMATIC_ABERRATION ->
+            {
+                setFloat(filter, "amount", 2F);
+                setFloat(filter, "falloff", 1.2F);
+            }
+            case COLORIZE ->
+            {
+                setColor(filter, "color", 0xe07050);
+                setColor(filter, "second_color", 0x5070e0);
+                setFloat(filter, "rotation", 25F);
+            }
+            case BLOOM ->
+            {
+                setFloat(filter, "intensity", 0.35F);
+                setFloat(filter, "threshold", 0.7F);
+                setFloat(filter, "radius", 0.7F);
+            }
+            case VIGNETTE ->
+            {
+                setFloat(filter, "size", 0.72F);
+                setFloat(filter, "falloff", 0.65F);
+                setColor(filter, "color", 0x101820);
+            }
+            case PIXELIZE -> setFloat(filter, "resolution", 8F);
+        }
+
+        return filter;
+    }
+
+    private static void setFloat(ColorFilter filter, String id, float value)
+    {
+        ((ValueFloat) filter.settings.get(id)).set(value);
+    }
+
+    private static void setColor(ColorFilter filter, String id, int rgb)
+    {
+        ((ValueColor) filter.settings.get(id)).set(Color.rgb(rgb));
     }
 
     /** Called after GUI composition only for the CI shader-output scenario. */
@@ -383,7 +472,8 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
 
         if (colorFilterRenderCount == 1)
         {
-            System.out.println("[BBS client smoke] Rendered exposure Filter.Pass through FilmColorRenderer after GUI composition");
+            System.out.println("[BBS client smoke] Rendered " + FilterClip.getFilters(colorFilterContext).get(0).passes.size()
+                + " active color-filter shader passes through FilmColorRenderer after GUI composition");
         }
     }
 
@@ -427,12 +517,62 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
 
         if (meanChannelDifference < 8.0 || changedShare < 0.25)
         {
-            fail(String.format("Exposure shader output was not visible: mean channel delta %.2f, changed sample share %.1f%%",
+            fail(String.format("Color-filter shader output was not visible: mean channel delta %.2f, changed sample share %.1f%%",
                 meanChannelDifference, changedShare * 100));
         }
 
-        System.out.println(String.format("[BBS client smoke] PASS: exposure shader changed rendered pixels (mean channel delta %.2f; %.1f%% samples visibly changed)",
-            meanChannelDifference, changedShare * 100));
+        double directCorrelation = luminanceCorrelation(baseline, filtered, false);
+        double flippedCorrelation = luminanceCorrelation(baseline, filtered, true);
+
+        if (!Double.isFinite(directCorrelation) || directCorrelation < flippedCorrelation + 0.1)
+        {
+            fail(String.format("Color-filter output appears vertically flipped: direct correlation %.3f, flipped correlation %.3f",
+                directCorrelation, flippedCorrelation));
+        }
+
+        System.out.println(String.format("[BBS client smoke] PASS: color-filter shader chain changed pixels (mean channel delta %.2f; %.1f%% visibly changed) and preserved upright orientation (direct %.3f vs flipped %.3f)",
+            meanChannelDifference, changedShare * 100, directCorrelation, flippedCorrelation));
+    }
+
+    private static double luminanceCorrelation(BufferedImage baseline, BufferedImage filtered, boolean flipY)
+    {
+        double sumBefore = 0D;
+        double sumAfter = 0D;
+        double sumBeforeSquared = 0D;
+        double sumAfterSquared = 0D;
+        double sumProducts = 0D;
+        int samples = 0;
+
+        for (int y = 8; y < baseline.getHeight(); y += 16)
+        {
+            int outputY = flipY ? filtered.getHeight() - 1 - y : y;
+
+            for (int x = 8; x < baseline.getWidth(); x += 16)
+            {
+                int before = baseline.getRGB(x, y);
+                int after = filtered.getRGB(x, outputY);
+                double beforeLuma = luma(before);
+                double afterLuma = luma(after);
+
+                sumBefore += beforeLuma;
+                sumAfter += afterLuma;
+                sumBeforeSquared += beforeLuma * beforeLuma;
+                sumAfterSquared += afterLuma * afterLuma;
+                sumProducts += beforeLuma * afterLuma;
+                samples++;
+            }
+        }
+
+        double covariance = sumProducts - sumBefore * sumAfter / samples;
+        double beforeVariance = sumBeforeSquared - sumBefore * sumBefore / samples;
+        double afterVariance = sumAfterSquared - sumAfter * sumAfter / samples;
+
+        return covariance / Math.sqrt(beforeVariance * afterVariance);
+    }
+
+    private static double luma(int argb)
+    {
+        return 0.2126D * ((argb >> 16) & 0xff) + 0.7152D * ((argb >> 8) & 0xff) + 0.0722D * (argb & 0xff);
     }
 
     private static void setupActorToggleScenario()
