@@ -1,5 +1,6 @@
 package mchorse.bbs_mod.ui.framework.elements.input.keyframes.factories;
 
+import mchorse.bbs_mod.api.client.events.RegisterKeyframeEditorsEvent;
 import mchorse.bbs_mod.l10n.keys.IKey;
 import mchorse.bbs_mod.settings.values.core.ValueString;
 import mchorse.bbs_mod.ui.framework.elements.input.keyframes.UIKeyframeSheet;
@@ -16,9 +17,10 @@ public final class UIKeyframeFactoryPredicateTest
         UIKeyframeFactory.IUIKeyframeFactoryFactory<Double> specific = (keyframe, editor) -> null;
         UIKeyframeFactory.IUIKeyframeFactoryFactory<Double> fallback = (keyframe, editor) -> null;
         UIKeyframeFactory.IUIKeyframeFactoryFactory<String> modelOverride = (keyframe, editor) -> null;
-        UIKeyframeFactory.registerSheet(sheet -> sheet.id.equals("sample:mass"), specific);
-        UIKeyframeFactory.registerSheet(sheet -> sheet.id.equals("sample:model"), modelOverride);
-        UIKeyframeFactory.registerSheet(sheet -> sheet.id.startsWith("sample:"), fallback);
+        RegisterKeyframeEditorsEvent event = new RegisterKeyframeEditorsEvent();
+        event.register(sheet -> sheet.id.equals("sample:mass"), specific);
+        event.register(sheet -> sheet.id.equals("sample:model"), modelOverride);
+        event.register(sheet -> sheet.id.startsWith("sample:"), fallback);
 
         check(UIKeyframeFactory.<Double>resolveSheetFactory(sheet("sample:mass")) == specific,
             "first matching sheet predicate takes precedence");
