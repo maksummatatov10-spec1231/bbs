@@ -58,8 +58,17 @@ public final class GpuTextureBridge
             return;
         }
 
-        REGISTRATIONS.remove(id);
-        MinecraftClient.getInstance().getTextureManager().destroyTexture(id);
+        var textureManager = MinecraftClient.getInstance().getTextureManager();
+
+        if (textureManager.getTexture(id) != borrowed)
+        {
+            REGISTRATIONS.remove(id, borrowed);
+
+            return;
+        }
+
+        REGISTRATIONS.remove(id, borrowed);
+        textureManager.destroyTexture(id);
     }
 
     /** The render target owns the texture; replacing/closing this registration must not free it. */

@@ -358,30 +358,20 @@ public class Scale
     public void zoomAnchor(float newAnchor, double amount, double min, double max)
     {
         this.stopZoom();
-        if (this.area != null)
-        {
-            if (this.inverse)
-            {
-                double shift = this.direction.getPosition(this.area, this.anchor) - this.direction.getPosition(this.area, newAnchor);
 
-                this.shift += shift / this.getZoom();
-            }
-            else
-            {
-                double shift = this.direction.getPosition(this.area, this.anchor) - this.direction.getPosition(this.area, newAnchor);
+        /* Keep the value under the cursor invariant across the zoom, including axes whose
+         * current origin is not zero (the keyframe value axis anchors at its midpoint). The
+         * previous two-step shift correction assumed anchor == 0 and moved the value when a
+         * vertical inverse axis had already been centred. */
+        double cursor = this.direction.getPosition(this.area, newAnchor);
+        double valueUnderCursor = this.from(cursor);
 
-                this.shift -= shift / this.getZoom();
-            }
-        }
-
-        this.anchor = newAnchor;
-
+        this.anchor = 0F;
         this.zoom(amount, min, max);
 
-        double diff = this.from(this.direction.getPosition(this.area, newAnchor)) - this.from(this.direction.getPosition(this.area, 0F));
-
-        this.shift -= diff;
-        this.anchor = 0F;
+        double origin = this.direction.getPosition(this.area, 0F);
+        double offset = (cursor - origin) / this.getZoom();
+        this.setShift(this.inverse ? valueUnderCursor + offset : valueUnderCursor - offset);
     }
 
     /** Queue a wheel step from the last displayed scale, keeping its point under the cursor. */

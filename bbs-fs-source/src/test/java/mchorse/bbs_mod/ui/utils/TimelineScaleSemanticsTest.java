@@ -24,6 +24,7 @@ public final class TimelineScaleSemanticsTest
         Area area = new Area();
         area.set(13, 7, 200, 120);
         Scale scale = new Scale(area, ScrollDirection.VERTICAL).inverse();
+        scale.anchor(0.5F);
         scale.set(40D, 2D);
         assertAnchorPreserved(scale, 97, 0.75F, "inverse vertical axis");
     }

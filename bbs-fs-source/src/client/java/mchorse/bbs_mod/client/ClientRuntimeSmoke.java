@@ -1672,6 +1672,18 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                 {
                     fail("Reloading the saved film lost replay edits, stable IDs, loop state or copied camera clips");
                 }
+
+                /* Refill the actual editor panel from the freshly loaded model, as the film manager's
+                 * open action does, and rebuild its replay/keyframe UI rather than stopping at a DTO check. */
+                actorTogglePanel.fill(reopened);
+                actorTogglePanel.replayEditor.setReplay(reopenedReplay);
+
+                if (actorTogglePanel.getData() != reopened
+                    || actorTogglePanel.replayEditor.keyframeEditor == null
+                    || actorTogglePanel.replayEditor.keyframeEditor.view.getGraph().getFirstTrackSheet() == null)
+                {
+                    fail("Reopening the saved film in the real editor did not restore its replay/keyframe timeline");
+                }
             }
             finally
             {
