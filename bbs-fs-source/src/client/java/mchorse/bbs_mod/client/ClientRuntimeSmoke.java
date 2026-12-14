@@ -853,11 +853,11 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             }
 
             dashboard.setPanel(waveformPanel);
-            waveformPanel.audioEditor.setup(Link.assets("sounds/render_complete.ogg"));
+            waveformPanel.pickData(Link.assets("sounds/render_complete.ogg").toString());
 
-            if (!waveformPanel.audioEditor.isEditing())
+            if (!waveformPanel.audioEditor.isEditing() || waveformPanel.landing.isVisible() || !waveformPanel.editor.isVisible())
             {
-                fail("Could not load the bundled OGG waveform fixture");
+                fail("Could not open the bundled OGG in the visible audio editor tab");
             }
 
             waveformPanel.audioEditor.getColorCodes().add(new ColorCode(0.1F, 0.55F, 0xffffa726));

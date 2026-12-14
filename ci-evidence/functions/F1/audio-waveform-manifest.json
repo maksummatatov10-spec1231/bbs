@@ -8,35 +8,22 @@
   "minecraft": "1.21.11",
   "java": "21",
   "backend": "OpenGL / Mesa llvmpipe via Xvfb",
-  "expected": "Audio editor loads assets/bbs/assets/sounds/render_complete.ogg, verifies exactly two cue regions in the fixture, and renders the waveform and colored regions; screenshot is used for visual review. Audio playback output is not tested.",
+  "expected": "The dashboard switches from its landing screen to the audio editor tab for assets/bbs/assets/sounds/render_complete.ogg, verifies exactly two cue regions, and visibly renders the waveform and colored regions. Audio playback output is not tested.",
+  "failure_note": "Smoke setup loaded the OGG and cue data, but the captured frame remained on the dashboard landing screen; it did not prove visible waveform rendering.",
   "audio_device": "OpenAL Soft null driver; visual waveform smoke only",
   "fixture": {
     "audio_asset": "bbs-fs-source/src/client/resources/assets/bbs/assets/sounds/render_complete.ogg",
     "cue_regions": [
-      {
-        "start_seconds": 0.1,
-        "end_seconds": 0.55,
-        "color_argb": "0xFFFFA726"
-      },
-      {
-        "start_seconds": 0.7,
-        "end_seconds": 1.25,
-        "color_argb": "0xFF42D392"
-      }
+      {"start_seconds": 0.1, "end_seconds": 0.55, "color_argb": "0xFFFFA726"},
+      {"start_seconds": 0.7, "end_seconds": 1.25, "color_argb": "0xFF42D392"}
     ]
   },
-  "result": "PASS",
+  "result": "FAIL",
   "logs": [
     "ci-evidence/functions/F1/audio-waveform-client.log",
     "ci-evidence/functions/F1/audio-waveform-minecraft.log"
   ],
-  "screenshot": {
-    "path": "ci-evidence/functions/F1/audio-waveform-cues-opengl.png",
-    "sha256": "e20fd2450fb117fe8dddffb1470e7858befa879afc2a2d9c624280bad6fc14a0",
-    "width": 854,
-    "height": 480,
-    "bytes": 412854
-  },
+  "screenshot": null,
   "renderer_is_vulkan": false,
-  "visual_review": "pending human inspection"
+  "visual_review": "rejected: frame shows the dashboard landing screen, not the waveform editor"
 }
