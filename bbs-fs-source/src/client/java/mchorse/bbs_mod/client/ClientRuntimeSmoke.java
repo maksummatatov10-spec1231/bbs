@@ -1499,6 +1499,33 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             }
 
             UIClips timeline = actorTogglePanel.cameraEditor.clips;
+            var selectAllClips = UIClips.class.getDeclaredMethod("selectAll");
+            selectAllClips.setAccessible(true);
+            selectAllClips.invoke(timeline);
+
+            if (timeline.getClipsFromSelection().size() != 2)
+            {
+                fail("Camera timeline select-all control did not select both fixture clips");
+            }
+
+            var timelineArea = timeline.getXAxis().area;
+            int timelineX = timelineArea.x;
+            int timelineY = timelineArea.y;
+            int timelineW = timelineArea.w;
+            int timelineH = timelineArea.h;
+            timelineArea.set(13, 7, 200, 120);
+            timeline.getXAxis().set(40D, 2D);
+            double tickAtCursorBeforeZoom = timeline.getXAxis().from(163);
+            timeline.getXAxis().zoomAnchor(0.75F, 0.5D);
+            double tickAtCursorAfterZoom = timeline.getXAxis().from(163);
+            timelineArea.set(timelineX, timelineY, timelineW, timelineH);
+
+            if (Math.abs(timeline.getXAxis().getZoom() - 2.5D) > 1.0e-6D
+                || Math.abs(tickAtCursorBeforeZoom - tickAtCursorAfterZoom) > 1.0e-6D)
+            {
+                fail("Film editor horizontal timeline zoom did not preserve the tick under the cursor");
+            }
+
             timeline.setSelection(List.of(0, 1));
 
             if (timeline.getClipsFromSelection().size() != 2)
@@ -1552,6 +1579,66 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                 fail("Film editor playback control did not pause the runner");
             }
 
+            actorTogglePanel.replayEditor.setReplay(loopReplay);
+            var keyframeEditor = actorTogglePanel.replayEditor.keyframeEditor;
+
+            if (keyframeEditor == null)
+            {
+                fail("Selecting a replay did not open its real keyframe editor");
+            }
+
+            keyframeEditor.setChannel(loopReplay.keyframes.x, 0xff66cc);
+            var keyframeGraph = keyframeEditor.view.getGraph();
+            var positionSheet = keyframeGraph.getFirstTrackSheet();
+            var authoredKey = keyframeGraph.addKeyframe(positionSheet, 21F, 1.25D);
+            keyframeGraph.selectKeyframe(authoredKey);
+
+            if (keyframeEditor.editor == null || keyframeEditor.editor.getKeyframe() != authoredKey)
+            {
+                fail("Selecting a replay position keyframe did not open its real property editor");
+            }
+
+            authoredKey.setValue(2.5D, true);
+
+            if (loopReplay.keyframes.x.get(0).getTick() != 21F || loopReplay.keyframes.x.get(0).getValue() != 2.5D)
+            {
+                fail("Editing the selected position keyframe did not update the replay track");
+            }
+
+            var keyframeArea = keyframeEditor.view.getXAxis().area;
+            int keyframeX = keyframeArea.x;
+            int keyframeY = keyframeArea.y;
+            int keyframeW = keyframeArea.w;
+            int keyframeH = keyframeArea.h;
+            keyframeArea.set(13, 7, 200, 120);
+            keyframeEditor.view.getXAxis().set(40D, 2D);
+            double keyTickBeforeZoom = keyframeEditor.view.getXAxis().from(163);
+            keyframeEditor.view.getXAxis().zoomAnchor(0.75F, 0.5D);
+            double keyTickAfterZoom = keyframeEditor.view.getXAxis().from(163);
+            keyframeArea.set(keyframeX, keyframeY, keyframeW, keyframeH);
+
+            if (Math.abs(keyframeEditor.view.getXAxis().getZoom() - 2.5D) > 1.0e-6D
+                || Math.abs(keyTickBeforeZoom - keyTickAfterZoom) > 1.0e-6D)
+            {
+                fail("Keyframe timeline horizontal zoom did not preserve the tick under the cursor");
+            }
+
+            keyframeEditor.view.editSheet(positionSheet);
+            var valueGraph = keyframeEditor.view.getGraph();
+            var yAxisField = valueGraph.getClass().getDeclaredField("yAxis");
+            yAxisField.setAccessible(true);
+            var valueAxis = (mchorse.bbs_mod.ui.utils.Scale) yAxisField.get(valueGraph);
+            valueAxis.set(40D, 2D);
+            double keyValueBeforeZoom = valueAxis.from(97);
+            valueAxis.zoomAnchor(0.75F, 0.5D);
+            double keyValueAfterZoom = valueAxis.from(97);
+
+            if (Math.abs(valueAxis.getZoom() - 2.5D) > 1.0e-6D
+                || Math.abs(keyValueBeforeZoom - keyValueAfterZoom) > 1.0e-6D)
+            {
+                fail("Keyframe value-axis zoom did not preserve the value under the cursor");
+            }
+
             Path saveFolder = Files.createTempDirectory("bbs-f2-film-reopen-");
 
             try
@@ -1574,6 +1661,9 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                 if (reopened == null || reopenedReplay == null || !reopenedReplay.label.get().equals("CI renamed replay")
                     || !reopenedReplay.actor.get() || !reopenedReplay.enabled.get() || reopenedReplay.looping.get() != 12
                     || !reopened.replays.getList().stream().map(Replay::getId).toList().equals(replayIds)
+                    || reopenedReplay.keyframes.x.getKeyframes().size() != 1
+                    || reopenedReplay.keyframes.x.get(0).getTick() != 21F
+                    || reopenedReplay.keyframes.x.get(0).getValue() != 2.5D
                     || reopenedClips.size() != 4 || reopened.camera.calculateDuration() != 170
                     || reopenedClips.get(2).tick.get() != 100 || reopenedClips.get(2).duration.get() != 20
                     || reopenedClips.get(3).tick.get() != 140 || reopenedClips.get(3).duration.get() != 30)
@@ -1592,7 +1682,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                 }
             }
 
-            System.out.println("[BBS client smoke] PASS: actor/enable/rename/duplicate UI; two-clip group copy/paste; runner play/pause and loop; compressed FilmManager save/reopen retains replay edits, IDs, loop and camera timeline");
+            System.out.println("[BBS client smoke] PASS: replay multi-select controls; two-clip group copy/paste; film/keyframe timeline zoom anchors; real replay keyframe editor create/select/edit; runner play/pause and loop; compressed save/reopen retains replay IDs, edits, keyframes and camera timeline");
         }
         catch (Throwable e)
         {
