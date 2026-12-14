@@ -11,6 +11,7 @@ import mchorse.bbs_mod.ui.Keys;
 import mchorse.bbs_mod.ui.UIKeys;
 import mchorse.bbs_mod.ui.dashboard.panels.UIDashboardPanels;
 import mchorse.bbs_mod.ui.dashboard.panels.bar.UIPanelActionBar;
+import mchorse.bbs_mod.ui.dashboard.textures.data.ColorAnalysis;
 import mchorse.bbs_mod.ui.dashboard.textures.data.Document;
 import mchorse.bbs_mod.ui.dashboard.textures.data.TextureAnimation;
 import mchorse.bbs_mod.ui.dashboard.textures.frames.UIFramesPanel;
@@ -104,6 +105,7 @@ public class UITexturePainter extends UIElement
     public UIIcon extractIcon;
     public UIIcon macrosIcon;
     public UIIcon animationIcon;
+    public UIIcon paletteIcon;
 
     private TexturePaintTool activeTool = TexturePaintTool.BRUSH;
     private TextureStrokeShape activeStrokeShape = TextureStrokeShape.SQUARE;
@@ -232,8 +234,55 @@ public class UITexturePainter extends UIElement
         this.modelPreviewIcon.tooltip(UIKeys.TEXTURES_PREVIEW_MODEL);
         this.animationIcon = new UIIcon(Icons.FILM, (b) -> this.withEditor(this::toggleAnimation));
         this.animationIcon.tooltip(UIKeys.TEXTURES_FRAMES_TOGGLE);
+        this.paletteIcon = new UIIcon(Icons.COLOR, (b) -> this.copyColorPalette());
+        this.paletteIcon.tooltip(UIKeys.TEXTURES_PALETTE_COPY);
         this.macrosIcon = new UIIcon(Icons.WRENCH, (b) -> this.openMacrosMenu());
         this.macrosIcon.tooltip(UIKeys.TEXTURES_MACROS_TOOLTIP);
+    }
+
+    /** Analyze the visible composite and copy its most frequent opaque colors as a hex palette. */
+    private void copyColorPalette()
+    {
+        UITextureEditor editor = this.getCurrentEditor();
+
+        if (editor == null || editor.getDocument() == null)
+        {
+            return;
+        }
+
+        Pixels pixels = editor.flattenLayers();
+
+        if (pixels == null)
+        {
+            return;
+        }
+
+        try
+        {
+            ColorAnalysis analysis = editor.getDocument().colorAnalysis;
+
+            analysis.analyze(pixels.width, pixels.height, (index) ->
+            {
+                Color color = pixels.getColor(index);
+
+                return color == null ? 0 : color.getARGBColor();
+            });
+
+            String palette = analysis.colors.stream()
+                .sorted((a, b) -> Integer.compare(b.count, a.count))
+                .map(ColorAnalysis.Swatch::hex)
+                .collect(java.util.stream.Collectors.joining(" "));
+
+            if (!palette.isEmpty())
+            {
+                Window.setClipboard(palette);
+                this.getContext().notifySuccess(UIKeys.TEXTURES_PALETTE_COPIED);
+            }
+        }
+        finally
+        {
+            pixels.delete();
+        }
     }
 
     /** The one-shot operations as a list under the bar button: the selection, or the whole frame without one, on the active layer. */
@@ -264,6 +313,7 @@ public class UITexturePainter extends UIElement
             .action(this.extractIcon)
             .action(this.macrosIcon)
             .action(this.animationIcon, this::isAnimated)
+            .action(this.paletteIcon)
             .action(this.modelPreviewIcon, this.modelPreviewHost::isVisible)
             .common(this.saveIcon);
     }
@@ -275,6 +325,7 @@ public class UITexturePainter extends UIElement
         this.extractIcon.setVisible(visible);
         this.macrosIcon.setVisible(visible);
         this.animationIcon.setVisible(visible);
+        this.paletteIcon.setVisible(visible);
         this.modelPreviewIcon.setVisible(visible);
 
         if (this.actionBar != null)

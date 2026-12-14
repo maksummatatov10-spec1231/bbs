@@ -1681,6 +1681,8 @@ public class UIKeys
     public static final IKey TEXTURES_SAVE_AS = L10n.lang("bbs.ui.textures.save_as");
     public static final IKey TEXTURES_SAVE_DIALOG_NAME = L10n.lang("bbs.ui.textures.save_dialog.name");
     public static final IKey TEXTURES_SAVE_TOOLTIP = L10n.lang("bbs.ui.textures.save_tooltip");
+    public static final IKey TEXTURES_PALETTE_COPY = L10n.lang("bbs.ui.textures.palette.copy");
+    public static final IKey TEXTURES_PALETTE_COPIED = L10n.lang("bbs.ui.textures.palette.copied");
     public static final IKey TEXTURES_SAVE_DIALOG_OVERWRITE = L10n.lang("bbs.ui.textures.save_dialog.overwrite");
     public static final IKey TEXTURES_SAVE_DIALOG_PICK_FOLDER = L10n.lang("bbs.ui.textures.save_dialog.pick_folder");
     public static final IKey TEXTURES_SAVE_NOTIFICATION = L10n.lang("bbs.ui.textures.save_notification");
