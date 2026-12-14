@@ -1377,15 +1377,24 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                 fail("Duplicating the replay-list selection did not create one copy per selected replay");
             }
 
+            List<Replay> copies = actorTogglePanel.getData().replays.getList().stream()
+                .filter((candidate) -> actorToggleReplays.stream().noneMatch((original) -> original == candidate))
+                .toList();
+
+            if (copies.size() != actorToggleReplays.size())
+            {
+                fail("Replay duplicate selection did not produce exactly two new model instances");
+            }
+
             for (Replay replay : actorToggleReplays)
             {
-                long copies = actorTogglePanel.getData().replays.getList().stream()
-                    .filter((candidate) -> candidate != replay && candidate.label.get().equals(replay.label.get()))
-                    .count();
+                boolean matchingCopy = copies.stream().anyMatch((copy) -> copy != replay
+                    && !copy.getId().equals(replay.getId())
+                    && copy.label.get().equals(replay.label.get()));
 
-                if (copies != 1)
+                if (!matchingCopy)
                 {
-                    fail("Replay duplicate did not preserve edited content with a distinct model identity");
+                    fail("Replay duplicate did not preserve edited content with a distinct stable identity");
                 }
             }
 
