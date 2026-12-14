@@ -2,9 +2,9 @@
   "schema_version": 1,
   "stage": "V2",
   "scenario": "form-framebuffer-gpu-texture-registration",
-  "source_commit": "4411cef9e9c790dc3ef1293f564ea6a15f62d188",
-  "workflow_run_id": "49331125776",
-  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49331125776",
+  "source_commit": "72c61bdbffd62d8ea05a0eae0a65b5e1279a175a",
+  "workflow_run_id": "49333782010",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49333782010",
   "minecraft": "1.21.11",
   "java": "21",
   "backend": "OpenGL / Mesa llvmpipe via Xvfb",
@@ -13,7 +13,7 @@
     "resized_target_size": "256x128"
   },
   "expected": "FramebufferPool leases a 128x128 device target, allocates/registers a distinct target for 256x128, then re-leases the original target with its same Identifier; the original remains visible through a deferred GUI sample, cyan pixels appear in the client screenshot, and both registrations are removed when the pool closes. OpenGL-only; not Vulkan acceptance.",
-  "result": "FAIL",
+  "result": "PASS",
   "logs": [
     "ci-evidence/vulkan/V2/form-framebuffer-client.log",
     "ci-evidence/vulkan/V2/form-framebuffer-minecraft.log"
