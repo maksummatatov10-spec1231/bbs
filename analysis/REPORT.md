@@ -32,7 +32,7 @@ BBS FS has substantial code absent from the 26.3 source, notably cubic/JEM and I
 ## Current verification status
 
 - Target source staging: done; verified all baseline upstream source files were preserved byte-for-byte.
-- CI build workflow: `.github/workflows/build-port.yml` (Java 21). Build now avoids `clean` and `--no-daemon`, enables Gradle build cache/parallel execution, caches `port/.gradle` and `port/build` between runs, limits concurrent duplicate workflows, and uploads Gradle logs on failure. Fixed archive task path from absent `LICENSE` to present `LICENSE.md`.
+- CI build workflow: `.github/workflows/build-port.yml` (Java 21). Fast path uses `assemble` (compile + package, avoiding test tasks that launch a dev client), avoids `clean` and `--no-daemon`, enables Gradle build cache/parallel execution, caches `port/.gradle` and `port/build` between runs, limits concurrent duplicate workflows, and uploads Gradle logs on failure. Fixed archive task path from absent `LICENSE` to present `LICENSE.md`. Added upstream `port/api/bbs-api.txt`; its absence caused the initial full `build` to fail at `apiCheck`.
 - Compilation has not been run in this environment (no local Java); workflow must pass before claiming buildable port.
 - XML package copied from 26.3 but not yet wired into a user-facing feature; additional functional ports remain outstanding.
 

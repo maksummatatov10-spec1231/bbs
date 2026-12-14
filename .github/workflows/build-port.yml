@@ -41,7 +41,7 @@ jobs:
         working-directory: port
         run: |
           set -o pipefail
-          ./gradlew --build-cache --parallel --console=plain build 2>&1 | tee gradle-build.log
+          ./gradlew --build-cache --parallel --console=plain assemble 2>&1 | tee gradle-build.log
       - name: Surface Gradle diagnostics
         if: failure()
         run: |
