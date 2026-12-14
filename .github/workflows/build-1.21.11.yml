@@ -2,6 +2,12 @@ name: Build BBS FS 1.21.11
 
 on:
   workflow_dispatch:
+    inputs:
+      api_dump:
+        description: Generate and commit the addon API signature snapshot instead of building the JAR
+        type: boolean
+        default: false
+        required: true
   push:
     branches:
       - arena/8cb1e849-bbs
@@ -24,7 +30,12 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: gradle
+      - name: Generate addon API snapshot
+        if: ${{ inputs.api_dump }}
+        working-directory: bbs-fs-source
+        run: ./gradlew --no-daemon apiDump
       - name: Build mod
+        if: ${{ !inputs.api_dump }}
         working-directory: bbs-fs-source
         run: |
           set -o pipefail
@@ -38,6 +49,27 @@ jobs:
             fi
             sleep $((attempt * 20))
           done
+          exit 1
+      - name: Commit generated API snapshot
+        if: ${{ inputs.api_dump }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bbs-fs-source/api/bbs-api.txt
+          if git diff --cached --quiet; then
+            echo 'Addon API snapshot already matches the source.'
+            exit 0
+          fi
+          git commit -m "Update BBS FS addon API snapshot"
+          for attempt in 1 2 3; do
+            git fetch origin "$GITHUB_REF_NAME"
+            git rebase "origin/$GITHUB_REF_NAME"
+            if git push origin "HEAD:$GITHUB_REF_NAME"; then
+              exit 0
+            fi
+            sleep $((attempt * 5))
+          done
+          echo 'Failed to publish the API snapshot after three push attempts' >&2
           exit 1
       - name: Publish build diagnostics
         if: always()
