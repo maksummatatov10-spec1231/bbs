@@ -16,6 +16,7 @@ import mchorse.bbs_mod.resources.Link;
 import mchorse.bbs_mod.settings.values.numeric.ValueFloat;
 import mchorse.bbs_mod.settings.values.core.ValueColor;
 import mchorse.bbs_mod.utils.colors.Color;
+import mchorse.bbs_mod.graphics.FormFramebuffer;
 import mchorse.bbs_mod.graphics.ScreenPixelProbe;
 import mchorse.bbs_mod.ui.dashboard.UIDashboard;
 import mchorse.bbs_mod.ui.film.UIFilmPanel;
@@ -27,6 +28,8 @@ import mchorse.bbs_mod.ui.framework.elements.buttons.UIClickable;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.texture.AbstractTexture;
+import net.minecraft.util.Identifier;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -47,6 +50,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
     private static final String COLOR_FILTER_SCENARIO = "color-filter";
     private static final String WAVEFORM_SCENARIO = "waveform";
     private static final String MODEL_PREVIEW_SCENARIO = "model-preview";
+    private static final String FORM_FRAMEBUFFER_SCENARIO = "form-framebuffer";
     private static final int MAX_TICKS = 7200;
 
     private static int ticks;
@@ -65,6 +69,10 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
     private static boolean modelEditorModeSelected;
     private static boolean modelPreviewPassRequested;
     private static UIModelEditorPanel modelPreviewPanel;
+    private static boolean formFramebufferScenarioSetup;
+    private static FormFramebuffer formFramebuffer;
+    private static AbstractTexture formFramebufferRegisteredTexture;
+    private static Identifier formFramebufferRegisteredIdentifier;
     private static File colorFilterBaseline;
     private static CameraClipContext colorFilterContext;
     private static FilterClip colorFilterClip;
@@ -131,7 +139,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
 
         if (!scenario.equals("dashboard") && !scenario.equals(ACTOR_TOGGLE_SCENARIO)
             && !scenario.equals(COLOR_FILTER_SCENARIO) && !scenario.equals(WAVEFORM_SCENARIO)
-            && !scenario.equals(MODEL_PREVIEW_SCENARIO))
+            && !scenario.equals(MODEL_PREVIEW_SCENARIO) && !scenario.equals(FORM_FRAMEBUFFER_SCENARIO))
         {
             throw new IllegalArgumentException("Unsupported " + SCENARIO + ": " + scenario);
         }
@@ -245,6 +253,15 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             return;
         }
 
+        if (scenario.equals(FORM_FRAMEBUFFER_SCENARIO) && !formFramebufferScenarioSetup
+            && ticks >= dashboardOpenedAtTick + 40)
+        {
+            setupFormFramebufferScenario(client);
+            formFramebufferScenarioSetup = true;
+
+            return;
+        }
+
         if (scenario.equals(MODEL_PREVIEW_SCENARIO) && !modelPreviewScenarioSetup
             && ticks >= dashboardOpenedAtTick + 40)
         {
@@ -311,6 +328,8 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             return;
         }
 
+        boolean readyToCaptureFormFramebuffer = scenario.equals(FORM_FRAMEBUFFER_SCENARIO)
+            && formFramebufferScenarioSetup && formFramebufferRegisteredTexture != null;
         boolean readyToCaptureColorFilter = scenario.equals(COLOR_FILTER_SCENARIO)
             && colorFilterEnabled && colorFilterFinalCaptureReady;
         boolean readyToCaptureWaveform = scenario.equals(WAVEFORM_SCENARIO) && waveformScenarioSetup;
@@ -359,7 +378,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             && modelPreviewPanel.getInstance().getModel() != null && modelPreviewPanel.renderer.hasPreviewTexture();
 
         if (!captured && (scenario.equals("dashboard") || actorToggleInteractionVerified
-            || readyToCaptureColorFilter || readyToCaptureWaveform || readyToCaptureModelPreview)
+            || readyToCaptureColorFilter || readyToCaptureWaveform || readyToCaptureModelPreview || readyToCaptureFormFramebuffer)
             && ticks >= Math.max(80, dashboardOpenedAtTick + 200))
         {
             if (!(UIScreen.getCurrentMenu() instanceof UIDashboard))
@@ -458,7 +477,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                 /* The deliberate two-stop exposure probe clips some tones; the audio timeline also has a
                  * mostly-black canvas. Both have stronger scenario-specific pixel checks below. */
                 int minimumColors = scenario.equals(COLOR_FILTER_SCENARIO) || scenario.equals(WAVEFORM_SCENARIO)
-                    || scenario.equals(MODEL_PREVIEW_SCENARIO) ? 32 : 64;
+                    || scenario.equals(MODEL_PREVIEW_SCENARIO) || scenario.equals(FORM_FRAMEBUFFER_SCENARIO) ? 32 : 64;
 
                 if (colors.size() < minimumColors)
                 {
@@ -469,6 +488,11 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                 if (scenario.equals(WAVEFORM_SCENARIO))
                 {
                     checkWaveformScreenshotOutput(image);
+                }
+
+                if (scenario.equals(FORM_FRAMEBUFFER_SCENARIO))
+                {
+                    checkFormFramebufferScreenshot(image);
                 }
 
                 if (scenario.equals(MODEL_PREVIEW_SCENARIO))
@@ -483,6 +507,11 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
 
                     checkModelPreviewScreenshot(image);
                     System.out.println("[BBS client smoke] PASS: visible model-geometry editor rendered player/steve into the GPU preview texture and GUI screenshot");
+                }
+
+                if (scenario.equals(FORM_FRAMEBUFFER_SCENARIO))
+                {
+                    verifyFormFramebufferRegistration();
                 }
 
                 if (scenario.equals(COLOR_FILTER_SCENARIO))
@@ -963,6 +992,62 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
 
         System.out.println("[BBS client smoke] PASS: waveform screenshot contains both colored cue bands; orange pixels="
             + orangePixels + ", green pixels=" + greenPixels);
+    }
+
+    private static void setupFormFramebufferScenario(MinecraftClient client)
+    {
+        try
+        {
+            formFramebuffer = new FormFramebuffer(128, 128);
+            formFramebufferRegisteredIdentifier = formFramebuffer.getIdentifier();
+            formFramebufferRegisteredTexture = client.getTextureManager().getTexture(formFramebufferRegisteredIdentifier);
+
+            if (formFramebufferRegisteredTexture == null)
+            {
+                fail("Form framebuffer Identifier did not resolve through Minecraft's texture manager");
+            }
+
+            System.out.println("[BBS client smoke] PASS: 128x128 form target registered as "
+                + formFramebufferRegisteredIdentifier + " -> " + formFramebufferRegisteredTexture.getClass().getSimpleName());
+        }
+        catch (Throwable e)
+        {
+            e.printStackTrace();
+            fail("Could not set up form framebuffer smoke scenario: " + e);
+        }
+    }
+
+    private static void checkFormFramebufferScreenshot(BufferedImage image)
+    {
+        if (image == null || formFramebufferRegisteredTexture == null || formFramebuffer == null)
+        {
+            fail("Form framebuffer client screenshot was captured without a live target and texture-manager entry");
+        }
+
+        System.out.println("[BBS client smoke] Screenshot captured with live form framebuffer registration; "
+            + "this probes registration/lifetime, not visible form content");
+    }
+
+    private static void verifyFormFramebufferRegistration()
+    {
+        if (formFramebuffer == null || formFramebufferRegisteredTexture == null
+            || !formFramebuffer.getIdentifier().equals(formFramebufferRegisteredIdentifier)
+            || MinecraftClient.getInstance().getTextureManager().getTexture(formFramebufferRegisteredIdentifier)
+                != formFramebufferRegisteredTexture)
+        {
+            fail("Form framebuffer GPU target or stable Identifier registration changed during the client frame");
+        }
+
+        formFramebuffer.close();
+        formFramebuffer = null;
+
+        if (MinecraftClient.getInstance().getTextureManager().getTexture(formFramebufferRegisteredIdentifier)
+            == formFramebufferRegisteredTexture)
+        {
+            fail("Form framebuffer texture-manager registration survived target close");
+        }
+
+        System.out.println("[BBS client smoke] PASS: form target Identifier remained stable through rendering and was unregistered on close");
     }
 
     private static void setupWaveformScenario()

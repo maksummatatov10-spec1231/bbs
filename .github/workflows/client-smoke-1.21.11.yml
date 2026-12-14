@@ -12,6 +12,7 @@ on:
           - color-filter
           - waveform
           - model-preview
+          - form-framebuffer
         default: dashboard
         required: true
   push:
@@ -314,6 +315,50 @@ jobs:
           Path(sys.argv[2]).write_text(json.dumps(data, indent=2) + '\n')
           PY
             evidence_files+=("$evidence_dir/audio-waveform-manifest.json")
+          fi
+          if [ "$scenario" = "form-framebuffer" ]; then
+            evidence_dir=ci-evidence/vulkan/V2
+            copy_evidence "$screenshot" "$evidence_dir/form-framebuffer-registration-opengl-854x480.png"
+            copy_evidence artifacts/client.log "$evidence_dir/form-framebuffer-client.log"
+            copy_evidence bbs-fs-source/run/logs/latest.log "$evidence_dir/form-framebuffer-minecraft.log"
+            if [ "${{ job.status }}" = "success" ]; then FEATURE_TEST_RESULT=PASS; else FEATURE_TEST_RESULT=FAIL; fi
+            export FEATURE_TEST_RESULT
+            python3 - "$screenshot" "$evidence_dir/form-framebuffer-manifest.json" <<'PY'
+          import hashlib, json, os, struct, sys
+          from pathlib import Path
+          image_path = Path(sys.argv[1])
+          screenshot = None
+          if image_path.is_file():
+              image = image_path.read_bytes()
+              width, height = struct.unpack('>II', image[16:24])
+              screenshot = {
+                  'path': 'ci-evidence/vulkan/V2/form-framebuffer-registration-opengl-854x480.png',
+                  'sha256': hashlib.sha256(image).hexdigest(),
+                  'width': width,
+                  'height': height,
+                  'bytes': len(image),
+              }
+          data = {
+              'schema_version': 1,
+              'stage': 'V2',
+              'scenario': 'form-framebuffer-gpu-texture-registration',
+              'source_commit': os.environ['GITHUB_SHA'],
+              'workflow_run_id': os.environ['GITHUB_RUN_ID'],
+              'workflow_run_url': f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
+              'minecraft': '1.21.11',
+              'java': '21',
+              'backend': 'OpenGL / Mesa llvmpipe via Xvfb',
+              'fixture': {'target_size': '128x128'},
+              'expected': 'FormFramebuffer registers its device-owned texture view under a stable Identifier, keeps the registration available through a client frame, and removes it on close. Screenshot is the client context; it does not claim visible form output or Vulkan acceptance.',
+              'result': os.environ['FEATURE_TEST_RESULT'],
+              'logs': ['ci-evidence/vulkan/V2/form-framebuffer-client.log', 'ci-evidence/vulkan/V2/form-framebuffer-minecraft.log'],
+              'screenshot': screenshot,
+              'renderer_is_vulkan': False,
+              'visual_review': 'registration/lifetime smoke only; screenshot is not visual form-content evidence'
+          }
+          Path(sys.argv[2]).write_text(json.dumps(data, indent=2) + '\n')
+          PY
+            evidence_files+=("$evidence_dir/form-framebuffer-manifest.json")
           fi
           if [ "$scenario" = "model-preview" ]; then
             evidence_dir=ci-evidence/vulkan/V3
