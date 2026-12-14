@@ -5,9 +5,11 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
-import mchorse.bbs_mod.graphics.texture.AdoptedTexture;
-import net.minecraft.client.texture.GlTexture;
+import mchorse.bbs_mod.graphics.texture.GpuTextureBridge;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.util.Identifier;
+
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * The off-screen colour + depth pair a framebuffer form draws itself into, handed out by
@@ -22,17 +24,20 @@ import net.minecraft.util.Identifier;
  * the form-list thumbnails use.</p>
  *
  * <p>The finished picture is sampled back through {@link #getIdentifier()}: BBS's render layers name
- * their Sampler0 by {@link Identifier}, and {@link AdoptedTexture} bridges the colour texture's GL
- * name into the vanilla texture manager without copying it.</p>
+ * their Sampler0 by {@link Identifier}, and {@link GpuTextureBridge} registers the device-owned view
+ * with the vanilla texture manager without copying it or exposing a backend-specific texture name.</p>
  */
 public class FormFramebuffer implements AutoCloseable
 {
+    private static final AtomicLong NEXT_IDENTIFIER = new AtomicLong();
+
     /** Drawn into (render attachment) and then sampled by the quad that shows it (texture binding). */
     private static final int USAGE = GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_TEXTURE_BINDING;
 
     public final int width;
     public final int height;
 
+    private final Identifier identifier;
     private final GpuTexture color;
     private final GpuTexture depth;
     private final GpuTextureView colorView;
@@ -48,6 +53,8 @@ public class FormFramebuffer implements AutoCloseable
         this.depth = device.createTexture(() -> "BBS form framebuffer depth", GpuTexture.USAGE_RENDER_ATTACHMENT, TextureFormat.DEPTH32, width, height, 1, 1);
         this.colorView = device.createTextureView(this.color);
         this.depthView = device.createTextureView(this.depth);
+        this.identifier = Identifier.of("bbs", "form_framebuffer/" + NEXT_IDENTIFIER.incrementAndGet());
+        GpuTextureBridge.register(this.identifier, this.color, this.colorView, false);
     }
 
     public GpuTexture getColor()
@@ -71,13 +78,12 @@ public class FormFramebuffer implements AutoCloseable
     }
 
     /**
-     * The vanilla id the finished picture is sampled by, adopted (zero-copy) from the colour texture's
-     * GL name. NEAREST, like the raw-GL buffer this replaces: the picture is drawn at the form's own
-     * resolution and is meant to land on the quad texel for texel.
+     * Stable texture-manager id for the finished picture. The target keeps its own GPU texture/view
+     * alive while leased or pooled; NEAREST matches the raw-GL buffer this replaces.
      */
     public Identifier getIdentifier()
     {
-        return AdoptedTexture.identifier(((GlTexture) this.color).getGlId(), this.width, this.height, false);
+        return this.identifier;
     }
 
     /** Colour + depth, four bytes each, for the pool's idle budget. */
@@ -89,6 +95,7 @@ public class FormFramebuffer implements AutoCloseable
     @Override
     public void close()
     {
+        MinecraftClient.getInstance().getTextureManager().destroyTexture(this.identifier);
         this.colorView.close();
         this.depthView.close();
         this.color.close();
