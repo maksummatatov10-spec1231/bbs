@@ -2,19 +2,25 @@
   "schema_version": 1,
   "stage": "F2",
   "scenario": "replay-list-multi-selection-actor-control",
-  "source_commit": "cd27b12c547799c0bcf608257cc6476976551167",
-  "workflow_run_id": "49346264086",
-  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49346264086",
+  "source_commit": "f5c18d2057560df93a46429c639983dfa13d18da",
+  "workflow_run_id": "49347240287",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49347240287",
   "minecraft": "1.21.11",
   "java": "21",
   "backend": "OpenGL / Mesa llvmpipe via Xvfb",
   "expected": "The replay editor selects two rows; actor control toggles both models off/on; enabled and rename properties fan out to both; duplicate creates distinct copies preserving the edited label; actor-pickup remains available. The camera timeline exercises multi-clip selection and copy/paste preserving relative timing/durations; horizontal film/keyframe and inverse-vertical keyframe zoom preserve cursor anchors; the real replay keyframe editor creates, selects and edits a position key. The client film runner starts, advances, loops a replay tick, and pauses. A compressed FilmManager save/reopen retains replay edits, stable IDs, keyframes, loop state and camera timeline. ReplayWorkflowSemanticsTest checks replay state round-trip and CPU loop semantics in Gradle check.",
-  "result": "FAIL",
+  "result": "PASS",
   "logs": [
     "ci-evidence/functions/F2/replay-list-multi-selection-client.log",
     "ci-evidence/functions/F2/replay-list-multi-selection-minecraft.log"
   ],
-  "screenshot": null,
+  "screenshot": {
+    "path": "ci-evidence/functions/F2/replay-list-multi-selection-actor-control-opengl-854x480.png",
+    "sha256": "8dd11989c665a92644b9da78d188b0c6e1b7ce2b9ea579ef81b283491a34f955",
+    "width": 854,
+    "height": 480,
+    "bytes": 37655
+  },
   "renderer_is_vulkan": false,
-  "visual_review": "no screenshot; inspect attached logs"
+  "visual_review": "pending human inspection"
 }
