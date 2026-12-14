@@ -168,6 +168,7 @@ public class UITextureEditor extends UIPixelsEditor
         if (dirty && this.document != null)
         {
             this.document.revision++;
+            this.document.colorAnalysis.invalidate();
         }
     }
 
