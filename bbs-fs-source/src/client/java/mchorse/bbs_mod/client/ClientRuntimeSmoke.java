@@ -1630,6 +1630,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             yAxisField.setAccessible(true);
             var valueAxis = (mchorse.bbs_mod.ui.utils.Scale) yAxisField.get(valueGraph);
             valueAxis.set(40D, 2D);
+            valueAxis.anchor(0.5F);
             double keyValueBeforeZoom = valueAxis.from(97);
             valueAxis.zoomAnchor(0.75F, 0.5D);
             double keyValueAfterZoom = valueAxis.from(97);
@@ -1637,7 +1638,9 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             if (Math.abs(valueAxis.getZoom() - 2.5D) > 1.0e-6D
                 || Math.abs(keyValueBeforeZoom - keyValueAfterZoom) > 1.0e-6D)
             {
-                fail("Keyframe value-axis zoom did not preserve the value under the cursor");
+                fail("Keyframe value-axis zoom did not preserve the value under the cursor: before="
+                    + keyValueBeforeZoom + ", after=" + keyValueAfterZoom + ", zoom=" + valueAxis.getZoom()
+                    + ", shift=" + valueAxis.getShift());
             }
             keyframeArea.set(keyframeX, keyframeY, keyframeW, keyframeH);
 
