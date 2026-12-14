@@ -36,6 +36,8 @@ public class Document implements IMapSerializable
     public Link link;
 
     public final List<TextureLayer> layers = new ArrayList<>();
+    /** Persistent palette rows/order from the texture color analyzer. */
+    public final ColorAnalysis colorAnalysis = new ColorAnalysis();
     public int activeLayerIndex = -1;
     public int width;
     public int height;
@@ -409,6 +411,7 @@ public class Document implements IMapSerializable
 
         this.layers.clear();
         this.activeLayerIndex = -1;
+        this.colorAnalysis.invalidate();
     }
 
     /** Write this document to its {@code .dat} sidecar through the data library. */
@@ -453,6 +456,7 @@ public class Document implements IMapSerializable
         }
 
         data.put("layers", layersData);
+        data.put("palette", this.colorAnalysis.toData());
     }
 
     @Override
@@ -462,6 +466,14 @@ public class Document implements IMapSerializable
 
         this.width = data.getInt("width");
         this.height = data.getInt("height");
+        if (data.has("palette") && data.getMap("palette") != null)
+        {
+            this.colorAnalysis.fromData(data.getMap("palette"));
+        }
+        else
+        {
+            this.colorAnalysis.fromData(new MapType());
+        }
 
         int count = this.width * this.height;
         ListType layersData = data.getList("layers");
