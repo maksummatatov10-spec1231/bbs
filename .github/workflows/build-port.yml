@@ -14,6 +14,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: bbs-fs-port-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -24,11 +28,20 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
+      - name: Restore incremental Gradle outputs
+        uses: actions/cache@v4
+        with:
+          path: |
+            port/.gradle
+            port/build
+          key: gradle-port-${{ runner.os }}-${{ hashFiles('port/gradle.properties', 'port/build.gradle', 'port/settings.gradle', 'port/src/**') }}
+          restore-keys: |
+            gradle-port-${{ runner.os }}-
       - name: Build Fabric mod
         working-directory: port
         run: |
           set -o pipefail
-          ./gradlew --no-daemon --console=plain clean build 2>&1 | tee gradle-build.log
+          ./gradlew --build-cache --parallel --console=plain build 2>&1 | tee gradle-build.log
       - name: Surface Gradle diagnostics
         if: failure()
         run: |

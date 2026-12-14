@@ -12,7 +12,7 @@
 ## Current direct work
 
 - `port/` contains 1,629 Java files from BBS FS 1.21.11.
-- Added `.github/workflows/build-port.yml`, which runs the real Fabric Gradle build on Java 21 and uploads the resulting jar.
+- Added `.github/workflows/build-port.yml`, which runs the real Fabric Gradle build on Java 21 and uploads the resulting jar. Optimized for turnaround: no clean build, no forced no-daemon process, build cache/parallel workers, cached `.gradle` and build outputs, and concurrency cancellation for duplicate runs. Failing build logs are uploaded and compiler diagnostics surfaced as annotations.
 - Copied 26.3 XML parser/model (`port/src/main/java/mchorse/bbs_mod/xml/`) and film color-filter value model (`film/filters/{ColorFilter,ColorFilterType,ColorFilters}.java`).
 - Copied replay section model (`film/replays/{KeyframeSection,KeyframeSections}.java`) for channel-scoped repeated/ghost tick ranges.
 - These models are not yet connected to all UI/render/replay entry points; no completed feature claim until CI and behavior integration pass.
