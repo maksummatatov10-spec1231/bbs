@@ -26,6 +26,7 @@
     ]
   },
   "result": "FAIL",
+  "failure_note": "The smoke setup opened the visible audio editor and loaded the fixture. Screenshot inspection shows both cue bands, but the generic dark-frame guard counted only 33 sampled colors (64 required), so this run did not pass automated validation. A scenario-specific cue-pixel check is being added.",
   "logs": [
     "ci-evidence/functions/F1/audio-waveform-client.log",
     "ci-evidence/functions/F1/audio-waveform-minecraft.log"

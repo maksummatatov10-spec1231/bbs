@@ -388,14 +388,19 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                     }
                 }
 
-                /* The deliberate two-stop exposure probe clips some tones; the dedicated before/after
-                 * delta and orientation checks below are stronger than this generic blank-frame guard. */
-                int minimumColors = scenario.equals(COLOR_FILTER_SCENARIO) ? 32 : 64;
+                /* The deliberate two-stop exposure probe clips some tones; the audio timeline also has a
+                 * mostly-black canvas. Both have stronger scenario-specific pixel checks below. */
+                int minimumColors = scenario.equals(COLOR_FILTER_SCENARIO) || scenario.equals(WAVEFORM_SCENARIO) ? 32 : 64;
 
                 if (colors.size() < minimumColors)
                 {
                     fail("Screenshot appears blank or is still a loading screen; sampled colors=" + colors.size()
                         + ", minimum=" + minimumColors);
+                }
+
+                if (scenario.equals(WAVEFORM_SCENARIO))
+                {
+                    checkWaveformScreenshotOutput(image);
                 }
 
                 if (scenario.equals(COLOR_FILTER_SCENARIO))
@@ -837,6 +842,45 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
     private static double luma(int argb)
     {
         return 0.2126D * ((argb >> 16) & 0xff) + 0.7152D * ((argb >> 8) & 0xff) + 0.0722D * (argb & 0xff);
+    }
+
+    private static void checkWaveformScreenshotOutput(BufferedImage image)
+    {
+        int orangePixels = 0;
+        int greenPixels = 0;
+        int top = image.getHeight() / 4;
+        int bottom = image.getHeight() * 3 / 4;
+
+        for (int y = top; y < bottom; y++)
+        {
+            for (int x = 0; x < image.getWidth(); x++)
+            {
+                int color = image.getRGB(x, y);
+                int red = (color >> 16) & 0xff;
+                int green = (color >> 8) & 0xff;
+                int blue = color & 0xff;
+
+                /* Cue overlays are translucent, so test their resulting warm/green hues, not exact ARGB. */
+                if (red > 180 && green > 90 && red > green + 20 && blue < 210)
+                {
+                    orangePixels++;
+                }
+
+                if (green > 90 && green > red + 20 && blue > red + 10)
+                {
+                    greenPixels++;
+                }
+            }
+        }
+
+        if (orangePixels < 100 || greenPixels < 100)
+        {
+            fail("Waveform screenshot is missing visible orange/green cue bands; orange pixels=" + orangePixels
+                + ", green pixels=" + greenPixels);
+        }
+
+        System.out.println("[BBS client smoke] PASS: waveform screenshot contains both colored cue bands; orange pixels="
+            + orangePixels + ", green pixels=" + greenPixels);
     }
 
     private static void setupWaveformScenario()
