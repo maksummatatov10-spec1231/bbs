@@ -92,8 +92,10 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
       - name: Copy built JAR to repository root
+        if: ${{ !inputs.api_dump }}
         run: cp bbs-fs-source/build/libs/bbs-2.7-1.21.11.jar bbs-fs-2.7-1.21.11.jar
       - name: Commit built JAR
+        if: ${{ !inputs.api_dump }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -112,6 +114,7 @@ jobs:
             exit 1
           fi
       - name: Upload JAR
+        if: ${{ !inputs.api_dump }}
         uses: actions/upload-artifact@v4
         with:
           name: bbs-fs-1.21.11-build
