@@ -199,7 +199,7 @@ jobs:
               'minecraft': '1.21.11',
               'java': '21',
               'backend': 'OpenGL / Mesa llvmpipe via Xvfb',
-              'expected': 'The replay editor selects two rows; actor control toggles both models off/on; enabled and rename properties fan out to both; duplicate creates distinct copies preserving the edited label; actor-pickup remains available. The camera timeline copies and pastes a two-clip selection while preserving relative tick offsets and durations. ReplayWorkflowSemanticsTest checks replay state round-trip and CPU loop semantics in Gradle check.',
+              'expected': 'The replay editor selects two rows; actor control toggles both models off/on; enabled and rename properties fan out to both; duplicate creates distinct copies preserving the edited label; actor-pickup remains available. The camera timeline copies and pastes a two-clip selection preserving relative timing/durations; the client film runner starts, advances, loops a replay tick, and pauses. ReplayWorkflowSemanticsTest checks replay state round-trip and CPU loop semantics in Gradle check.',
               'result': os.environ['FEATURE_TEST_RESULT'],
               'logs': ['ci-evidence/functions/F2/replay-list-multi-selection-client.log', 'ci-evidence/functions/F2/replay-list-multi-selection-minecraft.log'],
               'screenshot': screenshot,

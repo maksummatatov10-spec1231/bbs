@@ -84,6 +84,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
     private static FormFramebuffer formFramebuffer;
     private static FramebufferPool formFramebufferPool;
     private static AbstractTexture formFramebufferRegisteredTexture;
+    private static AbstractTexture formFramebufferResizedTexture;
     private static Identifier formFramebufferRegisteredIdentifier;
     private static Identifier formFramebufferResizedIdentifier;
     private static UIElement formFramebufferPreviewElement;
@@ -1094,10 +1095,12 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             formFramebufferPool.release(formFramebuffer);
             FormFramebuffer resized = formFramebufferPool.get(256, 128);
             formFramebufferResizedIdentifier = resized.getIdentifier();
+            formFramebufferResizedTexture = client.getTextureManager().getTexture(formFramebufferResizedIdentifier);
 
             if (resized == formFramebuffer || resized.width != 256 || resized.height != 128
                 || resized.getIdentifier().equals(beforePoolReuse)
-                || client.getTextureManager().getTexture(formFramebufferResizedIdentifier) == null)
+                || formFramebufferResizedTexture == null
+                || formFramebufferResizedTexture == formFramebufferRegisteredTexture)
             {
                 fail("Framebuffer pool did not allocate/register a distinct device target after a size change");
             }
@@ -1195,7 +1198,9 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
         if (MinecraftClient.getInstance().getTextureManager().getTexture(formFramebufferRegisteredIdentifier)
             == formFramebufferRegisteredTexture
             || formFramebufferResizedIdentifier == null
-            || MinecraftClient.getInstance().getTextureManager().getTexture(formFramebufferResizedIdentifier) != null)
+            || formFramebufferResizedTexture == null
+            || MinecraftClient.getInstance().getTextureManager().getTexture(formFramebufferResizedIdentifier)
+                == formFramebufferResizedTexture)
         {
             fail("Form framebuffer texture-manager registration survived target close");
         }
@@ -1518,7 +1523,32 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                 fail("Multi-clip timeline paste did not preserve relative timing and durations");
             }
 
-            System.out.println("[BBS client smoke] PASS: actor multi-select off/on; enabled/rename fan out; replay duplicates preserve unique ids; two camera clips copy/paste as a selected group with relative timing");
+            Replay loopReplay = actorToggleReplays.get(0);
+            loopReplay.looping.set(12);
+            actorTogglePanel.setCursor(12);
+            actorTogglePanel.togglePlayback();
+
+            if (!actorTogglePanel.isRunning())
+            {
+                fail("Film editor playback control did not start the runner");
+            }
+
+            actorTogglePanel.getRunner().update();
+
+            if (!actorTogglePanel.isRunning() || actorTogglePanel.getRunner().ticks != 13
+                || loopReplay.getTick(actorTogglePanel.getRunner().ticks) != 1)
+            {
+                fail("Client runner playback did not advance and wrap the enabled replay's loop tick");
+            }
+
+            actorTogglePanel.togglePlayback();
+
+            if (actorTogglePanel.isRunning())
+            {
+                fail("Film editor playback control did not pause the runner");
+            }
+
+            System.out.println("[BBS client smoke] PASS: actor/enable/rename/duplicate UI; two-clip group copy/paste preserves offsets; film runner plays, advances and pauses while replay loop wraps tick 13 to 1");
         }
         catch (Throwable e)
         {
