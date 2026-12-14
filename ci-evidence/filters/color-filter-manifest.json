@@ -2,9 +2,9 @@
   "schema_version": 1,
   "scope": "each active ColorFilter shader branch isolated in a real film-editor timeline runner, individually captured as OpenGL evidence, and rendered over the composed client frame; synthetic CI film data, not a Vulkan or upstream-reference comparison",
   "scenario": "film-timeline-color-filter-shader-output",
-  "source_commit": "76f3f8b3b9ed2ef02fb6ec9ea53c3a503aab4e47",
-  "workflow_run_id": "49341403287",
-  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49341403287",
+  "source_commit": "a9cb19b96892b91068b373653dbc055c811d0445",
+  "workflow_run_id": "49358137233",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49358137233",
   "minecraft": "1.21.11",
   "java": "21",
   "backend": "OpenGL / Mesa llvmpipe via Xvfb",
@@ -86,10 +86,10 @@
   },
   "screenshot": {
     "path": "ci-evidence/filters/color-filter-opengl.png",
-    "sha256": "362b81c4004b916e928d3d436140497b2729f36d05adc03c534fbd49c2787214",
+    "sha256": "3e894ab5994ffa60d70a76c716bed1038e9e65d09c940a1f8ce54cb8df520cf1",
     "width": 854,
     "height": 480,
-    "bytes": 28154
+    "bytes": 27710
   },
   "branch_screenshots": [
     {
@@ -164,25 +164,25 @@
     },
     {
       "path": "ci-evidence/filters/color-filter-vignette-opengl.png",
-      "sha256": "09eac0e491355696ad6903f0f8690739e4896da09ebc24719c8e89b9581fba43",
+      "sha256": "0032c70377cf4f70d50975aa09275deffebccd048822abd569492c25399a975e",
       "width": 854,
       "height": 480,
-      "bytes": 72020
+      "bytes": 72031
     },
     {
       "path": "ci-evidence/filters/color-filter-pixelize-opengl.png",
-      "sha256": "56c3df03b3d964c8c46c765f6ff3af883b0cc4450abd9bfdcf771cc1c770dc11",
+      "sha256": "bc868a513d87f1e1b6b94ebea3d80ae5d4023efb96b62c9e98ca4a6d53f3ed2b",
       "width": 854,
       "height": 480,
-      "bytes": 18908
+      "bytes": 18889
     }
   ],
   "ordered_chain_screenshot": {
     "path": "ci-evidence/filters/color-filter-chain-opengl.png",
-    "sha256": "bac6282fcec70501f98691c9cb55043c711426a2b77063ca07c1bed4d4d6da85",
+    "sha256": "579bce6fd1cda33f36967b125b14d0c93a37fd8f9f8b20282875243625e5421e",
     "width": 854,
     "height": 480,
-    "bytes": 134865
+    "bytes": 134049
   },
   "ordered_chain": [
     "exposure",
