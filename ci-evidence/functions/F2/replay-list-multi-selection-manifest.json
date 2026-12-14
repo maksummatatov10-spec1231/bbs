@@ -2,13 +2,13 @@
   "schema_version": 1,
   "stage": "F2",
   "scenario": "replay-list-multi-selection-actor-control",
-  "source_commit": "4bc65aa3ec837786bfdfb706836582b5fd8a563b",
-  "workflow_run_id": "49350235912",
-  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49350235912",
+  "source_commit": "ca67df9b959ddda1f7bca72de6341aeea9c24f6a",
+  "workflow_run_id": "49360495335",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49360495335",
   "minecraft": "1.21.11",
   "java": "21",
   "backend": "OpenGL / Mesa llvmpipe via Xvfb",
-  "expected": "The replay editor selects two rows; actor control toggles both models off/on; enabled and rename properties fan out to both; duplicate creates distinct copies preserving the edited label; actor-pickup remains available. The camera timeline exercises multi-clip selection and copy/paste preserving relative timing/durations; horizontal film/keyframe and inverse-vertical keyframe zoom preserve cursor anchors; the real replay keyframe editor creates, selects and edits a position key. The client film runner starts, advances, loops a replay tick, and pauses. A compressed FilmManager save/reopen retains replay edits, stable IDs, keyframes, loop state and camera timeline. ReplayWorkflowSemanticsTest checks replay state round-trip and CPU loop semantics in Gradle check.",
+  "expected": "F2 checks replay selection and actor/enable/rename/duplicate/pickup; multi-clip copy/paste, anchored timeline zoom, keyframe create/edit, runner loop/pause, and compressed save/reload with UI rebind. Primary screenshot captures playback; additional screenshot captures the paused keyframe editor.",
   "result": "PASS",
   "logs": [
     "ci-evidence/functions/F2/replay-list-multi-selection-client.log",
@@ -16,11 +16,20 @@
   ],
   "screenshot": {
     "path": "ci-evidence/functions/F2/replay-list-multi-selection-actor-control-opengl-854x480.png",
-    "sha256": "8dd11989c665a92644b9da78d188b0c6e1b7ce2b9ea579ef81b283491a34f955",
+    "sha256": "d17c925f8d30db30822f91784bd55cdff563621d6aab88b529d88680d2f4f081",
     "width": 854,
     "height": 480,
-    "bytes": 37655
+    "bytes": 38956
   },
+  "additional_screenshots": [
+    {
+      "path": "ci-evidence/functions/F2/replay-keyframe-editor-opengl-854x480.png",
+      "sha256": "e073a60ad012e977f3876c72b0ec5eaa4c50913b0fc2dc838c567536de986506",
+      "width": 854,
+      "height": 480,
+      "bytes": 38898
+    }
+  ],
   "renderer_is_vulkan": false,
   "visual_review": "pending human inspection"
 }

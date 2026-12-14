@@ -2,9 +2,9 @@
   "schema_version": 1,
   "stage": "F1",
   "scenario": "replay-list-actor-toggle",
-  "source_commit": "4bc65aa3ec837786bfdfb706836582b5fd8a563b",
-  "workflow_run_id": "49350235912",
-  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49350235912",
+  "source_commit": "ca67df9b959ddda1f7bca72de6341aeea9c24f6a",
+  "workflow_run_id": "49360495335",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49360495335",
   "minecraft": "1.21.11",
   "java": "21",
   "backend": "OpenGL / Mesa llvmpipe via Xvfb",
@@ -16,10 +16,10 @@
   ],
   "screenshot": {
     "path": "ci-evidence/functions/F1/replay-list-actor-toggle-opengl-854x480.png",
-    "sha256": "8dd11989c665a92644b9da78d188b0c6e1b7ce2b9ea579ef81b283491a34f955",
+    "sha256": "d17c925f8d30db30822f91784bd55cdff563621d6aab88b529d88680d2f4f081",
     "width": 854,
     "height": 480,
-    "bytes": 37655
+    "bytes": 38956
   },
   "renderer_is_vulkan": false,
   "visual_review": "pending human inspection"
