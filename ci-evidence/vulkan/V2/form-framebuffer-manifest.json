@@ -2,9 +2,9 @@
   "schema_version": 1,
   "stage": "V2",
   "scenario": "form-framebuffer-gpu-texture-registration",
-  "source_commit": "f549df092207cc5447aafb52fd9c84069201369d",
-  "workflow_run_id": "49349082422",
-  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49349082422",
+  "source_commit": "3e5454f38bd86fd965007f322399bdd68e983f76",
+  "workflow_run_id": "49355419526",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49355419526",
   "minecraft": "1.21.11",
   "java": "21",
   "backend": "OpenGL / Mesa llvmpipe via Xvfb",
@@ -12,7 +12,7 @@
     "target_size": "128x128",
     "resized_target_size": "256x128"
   },
-  "expected": "FramebufferPool leases a 128x128 device target, allocates/registers a distinct target for 256x128, then re-leases the original target with its same Identifier; the original remains visible through a deferred GUI sample, cyan pixels appear in the client screenshot, and both registrations are removed when the pool closes. OpenGL-only; not Vulkan acceptance.",
+  "expected": "FormFramebuffer reuses its Identifier across 128x128/256x128, samples cyan in deferred GUI and unregisters on close. Stencil picker allocates, clears, reads an empty index, resizes and releases device targets; readback is OpenGL-only, not Vulkan acceptance.",
   "result": "PASS",
   "logs": [
     "ci-evidence/vulkan/V2/form-framebuffer-client.log",
