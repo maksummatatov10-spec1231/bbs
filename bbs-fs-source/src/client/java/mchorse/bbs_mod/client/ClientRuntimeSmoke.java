@@ -1182,7 +1182,6 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             int backgroundX = Math.min(image.getWidth() - 1, iconX + iconWidth + Math.max(1, Math.round(2 * scaleX)));
             int background = image.getRGB(backgroundX, Math.min(image.getHeight() - 1, iconY + iconHeight / 2));
             int changed = 0;
-            Set<Integer> iconColors = new HashSet<>();
 
             for (int y = Math.max(0, iconY); y < Math.min(image.getHeight(), iconY + iconHeight); y++)
             {
@@ -1196,12 +1195,11 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                     if (difference > 24)
                     {
                         changed++;
-                        iconColors.add(color);
                     }
                 }
             }
 
-            if (changed >= 8 && iconColors.size() >= 2)
+            if (changed >= 8)
             {
                 visibleRows++;
             }
