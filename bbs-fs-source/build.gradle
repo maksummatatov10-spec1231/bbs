@@ -151,8 +151,24 @@ tasks.register("colorFilterSemanticsTest", JavaExec) {
 	mainClass = "mchorse.bbs_mod.film.filters.ColorFilterSemanticsTest"
 }
 
+tasks.register("waveformEnvelopeTest", JavaExec) {
+	group = "verification"
+	description = "Checks PCM waveform envelope ranges across partial blocks and stereo input."
+	dependsOn tasks.named("testClasses"), tasks.named("clientClasses")
+	classpath = sourceSets.test.runtimeClasspath + sourceSets.client.runtimeClasspath
+	mainClass = "mchorse.bbs_mod.audio.WaveformEnvelopeTest"
+}
+
+tasks.register("replayWorkflowSemanticsTest", JavaExec) {
+	group = "verification"
+	description = "Checks replay editing state, stable identity, duplicate, looping and save/load semantics."
+	dependsOn tasks.named("testClasses")
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = "mchorse.bbs_mod.film.replays.ReplayWorkflowSemanticsTest"
+}
+
 tasks.named("check") {
-	dependsOn tasks.named("formRenderRecoveryTest"), tasks.named("migrationTest"), tasks.named("animationEvaluatorTest"), tasks.named("colorFilterSemanticsTest")
+	dependsOn tasks.named("formRenderRecoveryTest"), tasks.named("migrationTest"), tasks.named("animationEvaluatorTest"), tasks.named("colorFilterSemanticsTest"), tasks.named("waveformEnvelopeTest"), tasks.named("replayWorkflowSemanticsTest")
 }
 
 tasks.register('anchorInterpolationTest', JavaExec) {
