@@ -2,16 +2,16 @@
   "schema_version": 1,
   "stage": "V2",
   "scenario": "form-framebuffer-gpu-texture-registration",
-  "source_commit": "d2c027c6d7d6c2c523824de0d0507f3ad4aaf550",
-  "workflow_run_id": "49297765454",
-  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49297765454",
+  "source_commit": "33aa9fa28c25e4d46c483ccb6c070e40d56513b4",
+  "workflow_run_id": "49298948231",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49298948231",
   "minecraft": "1.21.11",
   "java": "21",
   "backend": "OpenGL / Mesa llvmpipe via Xvfb",
   "fixture": {
     "target_size": "128x128"
   },
-  "expected": "FormFramebuffer registers its device-owned texture view under a stable Identifier, keeps it alive through a deferred GUI sample, shows cyan pixels from that sample in the client screenshot, and removes the registration on close. OpenGL-only; not Vulkan acceptance.",
+  "expected": "FramebufferPool leases a 128x128 device target, returns and re-leases the same target with the same registered Identifier, keeps it alive through a deferred GUI sample, shows cyan pixels from that sample in the client screenshot, and removes the registration when the pool closes. OpenGL-only; not Vulkan acceptance.",
   "result": "PASS",
   "logs": [
     "ci-evidence/vulkan/V2/form-framebuffer-client.log",
@@ -25,5 +25,5 @@
     "bytes": 412562
   },
   "renderer_is_vulkan": false,
-  "visual_review": "registration/lifetime smoke only; screenshot is not visual form-content evidence"
+  "visual_review": "agent inspected screenshot: cyan registered framebuffer target is visibly sampled through the deferred GUI path; human review pending"
 }
