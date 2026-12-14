@@ -16,6 +16,8 @@ import mchorse.bbs_mod.resources.Link;
 import mchorse.bbs_mod.settings.values.numeric.ValueFloat;
 import mchorse.bbs_mod.settings.values.core.ValueColor;
 import mchorse.bbs_mod.utils.colors.Color;
+import com.mojang.blaze3d.systems.RenderPass;
+import com.mojang.blaze3d.systems.RenderSystem;
 import mchorse.bbs_mod.graphics.FormFramebuffer;
 import mchorse.bbs_mod.graphics.ScreenPixelProbe;
 import mchorse.bbs_mod.ui.dashboard.UIDashboard;
@@ -24,12 +26,16 @@ import mchorse.bbs_mod.ui.film.replays.ReplayListEntry;
 import mchorse.bbs_mod.ui.model_editor.UIModelEditorPanel;
 import mchorse.bbs_mod.ui.utility.audio.UIAudioEditorPanel;
 import mchorse.bbs_mod.ui.framework.UIScreen;
+import mchorse.bbs_mod.ui.framework.UIContext;
+import mchorse.bbs_mod.ui.framework.elements.UIElement;
 import mchorse.bbs_mod.ui.framework.elements.buttons.UIClickable;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.texture.AbstractTexture;
 import net.minecraft.util.Identifier;
+
+import java.util.OptionalInt;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -73,6 +79,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
     private static FormFramebuffer formFramebuffer;
     private static AbstractTexture formFramebufferRegisteredTexture;
     private static Identifier formFramebufferRegisteredIdentifier;
+    private static UIElement formFramebufferPreviewElement;
     private static File colorFilterBaseline;
     private static CameraClipContext colorFilterContext;
     private static FilterClip colorFilterClip;
@@ -1007,8 +1014,28 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                 fail("Form framebuffer Identifier did not resolve through Minecraft's texture manager");
             }
 
+            try (RenderPass ignored = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
+                () -> "bbs:form_framebuffer_smoke_clear", formFramebuffer.getColorView(), OptionalInt.of(0xff24c6df)))
+            {}
+
+            UIDashboard dashboard = BBSModClient.getDashboard();
+            formFramebufferPreviewElement = new UIElement()
+            {
+                @Override
+                public void render(UIContext context)
+                {
+                    context.batcher.texturedBox(formFramebufferRegisteredIdentifier, 0xffffffff,
+                        this.area.x, this.area.y, this.area.w, this.area.h,
+                        0, 0, 128, 128, 128, 128);
+                    super.render(context);
+                }
+            };
+            formFramebufferPreviewElement.relative(dashboard).xy(0.78F, 0.52F).wh(0.18F, 0.3F);
+            dashboard.add(formFramebufferPreviewElement);
+
             System.out.println("[BBS client smoke] PASS: 128x128 form target registered as "
-                + formFramebufferRegisteredIdentifier + " -> " + formFramebufferRegisteredTexture.getClass().getSimpleName());
+                + formFramebufferRegisteredIdentifier + " -> " + formFramebufferRegisteredTexture.getClass().getSimpleName()
+                + "; attached a visible deferred GUI sample for screenshot validation");
         }
         catch (Throwable e)
         {
@@ -1024,8 +1051,31 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             fail("Form framebuffer client screenshot was captured without a live target and texture-manager entry");
         }
 
-        System.out.println("[BBS client smoke] Screenshot captured with live form framebuffer registration; "
-            + "this probes registration/lifetime, not visible form content");
+        int cyanPixels = 0;
+
+        for (int y = 0; y < image.getHeight(); y++)
+        {
+            for (int x = 0; x < image.getWidth(); x++)
+            {
+                int rgb = image.getRGB(x, y);
+                int red = (rgb >> 16) & 0xff;
+                int green = (rgb >> 8) & 0xff;
+                int blue = rgb & 0xff;
+
+                if (red < 100 && green > 130 && blue > 150)
+                {
+                    cyanPixels++;
+                }
+            }
+        }
+
+        if (cyanPixels < 500)
+        {
+            fail("Deferred form framebuffer sample is not visible in the client screenshot; cyan pixels=" + cyanPixels);
+        }
+
+        System.out.println("[BBS client smoke] PASS: screenshot contains " + cyanPixels
+            + " cyan samples from the form framebuffer's registered texture Identifier");
     }
 
     private static void verifyFormFramebufferRegistration()
@@ -1036,6 +1086,12 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                 != formFramebufferRegisteredTexture)
         {
             fail("Form framebuffer GPU target or stable Identifier registration changed during the client frame");
+        }
+
+        if (formFramebufferPreviewElement != null)
+        {
+            formFramebufferPreviewElement.removeFromParent();
+            formFramebufferPreviewElement = null;
         }
 
         formFramebuffer.close();
