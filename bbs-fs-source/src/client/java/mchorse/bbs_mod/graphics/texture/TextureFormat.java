@@ -1,5 +1,7 @@
 package mchorse.bbs_mod.graphics.texture;
 
+import java.util.Locale;
+
 /**
  * Renderer-neutral description of the pixel data and attachment role of a BBS texture.
  *
@@ -21,7 +23,7 @@ public enum TextureFormat
     {
         try
         {
-            return valueOf(name.toUpperCase());
+            return valueOf(name.toUpperCase(Locale.ROOT));
         }
         catch (Exception ignored)
         {
