@@ -33,8 +33,9 @@ BBS FS has substantial code absent from the 26.3 source, notably cubic/JEM and I
 
 - Target source staging: done; verified all baseline upstream source files were preserved byte-for-byte.
 - CI build workflow: `.github/workflows/build-port.yml` (Java 21). Fast path uses `assemble` (compile + package, avoiding test tasks that launch a dev client), avoids `clean` and `--no-daemon`, enables Gradle build cache/parallel execution, caches `port/.gradle` and `port/build` between runs, limits concurrent duplicate workflows, and uploads Gradle logs on failure. Fixed archive task path from absent `LICENSE` to present `LICENSE.md`. Added upstream `port/api/bbs-api.txt`; its absence caused the initial full `build` to fail at `apiCheck`.
-- Compilation has not been run in this environment (no local Java); workflow must pass before claiming buildable port.
-- XML package copied from 26.3 but not yet wired into a user-facing feature; additional functional ports remain outstanding.
+- Local Java is unavailable; GitHub Actions `assemble` passed on commit `496a423` (Minecraft 1.21.11 code compiled and mod jar packaged). Full `build` originally failed because the copied target workspace lacked `api/bbs-api.txt`; that upstream file is now included. The optimized fast path deliberately skips the slower test/dev-client tasks.
+- Observed wall-clock workflow durations: initial `assemble` about 2m04s; repeat cached run about 1m14s. Current CI uses incremental/cacheable tasks, no `clean`, and restores project build outputs between runs.
+- XML, filter data model and keyframe-section model are copied but not yet wired into all UI/render/replay entry points; additional functional ports remain outstanding.
 
 ### Additional work performed in this checkout
 

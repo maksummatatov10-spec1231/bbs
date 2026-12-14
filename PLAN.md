@@ -11,7 +11,7 @@
 
 ## Current direct work
 
-- `port/` contains 1,629 Java files from BBS FS 1.21.11.
+- `port/` includes the 1,629 upstream Java files for BBS FS 1.21.11 plus the directly added 26.3 model classes.
 - Added `.github/workflows/build-port.yml`, which runs the real Fabric Gradle build on Java 21 and uploads the resulting jar. Optimized for turnaround: no clean build, no forced no-daemon process, build cache/parallel workers, cached `.gradle` and build outputs, and concurrency cancellation for duplicate runs. Failing build logs are uploaded and compiler diagnostics surfaced as annotations.
 - Copied 26.3 XML parser/model (`port/src/main/java/mchorse/bbs_mod/xml/`) and film color-filter value model (`film/filters/{ColorFilter,ColorFilterType,ColorFilters}.java`).
 - Copied replay section model (`film/replays/{KeyframeSection,KeyframeSections}.java`) for channel-scoped repeated/ghost tick ranges.
@@ -25,6 +25,7 @@ Jar class inventory had 572 A-only and 811 B-only class names. Comparing source 
 ## Build and limits
 
 - Compile/test target in GitHub Actions (Java 21). Java/Minecraft 26.3 runtime requires Java 25.
-- No local Java runtime is installed in the sandbox, so no local Gradle compilation is possible. Use the workflow for verification when the branch is pushed/run in Actions.
+- No local Java runtime is installed, so local Gradle compilation is unavailable. GitHub Actions `assemble` passed (commit `496a423`): 1.21.11 sources compile and package. The full `build` had first failed at `apiCheck` because the target repo's `api/bbs-api.txt` was not staged; it is now included. The fast CI path skips full test/dev-client tasks.
+- Speed work: removed `clean` and `--no-daemon`, enabled incremental/cache/parallel builds, cross-run cache for project outputs, and canceled duplicate workflow runs. Observed runtime decreased from roughly 2m04s on the initial run to 1m14s for the immediate cached repeat.
 - API differences between MC 26.3 and 1.21.11 are substantial; direct copy of MC-facing classes is unsafe. Preserve target-specific features and adapt each source addition to 1.21.11 APIs.
 - Avoid copying all 397 files as a single batch: that would replace or conflict with BBS FS's unique capabilities and likely fail compilation. Make concrete compatible additions directly, run CI, and continue within available tool/time budget.
