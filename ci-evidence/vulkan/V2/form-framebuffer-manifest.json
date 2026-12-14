@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "stage": "V2",
+  "scenario": "form-framebuffer-gpu-texture-registration",
+  "source_commit": "9c65b930e717b73e1ec49b307ec6dd10b96483a5",
+  "workflow_run_id": "49296486749",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49296486749",
+  "minecraft": "1.21.11",
+  "java": "21",
+  "backend": "OpenGL / Mesa llvmpipe via Xvfb",
+  "fixture": {
+    "target_size": "128x128"
+  },
+  "expected": "FormFramebuffer registers its device-owned texture view under a stable Identifier, keeps the registration available through a client frame, and removes it on close. Screenshot is the client context; it does not claim visible form output or Vulkan acceptance.",
+  "result": "PASS",
+  "logs": [
+    "ci-evidence/vulkan/V2/form-framebuffer-client.log",
+    "ci-evidence/vulkan/V2/form-framebuffer-minecraft.log"
+  ],
+  "screenshot": {
+    "path": "ci-evidence/vulkan/V2/form-framebuffer-registration-opengl-854x480.png",
+    "sha256": "672d0209fe35293045b4a71a715dcf6971d79be3ca70dda9703e31688f1ff991",
+    "width": 854,
+    "height": 480,
+    "bytes": 412523
+  },
+  "renderer_is_vulkan": false,
+  "visual_review": "registration/lifetime smoke only; screenshot is not visual form-content evidence"
+}
