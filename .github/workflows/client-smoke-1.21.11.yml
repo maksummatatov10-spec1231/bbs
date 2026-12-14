@@ -135,40 +135,7 @@ jobs:
             copy_evidence bbs-fs-source/run/logs/latest.log "$evidence_dir/actor-toggle-minecraft.log"
             if [ "${{ job.status }}" = "success" ]; then FEATURE_TEST_RESULT=PASS; else FEATURE_TEST_RESULT=FAIL; fi
             export FEATURE_TEST_RESULT
-            python3 - "$screenshot" "$evidence_dir/actor-toggle-manifest.json" <<'PY'
-          import hashlib, json, os, struct, sys
-          from pathlib import Path
-          image_path = Path(sys.argv[1])
-          screenshot = None
-          if image_path.is_file():
-              image = image_path.read_bytes()
-              width, height = struct.unpack('>II', image[16:24])
-              screenshot = {
-                  'path': 'ci-evidence/functions/F1/replay-list-actor-toggle-opengl-854x480.png',
-                  'sha256': hashlib.sha256(image).hexdigest(),
-                  'width': width,
-                  'height': height,
-                  'bytes': len(image),
-              }
-          data = {
-              'schema_version': 1,
-              'stage': 'F1',
-              'scenario': 'replay-list-actor-toggle',
-              'source_commit': os.environ['GITHUB_SHA'],
-              'workflow_run_id': os.environ['GITHUB_RUN_ID'],
-              'workflow_run_url': f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
-              'minecraft': '1.21.11',
-              'java': '21',
-              'backend': 'OpenGL / Mesa llvmpipe via Xvfb',
-              'expected': 'Replay list shows actor toggle; CI toggles multiple selected replays off and on, verifies actor-pickup remains available, and checks replay property enabled/rename fan-out and distinct-content duplication.',
-              'result': os.environ['FEATURE_TEST_RESULT'],
-              'logs': ['ci-evidence/functions/F1/actor-toggle-client.log', 'ci-evidence/functions/F1/actor-toggle-minecraft.log'],
-              'screenshot': screenshot,
-              'renderer_is_vulkan': False,
-              'visual_review': 'pending human inspection' if screenshot else 'no screenshot; inspect attached logs'
-          }
-          Path(sys.argv[2]).write_text(json.dumps(data, indent=2) + '\n')
-          PY
+            python3 .github/scripts/write_client_smoke_manifest.py f1 "$screenshot" "$evidence_dir/actor-toggle-manifest.json"
             evidence_files+=("$evidence_dir/actor-toggle-manifest.json")
 
             f2_dir=ci-evidence/functions/F2
@@ -176,44 +143,7 @@ jobs:
             copy_evidence artifacts/actor-toggle-keyframe-editor.png "$f2_dir/replay-keyframe-editor-opengl-854x480.png"
             copy_evidence artifacts/client.log "$f2_dir/replay-list-multi-selection-client.log"
             copy_evidence bbs-fs-source/run/logs/latest.log "$f2_dir/replay-list-multi-selection-minecraft.log"
-            python3 - "$screenshot" artifacts/actor-toggle-keyframe-editor.png "$f2_dir/replay-list-multi-selection-manifest.json" <<'PY'
-          import hashlib, json, os, struct, sys
-          from pathlib import Path
-          def describe(image_path, relative_path):
-              path = Path(image_path)
-              if not path.is_file():
-                  return None
-              image = path.read_bytes()
-              width, height = struct.unpack('>II', image[16:24])
-              return {
-                  'path': relative_path,
-                  'sha256': hashlib.sha256(image).hexdigest(),
-                  'width': width,
-                  'height': height,
-                  'bytes': len(image),
-              }
-          screenshot = describe(sys.argv[1], 'ci-evidence/functions/F2/replay-list-multi-selection-actor-control-opengl-854x480.png')
-          keyframe_screenshot = describe(sys.argv[2], 'ci-evidence/functions/F2/replay-keyframe-editor-opengl-854x480.png')
-          data = {
-              'schema_version': 1,
-              'stage': 'F2',
-              'scenario': 'replay-list-multi-selection-actor-control',
-              'source_commit': os.environ['GITHUB_SHA'],
-              'workflow_run_id': os.environ['GITHUB_RUN_ID'],
-              'workflow_run_url': f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
-              'minecraft': '1.21.11',
-              'java': '21',
-              'backend': 'OpenGL / Mesa llvmpipe via Xvfb',
-              'expected': 'F2 checks replay selection and actor/enable/rename/duplicate/pickup; multi-clip copy/paste, anchored timeline zoom, keyframe create/edit, runner loop/pause, and compressed save/reload with UI rebind. Primary screenshot captures playback; additional screenshot captures the paused keyframe editor.',
-              'result': os.environ['FEATURE_TEST_RESULT'],
-              'logs': ['ci-evidence/functions/F2/replay-list-multi-selection-client.log', 'ci-evidence/functions/F2/replay-list-multi-selection-minecraft.log'],
-              'screenshot': screenshot,
-              'additional_screenshots': [keyframe_screenshot] if keyframe_screenshot else [],
-              'renderer_is_vulkan': False,
-              'visual_review': 'pending human inspection' if screenshot else 'no screenshot; inspect attached logs'
-          }
-          Path(sys.argv[3]).write_text(json.dumps(data, indent=2) + '\n')
-          PY
+            python3 .github/scripts/write_client_smoke_manifest.py f2 "$screenshot" artifacts/actor-toggle-keyframe-editor.png "$f2_dir/replay-list-multi-selection-manifest.json"
             evidence_files+=("$f2_dir/replay-list-multi-selection-manifest.json")
           fi
           if [ "$scenario" = "color-filter" ]; then
@@ -416,41 +346,7 @@ jobs:
             copy_evidence bbs-fs-source/run/logs/latest.log "$evidence_dir/model-preview-minecraft.log"
             if [ "${{ job.status }}" = "success" ]; then FEATURE_TEST_RESULT=PASS; else FEATURE_TEST_RESULT=FAIL; fi
             export FEATURE_TEST_RESULT
-            python3 - "$screenshot" "$evidence_dir/model-preview-manifest.json" <<'PY'
-          import hashlib, json, os, struct, sys
-          from pathlib import Path
-          image_path = Path(sys.argv[1])
-          screenshot = None
-          if image_path.is_file():
-              image = image_path.read_bytes()
-              width, height = struct.unpack('>II', image[16:24])
-              screenshot = {
-                  'path': 'ci-evidence/vulkan/V3/model-preview-opengl-854x480.png',
-                  'sha256': hashlib.sha256(image).hexdigest(),
-                  'width': width,
-                  'height': height,
-                  'bytes': len(image),
-              }
-          data = {
-              'schema_version': 1,
-              'stage': 'V3',
-              'scenario': 'model-preview-gpu-texture-bridge',
-              'source_commit': os.environ['GITHUB_SHA'],
-              'workflow_run_id': os.environ['GITHUB_RUN_ID'],
-              'workflow_run_url': f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
-              'minecraft': '1.21.11',
-              'java': '21',
-              'backend': 'OpenGL / Mesa llvmpipe via Xvfb',
-              'fixture': {'model': 'assets/bbs/assets/models/player/steve'},
-              'expected': 'The visible Model Editor selects its model-geometry page, loads player/steve, explicitly runs the preview target before GUI recording (the title-screen fixture has no world-render callback), then exercises the deferred GUI texture-Identifier blit and checks colorful pixels inside the main viewport region plus screenshot dimensions.',
-              'result': os.environ['FEATURE_TEST_RESULT'],
-              'logs': ['ci-evidence/vulkan/V3/model-preview-client.log', 'ci-evidence/vulkan/V3/model-preview-minecraft.log'],
-              'screenshot': screenshot,
-              'renderer_is_vulkan': False,
-              'visual_review': 'pending human inspection' if screenshot else 'no screenshot; inspect attached logs'
-          }
-          Path(sys.argv[2]).write_text(json.dumps(data, indent=2) + '\n')
-          PY
+            python3 .github/scripts/write_client_smoke_manifest.py model-preview "$screenshot" "$evidence_dir/model-preview-manifest.json"
             evidence_files+=("$evidence_dir/model-preview-manifest.json")
           fi
           if [ "$scenario" = "particle-preview" ]; then
@@ -460,41 +356,7 @@ jobs:
             copy_evidence bbs-fs-source/run/logs/latest.log "$evidence_dir/particle-preview-minecraft.log"
             if [ "${{ job.status }}" = "success" ]; then FEATURE_TEST_RESULT=PASS; else FEATURE_TEST_RESULT=FAIL; fi
             export FEATURE_TEST_RESULT
-            python3 - "$screenshot" "$evidence_dir/particle-preview-manifest.json" <<'PY'
-          import hashlib, json, os, struct, sys
-          from pathlib import Path
-          image_path = Path(sys.argv[1])
-          screenshot = None
-          if image_path.is_file():
-              image = image_path.read_bytes()
-              width, height = struct.unpack('>II', image[16:24])
-              screenshot = {
-                  'path': 'ci-evidence/vulkan/V3/particle-preview-opengl-854x480.png',
-                  'sha256': hashlib.sha256(image).hexdigest(),
-                  'width': width,
-                  'height': height,
-                  'bytes': len(image),
-              }
-          data = {
-              'schema_version': 1,
-              'stage': 'V3',
-              'scenario': 'vanilla-particle-preview-typed-atlas',
-              'source_commit': os.environ['GITHUB_SHA'],
-              'workflow_run_id': os.environ['GITHUB_RUN_ID'],
-              'workflow_run_url': f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
-              'minecraft': '1.21.11',
-              'java': '21',
-              'backend': 'OpenGL / Mesa llvmpipe via Xvfb',
-              'fixture': {'particles': ['minecraft:happy_villager', 'minecraft:flame', 'minecraft:smoke', 'minecraft:block', 'minecraft:lava']},
-              'expected': 'The real particle-type list resolves five vanilla sprites and draws through deferred GUI texture Identifiers; no GL texture ID adaptation is used in the particle sample renderer.',
-              'result': os.environ['FEATURE_TEST_RESULT'],
-              'logs': ['ci-evidence/vulkan/V3/particle-preview-client.log', 'ci-evidence/vulkan/V3/particle-preview-minecraft.log'],
-              'screenshot': screenshot,
-              'renderer_is_vulkan': False,
-              'visual_review': 'pending human inspection' if screenshot else 'no screenshot; inspect attached logs'
-          }
-          Path(sys.argv[2]).write_text(json.dumps(data, indent=2) + '\n')
-          PY
+            python3 .github/scripts/write_client_smoke_manifest.py particle-preview "$screenshot" "$evidence_dir/particle-preview-manifest.json"
             evidence_files+=("$evidence_dir/particle-preview-manifest.json")
           fi
           if [ "${#evidence_files[@]}" -eq 0 ]; then
