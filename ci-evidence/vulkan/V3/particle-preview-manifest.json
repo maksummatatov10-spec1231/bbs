@@ -2,13 +2,13 @@
   "schema_version": 1,
   "stage": "V3",
   "scenario": "vanilla-particle-preview-typed-atlas",
-  "source_commit": "8987f9dd7a71066549a0824f181ef15dd7c313d1",
-  "workflow_run_id": "49363765557",
-  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49363765557",
+  "source_commit": "e8e1d8dd2781638cba80ca266db3c99563690050",
+  "workflow_run_id": "49364658475",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49364658475",
   "minecraft": "1.21.11",
   "java": "21",
   "backend": "OpenGL / Mesa llvmpipe via Xvfb",
-  "result": "FAIL",
+  "result": "PASS",
   "logs": [
     "ci-evidence/vulkan/V3/particle-preview-client.log",
     "ci-evidence/vulkan/V3/particle-preview-minecraft.log"
