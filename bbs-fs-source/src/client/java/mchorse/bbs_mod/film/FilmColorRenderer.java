@@ -105,9 +105,8 @@ public final class FilmColorRenderer
                     return false;
                 }
 
-                GpuTextureView swap = source;
                 source = destination;
-                destination = swap;
+                destination = source == first ? second : first;
             }
         }
 
