@@ -28,6 +28,7 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -415,6 +416,10 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
         {
             fail("Film editor panel was not registered for the color-filter client scenario");
         }
+
+        Object[] gpuTextureFormats = com.mojang.blaze3d.textures.TextureFormat.class.getEnumConstants();
+        System.out.println("[BBS client smoke] Minecraft GPU texture formats: "
+            + (gpuTextureFormats == null ? "<not an enum>" : Arrays.toString(gpuTextureFormats)));
 
         Film film = new Film();
         colorFilterClip = new FilterClip();
