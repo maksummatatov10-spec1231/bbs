@@ -25,5 +25,6 @@
     "bytes": 35053
   },
   "renderer_is_vulkan": false,
-  "visual_review": "pending human inspection"
+  "automated_viewport_color_samples": 4668,
+  "visual_review": "agent inspected screenshot: player model and ground grid visible in main viewport; human review pending"
 }
