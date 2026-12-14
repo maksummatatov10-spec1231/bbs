@@ -20,11 +20,11 @@ public final class UIKeyframeFactoryPredicateTest
         UIKeyframeFactory.registerSheet(sheet -> sheet.id.equals("sample:model"), modelOverride);
         UIKeyframeFactory.registerSheet(sheet -> sheet.id.startsWith("sample:"), fallback);
 
-        check(UIKeyframeFactory.resolveSheetFactory(sheet("sample:mass")) == specific,
+        check(UIKeyframeFactory.<Double>resolveSheetFactory(sheet("sample:mass")) == specific,
             "first matching sheet predicate takes precedence");
-        check(UIKeyframeFactory.resolveSheetFactory(sheet("sample:force")) == fallback,
+        check(UIKeyframeFactory.<Double>resolveSheetFactory(sheet("sample:force")) == fallback,
             "fallback sheet predicate handles other addon channels");
-        check(UIKeyframeFactory.resolveSheetFactory(sheet("sample:model", new ValueString("model", "default"))) == modelOverride,
+        check(UIKeyframeFactory.<String>resolveSheetFactory(sheet("sample:model", new ValueString("model", "default"))) == modelOverride,
             "sheet predicates take precedence over property-specific value editors");
         check(UIKeyframeFactory.resolveSheetFactory(sheet("bbs:unowned")) == null,
             "unmatched property-less track keeps the default factory editor");

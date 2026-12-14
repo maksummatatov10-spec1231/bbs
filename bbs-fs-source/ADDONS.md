@@ -245,6 +245,17 @@ client thread. They must not retain borrowed matrices/UI contexts for background
   refers to the first replay. Resolve it on activation and capture that replay for a dialog.
 - `RegisterTrackStylesEvent.registerLabel(property, IKey)` or the four-argument `register`
   gives a property a live localized label. It affects display only, never saved `TrackId`s.
+- `RegisterKeyframeEditorsEvent` can register an editor by value factory, property, or sheet
+  predicate. Use a predicate when a particular track needs controls that its value type alone
+  cannot describe:
+
+  ```java
+  event.register(sheet -> sheet.id.equals("myaddon:oscillator/frequency"), MyFrequencyEditor::new);
+  ```
+
+  Predicate registrations are checked in registration order before property and value-factory
+  fallbacks; the first match wins. Keep predicates narrow and ensure the editor factory matches
+  every sheet it claims.
 - `TimelineEvents.OVERLAY`: draw over either clip or keyframe timeline. `toX` accepts absolute
   film ticks, including fractions; BBS accounts for the clip's offset, zoom and scroll.
 - `FormPreviewEvents.OVERLAY`: draw after either plain or pickable form preview. The picking
