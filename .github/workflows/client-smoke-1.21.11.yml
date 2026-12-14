@@ -65,7 +65,7 @@ jobs:
             sleep 1
           done
           xdpyinfo -display "$DISPLAY" >/dev/null
-          echo "BBS_CLIENT_SMOKE=$BBS_CLIENT_SMOKE scenario=$BBS_CLIENT_SMOKE_SCENARIO screenshot=$BBS_CLIENT_SMOKE_SCREENSHOT DISPLAY=$DISPLAY" | tee "$GITHUB_WORKSPACE/artifacts/environment.log"
+          echo "BBS_CLIENT_SMOKE=$BBS_CLIENT_SMOKE scenario=$BBS_CLIENT_SMOKE_SCENARIO screenshot=$BBS_CLIENT_SMOKE_SCREENSHOT DISPLAY=$DISPLAY ALSOFT_DRIVERS=$ALSOFT_DRIVERS" | tee "$GITHUB_WORKSPACE/artifacts/environment.log"
           for attempt in 1 2 3; do
             echo "Gradle client attempt $attempt/3" | tee -a "$GITHUB_WORKSPACE/artifacts/client.log"
             if ./gradlew --no-daemon runClient 2>&1 | tee -a "$GITHUB_WORKSPACE/artifacts/client.log"; then
