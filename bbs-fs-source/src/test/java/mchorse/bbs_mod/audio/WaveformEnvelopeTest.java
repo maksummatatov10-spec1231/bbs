@@ -53,9 +53,9 @@ public final class WaveformEnvelopeTest
     {
         byte[] pcm = new byte[4 * 2];
         put(pcm, 0, 0, 2, Short.MIN_VALUE);
-        put(pcm, 0, 1, 2, 16384);
-        put(pcm, 1, 0, 2, 0);
-        put(pcm, 1, 1, 2, -8192);
+        put(pcm, 0, 1, 2, (short) 16384);
+        put(pcm, 1, 0, 2, (short) 0);
+        put(pcm, 1, 1, 2, (short) -8192);
 
         WaveformEnvelope envelope = new WaveformEnvelope(new Wave(1, 2, 1000, 16, pcm));
         WaveformEnvelope.Range range = new WaveformEnvelope.Range();
