@@ -2,20 +2,41 @@
   "schema_version": 1,
   "stage": "F2",
   "scenario": "replay-list-multi-selection-actor-control",
-  "source_commit": "ff13349c5bc9168cc2657639dfb1ce2789b2cea0",
-  "workflow_run_id": "49381783795",
-  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49381783795",
+  "source_commit": "65acb88f383949380592f4bc0075e0ed0ea51a7f",
+  "workflow_run_id": "49382537828",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49382537828",
   "minecraft": "1.21.11",
   "java": "21",
   "backend": "OpenGL / Mesa llvmpipe via Xvfb",
-  "result": "FAIL",
+  "result": "PASS",
   "logs": [
     "ci-evidence/functions/F2/replay-list-multi-selection-client.log",
     "ci-evidence/functions/F2/replay-list-multi-selection-minecraft.log"
   ],
-  "screenshot": null,
+  "screenshot": {
+    "path": "ci-evidence/functions/F2/replay-list-multi-selection-actor-control-opengl-854x480.png",
+    "sha256": "290f68fa6eecdfbce94dab4b9ae9baac4f1182255027c917eb4c0f5e655469ce",
+    "width": 854,
+    "height": 480,
+    "bytes": 37669
+  },
   "renderer_is_vulkan": false,
-  "visual_review": "no screenshot; inspect attached logs",
+  "visual_review": "pending human inspection",
   "expected": "F2 checks replay selection and actor/enable/rename/duplicate/pickup; multi-clip copy/paste, anchored timeline zoom, keyframe create/edit, runner loop/pause, compressed save/reload with UI rebind, and real BBS UI close/reopen followed by restored playback. Primary screenshot captures playback; additional screenshots capture the paused keyframe editor and the reopened BBS dashboard.",
-  "additional_screenshots": []
+  "additional_screenshots": [
+    {
+      "path": "ci-evidence/functions/F2/replay-keyframe-editor-opengl-854x480.png",
+      "sha256": "75498c7ab41e646297a263a59d0e066d69acefb56a25e2b1564c1b95191310c1",
+      "width": 854,
+      "height": 480,
+      "bytes": 37232
+    },
+    {
+      "path": "ci-evidence/functions/F2/replay-ui-close-reopen-opengl-854x480.png",
+      "sha256": "92c1b5872d9dd1f534572c76d4a704af35000f6e1b36dead8157c4f237cde8af",
+      "width": 854,
+      "height": 480,
+      "bytes": 37577
+    }
+  ]
 }
