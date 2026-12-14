@@ -347,6 +347,12 @@ public abstract class UIModelRenderer extends UIElement
      * avoids both; Screen.render then only RECORDS the blit (see {@link #renderModel}, which isolates
      * the blit on its own root layer so it composites correctly).
      */
+    /** Whether this frame's world-phase pass produced a texture ready for the GUI blit. */
+    public boolean hasPreviewTexture()
+    {
+        return this.previewIdentifier != null && this.previewVw > 0 && this.previewVh > 0;
+    }
+
     public void renderModelToTexture(UIContext context)
     {
         this.setupPosition();

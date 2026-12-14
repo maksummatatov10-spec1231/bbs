@@ -62,6 +62,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
     private static boolean waveformScenarioSetup;
     private static UIAudioEditorPanel waveformPanel;
     private static boolean modelPreviewScenarioSetup;
+    private static boolean modelEditorModeSelected;
     private static UIModelEditorPanel modelPreviewPanel;
     private static File colorFilterBaseline;
     private static CameraClipContext colorFilterContext;
@@ -168,6 +169,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             if (scenario.equals(MODEL_PREVIEW_SCENARIO))
             {
                 modelPreviewScenarioSetup = false;
+                modelEditorModeSelected = false;
                 modelPreviewPanel = null;
             }
 
@@ -310,9 +312,28 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
         boolean readyToCaptureColorFilter = scenario.equals(COLOR_FILTER_SCENARIO)
             && colorFilterEnabled && colorFilterFinalCaptureReady;
         boolean readyToCaptureWaveform = scenario.equals(WAVEFORM_SCENARIO) && waveformScenarioSetup;
+        if (scenario.equals(MODEL_PREVIEW_SCENARIO) && modelPreviewScenarioSetup && !modelEditorModeSelected
+            && modelPreviewPanel != null && modelPreviewPanel.getInstance() != null
+            && modelPreviewPanel.getInstance().getModel() != null)
+        {
+            try
+            {
+                var openEditor = UIModelEditorPanel.class.getDeclaredMethod("openEditor", UIModelEditorPanel.Editor.class);
+                openEditor.setAccessible(true);
+                openEditor.invoke(modelPreviewPanel, UIModelEditorPanel.Editor.MODEL);
+                modelEditorModeSelected = true;
+                System.out.println("[BBS client smoke] Selected the model-geometry editor for the main model preview");
+            }
+            catch (ReflectiveOperationException e)
+            {
+                fail("Could not select the model-geometry editor: " + e);
+            }
+        }
+
         boolean readyToCaptureModelPreview = scenario.equals(MODEL_PREVIEW_SCENARIO)
-            && modelPreviewScenarioSetup && modelPreviewPanel != null && modelPreviewPanel.getData() != null
-            && modelPreviewPanel.getInstance() != null && modelPreviewPanel.getInstance().getModel() != null;
+            && modelPreviewScenarioSetup && modelEditorModeSelected && modelPreviewPanel != null
+            && modelPreviewPanel.getData() != null && modelPreviewPanel.getInstance() != null
+            && modelPreviewPanel.getInstance().getModel() != null && modelPreviewPanel.renderer.hasPreviewTexture();
 
         if (!captured && (scenario.equals("dashboard") || actorToggleInteractionVerified
             || readyToCaptureColorFilter || readyToCaptureWaveform || readyToCaptureModelPreview)
@@ -413,7 +434,8 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
 
                 /* The deliberate two-stop exposure probe clips some tones; the audio timeline also has a
                  * mostly-black canvas. Both have stronger scenario-specific pixel checks below. */
-                int minimumColors = scenario.equals(COLOR_FILTER_SCENARIO) || scenario.equals(WAVEFORM_SCENARIO) ? 32 : 64;
+                int minimumColors = scenario.equals(COLOR_FILTER_SCENARIO) || scenario.equals(WAVEFORM_SCENARIO)
+                    || scenario.equals(MODEL_PREVIEW_SCENARIO) ? 32 : 64;
 
                 if (colors.size() < minimumColors)
                 {
@@ -430,12 +452,14 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                 {
                     if (modelPreviewPanel == null || modelPreviewPanel.getData() == null
                         || modelPreviewPanel.getInstance() == null || modelPreviewPanel.getInstance().getModel() == null
-                        || !modelPreviewPanel.editor.isVisible() || !modelPreviewPanel.renderer.isVisible())
+                        || !modelPreviewPanel.editor.isVisible() || !modelPreviewPanel.renderer.isVisible()
+                        || !modelPreviewPanel.renderer.hasPreviewTexture())
                     {
-                        fail("Model preview screenshot was captured without the model editor and loaded preview visible");
+                        fail("Model preview screenshot was captured without the model editor and live preview texture visible");
                     }
 
-                    System.out.println("[BBS client smoke] PASS: visible model editor loaded player/steve with live preview instance");
+                    checkModelPreviewScreenshot(image);
+                    System.out.println("[BBS client smoke] PASS: visible model-geometry editor rendered player/steve into the GPU preview texture and GUI screenshot");
                 }
 
                 if (scenario.equals(COLOR_FILTER_SCENARIO))
@@ -959,6 +983,43 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             e.printStackTrace();
             fail("Could not prepare waveform/color-cue client scenario: " + e);
         }
+    }
+
+    private static void checkModelPreviewScreenshot(BufferedImage image)
+    {
+        var area = modelPreviewPanel.renderer.area;
+        int x1 = Math.max(0, area.x);
+        int y1 = Math.max(0, area.y);
+        int x2 = Math.min(image.getWidth(), area.ex());
+        int y2 = Math.min(image.getHeight(), area.ey());
+        int renderedModelPixels = 0;
+
+        for (int y = y1; y < y2; y += 2)
+        {
+            for (int x = x1; x < x2; x += 2)
+            {
+                int rgb = image.getRGB(x, y);
+                int red = (rgb >> 16) & 0xff;
+                int green = (rgb >> 8) & 0xff;
+                int blue = rgb & 0xff;
+                int brightest = Math.max(red, Math.max(green, blue));
+                int darkest = Math.min(red, Math.min(green, blue));
+
+                if (brightest >= 72 && brightest - darkest >= 20)
+                {
+                    renderedModelPixels++;
+                }
+            }
+        }
+
+        if (renderedModelPixels < 100)
+        {
+            fail("Model preview viewport has no visible model pixels; sampled colorful pixels=" + renderedModelPixels
+                + " in area " + x1 + "," + y1 + ".." + x2 + "," + y2);
+        }
+
+        System.out.println("[BBS client smoke] PASS: model preview viewport contains " + renderedModelPixels
+            + " colorful samples in the loaded model area");
     }
 
     private static void setupModelPreviewScenario()
