@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "stage": "V3",
+  "scenario": "vanilla-particle-preview-typed-atlas",
+  "source_commit": "2727f83639f311758fd25ae33aa0f8d3c78cd812",
+  "workflow_run_id": "49362539457",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49362539457",
+  "minecraft": "1.21.11",
+  "java": "21",
+  "backend": "OpenGL / Mesa llvmpipe via Xvfb",
+  "result": "PASS",
+  "logs": [
+    "ci-evidence/vulkan/V3/particle-preview-client.log",
+    "ci-evidence/vulkan/V3/particle-preview-minecraft.log"
+  ],
+  "screenshot": {
+    "path": "ci-evidence/vulkan/V3/particle-preview-opengl-854x480.png",
+    "sha256": "7f80ba3bfe230d8f644ec590170bd821bb50e3ba511314864c17d3ed6d9a0184",
+    "width": 854,
+    "height": 480,
+    "bytes": 182156
+  },
+  "renderer_is_vulkan": false,
+  "visual_review": "pending human inspection",
+  "fixture": {
+    "particles": [
+      "minecraft:happy_villager",
+      "minecraft:flame",
+      "minecraft:smoke",
+      "minecraft:block",
+      "minecraft:lava"
+    ]
+  },
+  "expected": "The real particle-type list resolves five vanilla sprites and draws through deferred GUI texture Identifiers; no GL texture ID adaptation is used in the particle sample renderer."
+}
