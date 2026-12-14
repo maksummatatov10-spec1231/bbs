@@ -38,5 +38,5 @@
     "bytes": 20754
   },
   "renderer_is_vulkan": false,
-  "visual_review": "pending human inspection"
+  "visual_review": "reviewed: audio editor is visible with the waveform trace and both orange and green cue regions"
 }
