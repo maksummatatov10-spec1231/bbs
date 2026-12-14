@@ -17,8 +17,8 @@ public final class UIKeyframeFactoryPredicateTest
         UIKeyframeFactory.IUIKeyframeFactoryFactory<Double> fallback = (keyframe, editor) -> null;
         UIKeyframeFactory.IUIKeyframeFactoryFactory<String> modelOverride = (keyframe, editor) -> null;
         UIKeyframeFactory.registerSheet(sheet -> sheet.id.equals("sample:mass"), specific);
-        UIKeyframeFactory.registerSheet(sheet -> sheet.id.startsWith("sample:"), fallback);
         UIKeyframeFactory.registerSheet(sheet -> sheet.id.equals("sample:model"), modelOverride);
+        UIKeyframeFactory.registerSheet(sheet -> sheet.id.startsWith("sample:"), fallback);
 
         check(UIKeyframeFactory.resolveSheetFactory(sheet("sample:mass")) == specific,
             "first matching sheet predicate takes precedence");
