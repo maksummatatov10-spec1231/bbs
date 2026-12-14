@@ -6,6 +6,7 @@ import mchorse.bbs_mod.audio.ColorCode;
 import mchorse.bbs_mod.camera.Camera;
 import mchorse.bbs_mod.film.Film;
 import mchorse.bbs_mod.film.FilmColorRenderer;
+import mchorse.bbs_mod.film.FilmManager;
 import mchorse.bbs_mod.data.types.MapType;
 import mchorse.bbs_mod.utils.clips.Clip;
 import mchorse.bbs_mod.film.replays.Replay;
@@ -46,7 +47,10 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -1548,7 +1552,47 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                 fail("Film editor playback control did not pause the runner");
             }
 
-            System.out.println("[BBS client smoke] PASS: actor/enable/rename/duplicate UI; two-clip group copy/paste preserves offsets; film runner plays, advances and pauses while replay loop wraps tick 13 to 1");
+            Path saveFolder = Files.createTempDirectory("bbs-f2-film-reopen-");
+
+            try
+            {
+                FilmManager store = new FilmManager(saveFolder::toFile);
+                Film liveFilm = actorTogglePanel.getData();
+                List<String> replayIds = liveFilm.replays.getList().stream().map(Replay::getId).toList();
+                String replayId = actorToggleReplays.get(0).getId();
+
+                if (!store.save("ci-film", liveFilm.toData().asMap()))
+                {
+                    fail("FilmManager could not persist the edited CI film to its compressed file");
+                }
+
+                Film reopened = new FilmManager(saveFolder::toFile).load("ci-film");
+                Replay reopenedReplay = reopened == null ? null : reopened.replays.getById(replayId);
+                List<Clip> reopenedClips = reopened == null ? List.of() : reopened.camera.get().stream()
+                    .sorted(java.util.Comparator.comparingInt((clip) -> clip.tick.get())).toList();
+
+                if (reopened == null || reopenedReplay == null || !reopenedReplay.label.get().equals("CI renamed replay")
+                    || !reopenedReplay.actor.get() || !reopenedReplay.enabled.get() || reopenedReplay.looping.get() != 12
+                    || !reopened.replays.getList().stream().map(Replay::getId).toList().equals(replayIds)
+                    || reopenedClips.size() != 4 || reopened.camera.calculateDuration() != 170
+                    || reopenedClips.get(2).tick.get() != 100 || reopenedClips.get(2).duration.get() != 20
+                    || reopenedClips.get(3).tick.get() != 140 || reopenedClips.get(3).duration.get() != 30)
+                {
+                    fail("Reloading the saved film lost replay edits, stable IDs, loop state or copied camera clips");
+                }
+            }
+            finally
+            {
+                try (var paths = Files.walk(saveFolder))
+                {
+                    for (Path path : paths.sorted(Comparator.reverseOrder()).toList())
+                    {
+                        Files.deleteIfExists(path);
+                    }
+                }
+            }
+
+            System.out.println("[BBS client smoke] PASS: actor/enable/rename/duplicate UI; two-clip group copy/paste; runner play/pause and loop; compressed FilmManager save/reopen retains replay edits, IDs, loop and camera timeline");
         }
         catch (Throwable e)
         {
