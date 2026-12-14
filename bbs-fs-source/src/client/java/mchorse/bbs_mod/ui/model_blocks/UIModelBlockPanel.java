@@ -12,10 +12,8 @@ import mchorse.bbs_mod.client.BBSRendering;
 import mchorse.bbs_mod.client.render.picker.BBSPickerRenderer;
 import mchorse.bbs_mod.forms.forms.Form;
 import mchorse.bbs_mod.graphics.Draw;
-import mchorse.bbs_mod.graphics.texture.Texture;
 import mchorse.bbs_mod.l10n.keys.IKey;
 import mchorse.bbs_mod.network.ClientNetwork;
-import mchorse.bbs_mod.resources.Link;
 import mchorse.bbs_mod.ui.Keys;
 import mchorse.bbs_mod.ui.UIKeys;
 import mchorse.bbs_mod.ui.dashboard.UIDashboard;
@@ -692,13 +690,11 @@ public class UIModelBlockPanel extends UIDashboardPanel implements GizmoViewport
 
         MinecraftClient mc = MinecraftClient.getInstance();
 
-        this.gizmoStencil.setup(Link.bbs("stencil_model_block"));
+        this.gizmoStencil.setup();
 
         int w = mc.getWindow().getWidth();
         int h = mc.getWindow().getHeight();
-        Texture texture = this.gizmoStencil.getFramebuffer().getMainTexture();
-
-        if (texture.width != w || texture.height != h)
+        if (this.gizmoStencil.getTargetWidth() != w || this.gizmoStencil.getTargetHeight() != h)
         {
             this.gizmoStencil.resize(w, h);
         }

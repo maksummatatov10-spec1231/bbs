@@ -7,12 +7,8 @@ import com.mojang.blaze3d.textures.TextureFormat;
 import mchorse.bbs_mod.BBSModClient;
 import mchorse.bbs_mod.client.render.picker.BBSPickerRenderer;
 import mchorse.bbs_mod.forms.forms.Form;
-import mchorse.bbs_mod.graphics.Framebuffer;
 import mchorse.bbs_mod.graphics.PixelPackState;
-import mchorse.bbs_mod.graphics.Renderbuffer;
 import mchorse.bbs_mod.graphics.texture.GpuTextureBridge;
-import mchorse.bbs_mod.graphics.texture.Texture;
-import mchorse.bbs_mod.resources.Link;
 import mchorse.bbs_mod.utils.MathUtils;
 import mchorse.bbs_mod.ui.framework.UIContext;
 import mchorse.bbs_mod.ui.framework.elements.utils.StencilMap;
@@ -21,7 +17,6 @@ import net.minecraft.client.texture.GlTexture;
 import net.minecraft.util.Identifier;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL30;
 import org.lwjgl.system.MemoryStack;
 
@@ -39,17 +34,19 @@ import java.util.concurrent.atomic.AtomicInteger;
  * target (a {@link GpuTextureView}), not whatever FBO is bound by hand, so the picker draws are now driven by
  * {@link BBSPickerRenderer} through an explicit {@code CommandEncoder.createRenderPass} whose colour/depth come
  * from a device-owned colour ({@link #colorTexture}) + depth ({@link #depthTexture}) pair built here — the same
- * mechanism {@code ModelPreviewRenderer} uses for the in-panel model preview. For read-back the colour texture's
- * GL id is attached to a private raw-GL framebuffer and {@code glReadPixels} samples the pixel under the cursor
- * (faithful to the original). The legacy raw-GL {@link Framebuffer} is retained only so {@code getMainTexture}
- * keeps working for callers (e.g. the picker-preview highlight overlay).</p>
+ * mechanism {@code ModelPreviewRenderer} uses for the in-panel model preview. Target dimensions are tracked as
+ * plain integers, so this class no longer allocates a redundant legacy framebuffer/renderbuffer pair. Pixel
+ * read-back still uses a private raw-GL framebuffer and {@code glReadPixels}; that backend-specific path remains
+ * an explicit V2 blocker until a validated GPU-buffer readback replaces it.</p>
  */
 public class StencilFormFramebuffer
 {
     private static final AtomicInteger NEXT_HIGHLIGHT_ID = new AtomicInteger();
 
     private final Identifier highlightIdentifier = Identifier.of("bbs", "offscreen/stencil_highlight_" + NEXT_HIGHLIGHT_ID.getAndIncrement());
-    private Framebuffer framebuffer;
+    private boolean configured;
+    private int targetWidth = 2;
+    private int targetHeight = 2;
 
     private int index;
     private Map<Integer, Pair<Form, String>> indexMap = new HashMap<>();
@@ -68,9 +65,14 @@ public class StencilFormFramebuffer
     /** Reused readback buffer for the tolerance region pick (grows as needed). */
     private FloatBuffer pickBuffer;
 
-    public Framebuffer getFramebuffer()
+    public int getTargetWidth()
     {
-        return this.framebuffer;
+        return this.targetWidth;
+    }
+
+    public int getTargetHeight()
+    {
+        return this.targetHeight;
     }
 
     /**
@@ -199,29 +201,9 @@ public class StencilFormFramebuffer
         return 0;
     }
 
-    public void setup(Link id)
+    public void setup()
     {
-        if (this.framebuffer != null)
-        {
-            return;
-        }
-
-        this.framebuffer = BBSModClient.getFramebuffers().getFramebuffer(id, (framebuffer) ->
-        {
-            Texture texture = new Texture();
-
-            texture.setSize(2, 2);
-            texture.setFilter(GL11.GL_NEAREST);
-            texture.setWrap(GL13.GL_CLAMP_TO_EDGE);
-
-            Renderbuffer renderbuffer = new Renderbuffer();
-
-            renderbuffer.resize(2, 2);
-
-            framebuffer.deleteTextures().attach(texture, GL30.GL_COLOR_ATTACHMENT0);
-            framebuffer.attach(renderbuffer);
-            framebuffer.unbind();
-        });
+        this.configured = true;
     }
 
     public void resizeGUI(int w, int h)
@@ -233,22 +215,19 @@ public class StencilFormFramebuffer
 
     public void resize(int w, int h)
     {
-        if (this.framebuffer != null)
-        {
-            this.framebuffer.resize(w, h);
-        }
+        this.targetWidth = Math.max(1, w);
+        this.targetHeight = Math.max(1, h);
     }
 
     /**
-     * (Re)build the device colour/depth render-pass attachments to match the current raw-GL stencil texture
-     * size. The picker pass needs depth (nearer bones must occlude farther ones for a correct pick). Cheap
+     * (Re)build the device colour/depth render-pass attachments to match the viewport size. The picker pass
+     * needs depth (nearer bones must occlude farther ones for a correct pick). Cheap
      * no-op while the size is unchanged.
      */
     private void ensureGpuTargets()
     {
-        Texture texture = this.framebuffer.getMainTexture();
-        int w = Math.max(1, texture.width);
-        int h = Math.max(1, texture.height);
+        int w = this.targetWidth;
+        int h = this.targetHeight;
 
         if (this.colorView != null && this.gpuWidth == w && this.gpuHeight == h)
         {
@@ -274,7 +253,7 @@ public class StencilFormFramebuffer
      * Begin a picking pass: clear the colour (transparent black = index 0) and depth, then point
      * {@link BBSPickerRenderer} at this target so the form/model picker draws land here. The render pass itself
      * loads (does not clear), so every form/bone accumulates with depth testing. The 1.21.1 equivalent was
-     * {@code framebuffer.applyClear()} + a raw {@code glBindFramebuffer}.
+     * {@code framebuffer.applyClear()} + a raw {@code glBindFramebuffer}; no legacy FBO is allocated here.
      */
     public void apply()
     {
@@ -370,7 +349,7 @@ public class StencilFormFramebuffer
      */
     public void pick(int x, int y, int radius, int handleMax)
     {
-        if (radius <= 0 || this.framebuffer == null)
+        if (radius <= 0 || !this.configured)
         {
             this.pick(x, y);
 

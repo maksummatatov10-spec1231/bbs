@@ -19,7 +19,6 @@ import mchorse.bbs_mod.forms.renderers.utils.MatrixCache;
 import mchorse.bbs_mod.forms.renderers.utils.MatrixCacheEntry;
 import mchorse.bbs_mod.graphics.Draw;
 import mchorse.bbs_mod.graphics.window.Window;
-import mchorse.bbs_mod.resources.Link;
 import mchorse.bbs_mod.ui.UIKeys;
 import mchorse.bbs_mod.ui.forms.editors.utils.UIFormRenderer;
 import mchorse.bbs_mod.ui.framework.UIBaseMenu;
@@ -802,7 +801,7 @@ public class UIModelEditorRenderer extends UIFormRenderer implements GizmoViewpo
 
     private void ensureFramebuffer()
     {
-        this.stencil.setup(Link.bbs("stencil_model_editor"));
+        this.stencil.setup();
         this.stencil.resizeGUI(this.area.w, this.area.h);
     }
 

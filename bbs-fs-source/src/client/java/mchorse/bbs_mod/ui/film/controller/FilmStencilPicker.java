@@ -13,9 +13,7 @@ import mchorse.bbs_mod.film.replays.Replay;
 import mchorse.bbs_mod.forms.FormUtils;
 import mchorse.bbs_mod.forms.entities.IEntity;
 import mchorse.bbs_mod.forms.forms.Form;
-import mchorse.bbs_mod.graphics.texture.Texture;
 import mchorse.bbs_mod.graphics.window.Window;
-import mchorse.bbs_mod.resources.Link;
 import mchorse.bbs_mod.ui.framework.UIContext;
 import mchorse.bbs_mod.ui.framework.elements.UIElement;
 import mchorse.bbs_mod.ui.utils.StencilFormFramebuffer;
@@ -311,8 +309,6 @@ public class FilmStencilPicker
         Gizmo.INSTANCE.setViewportHeight(viewport.h);
 
         boolean isPlaying = this.controller.isPlaying();
-        Texture mainTexture = this.stencil.getFramebuffer().getMainTexture();
-
         this.stencilMap.setup();
         this.stencil.apply();
 
@@ -452,13 +448,12 @@ public class FilmStencilPicker
 
     private void ensureFramebuffer()
     {
-        this.stencil.setup(Link.bbs("stencil_film"));
+        this.stencil.setup();
 
-        Texture mainTexture = this.stencil.getFramebuffer().getMainTexture();
         int w = BBSRendering.getVideoWidth();
         int h = BBSRendering.getVideoHeight();
 
-        if (mainTexture.width != w || mainTexture.height != h)
+        if (this.stencil.getTargetWidth() != w || this.stencil.getTargetHeight() != h)
         {
             this.stencil.resizeGUI(w, h);
         }
