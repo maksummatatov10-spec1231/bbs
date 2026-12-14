@@ -16,6 +16,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
+import java.util.function.Supplier;
 
 public class Clips extends ValueGroup
 {
@@ -23,6 +25,7 @@ public class Clips extends ValueGroup
 
     private List<Clip> clips = new ArrayList<>();
     private IFactory<Clip, ClipFactoryData> factory;
+    private Supplier<IFactory<Clip, ClipFactoryData>> factorySupplier;
 
     /** Cached {@link #calculateDuration()}, -1 when stale. The UI asks several times per frame. */
     private int cachedDuration = -1;
@@ -34,8 +37,27 @@ public class Clips extends ValueGroup
         this.factory = factory;
     }
 
+    /**
+     * Defers resolving a registry-backed factory until clip data is actually read or written. This
+     * lets replay values be created by CPU-only workflows without eagerly initializing the mod's
+     * Minecraft registries.
+     */
+    public static Clips lazy(String id, Supplier<IFactory<Clip, ClipFactoryData>> factory)
+    {
+        Clips clips = new Clips(id, null);
+        clips.factorySupplier = Objects.requireNonNull(factory);
+
+        return clips;
+    }
+
     public IFactory<Clip, ClipFactoryData> getFactory()
     {
+        if (this.factory == null && this.factorySupplier != null)
+        {
+            this.factory = Objects.requireNonNull(this.factorySupplier.get(), "Clip factory is not initialized");
+            this.factorySupplier = null;
+        }
+
         return this.factory;
     }
 
@@ -340,7 +362,7 @@ public class Clips extends ValueGroup
 
         for (Clip clip : this.clips)
         {
-            list.add(this.factory.toData(clip));
+            list.add(this.getFactory().toData(clip));
         }
 
         return list;
@@ -372,7 +394,7 @@ public class Clips extends ValueGroup
 
             try
             {
-                Clip clip = this.factory.fromData(map);
+                Clip clip = this.getFactory().fromData(map);
 
                 if (clip != null)
                 {
