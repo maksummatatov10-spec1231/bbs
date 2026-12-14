@@ -2,20 +2,27 @@
   "schema_version": 1,
   "stage": "F1",
   "scenario": "audio-waveform-and-color-cues",
-  "source_commit": "2ebc18b97103e3b3e109c8a1b0e2c391d6b5652e",
-  "workflow_run_id": "49284516226",
-  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49284516226",
+  "source_commit": "99eb9cd3e36485ce723a8c30919e93d87a78efb5",
+  "workflow_run_id": "49286164749",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49286164749",
   "minecraft": "1.21.11",
   "java": "21",
   "backend": "OpenGL / Mesa llvmpipe via Xvfb",
-  "expected": "The dashboard switches from its landing screen to the audio editor tab for assets/bbs/assets/sounds/render_complete.ogg, verifies exactly two cue regions, and visibly renders the waveform and colored regions. Audio playback output is not tested.",
-  "failure_note": "Smoke setup loaded the OGG and cue data, but the captured frame remained on the dashboard landing screen; it did not prove visible waveform rendering.",
+  "expected": "Audio editor loads assets/bbs/assets/sounds/render_complete.ogg, verifies exactly two cue regions in the fixture, and renders the waveform and colored regions; screenshot is used for visual review. Audio playback output is not tested.",
   "audio_device": "OpenAL Soft null driver; visual waveform smoke only",
   "fixture": {
     "audio_asset": "bbs-fs-source/src/client/resources/assets/bbs/assets/sounds/render_complete.ogg",
     "cue_regions": [
-      {"start_seconds": 0.1, "end_seconds": 0.55, "color_argb": "0xFFFFA726"},
-      {"start_seconds": 0.7, "end_seconds": 1.25, "color_argb": "0xFF42D392"}
+      {
+        "start_seconds": 0.1,
+        "end_seconds": 0.55,
+        "color_argb": "0xFFFFA726"
+      },
+      {
+        "start_seconds": 0.7,
+        "end_seconds": 1.25,
+        "color_argb": "0xFF42D392"
+      }
     ]
   },
   "result": "FAIL",
@@ -23,7 +30,13 @@
     "ci-evidence/functions/F1/audio-waveform-client.log",
     "ci-evidence/functions/F1/audio-waveform-minecraft.log"
   ],
-  "screenshot": null,
+  "screenshot": {
+    "path": "ci-evidence/functions/F1/audio-waveform-cues-opengl.png",
+    "sha256": "c0f1509c467c23ab0f2a54107cd403755aed539b0a490da5d3cfda6521623714",
+    "width": 854,
+    "height": 480,
+    "bytes": 20754
+  },
   "renderer_is_vulkan": false,
-  "visual_review": "rejected: frame shows the dashboard landing screen, not the waveform editor"
+  "visual_review": "pending human inspection"
 }
