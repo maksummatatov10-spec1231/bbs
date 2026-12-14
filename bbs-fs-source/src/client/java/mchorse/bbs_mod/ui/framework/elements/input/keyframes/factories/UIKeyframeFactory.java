@@ -26,12 +26,18 @@ import mchorse.bbs_mod.utils.keyframes.Keyframe;
 import mchorse.bbs_mod.utils.keyframes.factories.IKeyframeFactory;
 import mchorse.bbs_mod.utils.keyframes.factories.KeyframeFactories;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.function.Predicate;
 
 public abstract class UIKeyframeFactory <T> extends UIElement
 {
     private static final Map<IKeyframeFactory, IUIKeyframeFactoryFactory> FACTORIES = new HashMap<>();
+    private record SheetEntry(Predicate<UIKeyframeSheet> matches, IUIKeyframeFactoryFactory<?> factory) {}
+    private static final List<SheetEntry> SHEET_FACTORIES = new ArrayList<>();
 
     /**
      * Editors bound to one form property rather than to a value type, keyed the same way a track's
@@ -97,6 +103,12 @@ public abstract class UIKeyframeFactory <T> extends UIElement
         PROPERTIES.put(property, factory);
     }
 
+    /** Register a quick value editor for an arbitrary track predicate, ahead of property/factory fallback. */
+    public static <T> void registerSheet(Predicate<UIKeyframeSheet> matches, IUIKeyframeFactoryFactory<T> factory)
+    {
+        SHEET_FACTORIES.add(new SheetEntry(Objects.requireNonNull(matches), Objects.requireNonNull(factory)));
+    }
+
     public static void saveScroll(UIKeyframeFactory editor)
     {
         if (editor != null)
@@ -131,7 +143,26 @@ public abstract class UIKeyframeFactory <T> extends UIElement
         IUIKeyframeGraph graph = editor == null ? null : editor.getGraph();
         UIKeyframeSheet sheet = graph == null ? null : graph.getSheet(keyframe);
 
-        if (sheet == null || sheet.property == null || sheet.isBoneTrack)
+        return resolveSheetFactory(sheet);
+    }
+
+    @SuppressWarnings("unchecked")
+    static <T> IUIKeyframeFactoryFactory<T> resolveSheetFactory(UIKeyframeSheet sheet)
+    {
+        if (sheet == null)
+        {
+            return null;
+        }
+
+        for (SheetEntry entry : SHEET_FACTORIES)
+        {
+            if (entry.matches().test(sheet))
+            {
+                return (IUIKeyframeFactoryFactory<T>) entry.factory();
+            }
+        }
+
+        if (sheet.property == null || sheet.isBoneTrack)
         {
             return null;
         }

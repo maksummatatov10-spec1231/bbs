@@ -1,7 +1,10 @@
 package mchorse.bbs_mod.api.client.events;
 
+import mchorse.bbs_mod.ui.framework.elements.input.keyframes.UIKeyframeSheet;
 import mchorse.bbs_mod.ui.framework.elements.input.keyframes.factories.UIKeyframeFactory;
 import mchorse.bbs_mod.utils.keyframes.factories.IKeyframeFactory;
+
+import java.util.function.Predicate;
 
 /**
  * Posted on the client once BBS has registered the keyframe editors of its own value types.
@@ -19,5 +22,11 @@ public class RegisterKeyframeEditorsEvent
     public <T> void registerProperty(String property, UIKeyframeFactory.IUIKeyframeFactoryFactory<T> editor)
     {
         UIKeyframeFactory.registerProperty(property, editor);
+    }
+
+    /** Register an editor for any replay or animation-state sheet matching the supplied predicate. */
+    public <T> void register(Predicate<UIKeyframeSheet> sheets, UIKeyframeFactory.IUIKeyframeFactoryFactory<T> editor)
+    {
+        UIKeyframeFactory.registerSheet(sheets, editor);
     }
 }

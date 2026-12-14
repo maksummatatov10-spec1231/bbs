@@ -1,0 +1,49 @@
+name: Update BBS FS addon API snapshot
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  api-snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout current Arena branch
+        uses: actions/checkout@v4
+      - name: Verify active work branch
+        run: |
+          if [ "$GITHUB_REF_NAME" != "arena/8cb1e849-bbs" ]; then
+            echo "Refusing to update the API snapshot outside the active Arena branch: $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - name: Generate addon API snapshot
+        working-directory: bbs-fs-source
+        run: ./gradlew --no-daemon apiDump
+      - name: Commit generated snapshot to the current branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bbs-fs-source/api/bbs-api.txt
+          if git diff --cached --quiet; then
+            echo 'Addon API snapshot already matches the source.'
+            exit 0
+          fi
+          git commit -m "Update BBS FS addon API snapshot"
+          for attempt in 1 2 3; do
+            git fetch origin "$GITHUB_REF_NAME"
+            git rebase "origin/$GITHUB_REF_NAME"
+            if git push origin "HEAD:$GITHUB_REF_NAME"; then
+              exit 0
+            fi
+            sleep $((attempt * 5))
+          done
+          echo 'Failed to publish the API snapshot after three push attempts' >&2
+          exit 1

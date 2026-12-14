@@ -208,6 +208,18 @@ tasks.named('check') {
 	dependsOn tasks.named('timelineSectionsTest')
 }
 
+tasks.register('keyframeFactoryPredicateTest', JavaExec) {
+	group = 'verification'
+	description = 'Checks predicate-based addon keyframe value editor registration and precedence.'
+	dependsOn tasks.named('testClasses'), tasks.named('clientClasses')
+	classpath = sourceSets.test.runtimeClasspath + sourceSets.client.runtimeClasspath
+	mainClass = 'mchorse.bbs_mod.ui.framework.elements.input.keyframes.factories.UIKeyframeFactoryPredicateTest'
+}
+
+tasks.named('check') {
+	dependsOn tasks.named('keyframeFactoryPredicateTest')
+}
+
 java {
 	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
 	// if it is present.
