@@ -377,7 +377,20 @@ tasks.register("apiCheck") {
 		def stored = apiSnapshotFile.getText("UTF-8").replace("\r\n", "\n")
 
 		if (stored != current) {
-			throw new GradleException("The addon API no longer matches api/bbs-api.txt. If the change is intended, run `gradlew apiDump` and commit the snapshot along with it; if it is not, this is an addon-breaking change that slipped in.")
+			def expectedLines = stored.readLines()
+			def currentLines = current.readLines()
+			def lineCount = Math.max(expectedLines.size(), currentLines.size())
+			def mismatch = (0..<lineCount).find { index ->
+				(index < expectedLines.size() ? expectedLines[index] : null)
+					!= (index < currentLines.size() ? currentLines[index] : null)
+			}
+			def expectedLine = mismatch < expectedLines.size() ? expectedLines[mismatch] : "<end of snapshot>"
+			def currentLine = mismatch < currentLines.size() ? currentLines[mismatch] : "<end of generated API>"
+
+			throw new GradleException("The addon API no longer matches api/bbs-api.txt at line ${mismatch + 1}.\n"
+				+ "Snapshot: ${expectedLine}\nGenerated: ${currentLine}\n"
+				+ "If the change is intended, run `gradlew apiDump` and commit the snapshot along with it; "
+				+ "if it is not, this is an addon-breaking change that slipped in.")
 		}
 	}
 }
