@@ -1011,10 +1011,19 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
     private static void checkModelPreviewScreenshot(BufferedImage image)
     {
         var area = modelPreviewPanel.renderer.area;
-        int x1 = Math.max(0, area.x);
-        int y1 = Math.max(0, area.y);
-        int x2 = Math.min(image.getWidth(), area.ex());
-        int y2 = Math.min(image.getHeight(), area.ey());
+        var menu = UIScreen.getCurrentMenu();
+
+        if (menu == null || menu.width <= 0 || menu.height <= 0)
+        {
+            fail("Model preview viewport has no live UI coordinate space");
+        }
+
+        float scaleX = image.getWidth() / (float) menu.width;
+        float scaleY = image.getHeight() / (float) menu.height;
+        int x1 = Math.max(0, Math.round(area.x * scaleX));
+        int y1 = Math.max(0, Math.round(area.y * scaleY));
+        int x2 = Math.min(image.getWidth(), Math.round(area.ex() * scaleX));
+        int y2 = Math.min(image.getHeight(), Math.round(area.ey() * scaleY));
         int renderedModelPixels = 0;
 
         for (int y = y1; y < y2; y += 2)
@@ -1059,6 +1068,10 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             }
 
             dashboard.setPanel(modelPreviewPanel);
+            /* Use a viewport width that remains useful at CI's small GUI scale, regardless of split sizes
+             * remembered by a prior local editor session. */
+            modelPreviewPanel.splitter.setValue(220);
+            modelPreviewPanel.uvSplitter.setValue(160);
             modelPreviewPanel.pickData("player/steve");
             System.out.println("[BBS client smoke] Opened model editor tab for bundled player/steve; waiting for model preview bind");
         }
