@@ -22,5 +22,5 @@
     "bytes": 37247
   },
   "renderer_is_vulkan": false,
-  "visual_review": "pending human inspection"
+  "visual_review": "agent inspected screenshot: replay editor is open, two replay rows and selected actor control are visible; human review pending"
 }
