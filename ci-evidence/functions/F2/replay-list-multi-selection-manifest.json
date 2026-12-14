@@ -2,19 +2,25 @@
   "schema_version": 1,
   "stage": "F2",
   "scenario": "replay-list-multi-selection-actor-control",
-  "source_commit": "0b75ed8fc4ba32de6b14e1d9aef9de8a00013e34",
-  "workflow_run_id": "49327199810",
-  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49327199810",
+  "source_commit": "02a71b107a5d7bfc03ce0f58e06b3db469f3b07c",
+  "workflow_run_id": "49328360477",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49328360477",
   "minecraft": "1.21.11",
   "java": "21",
   "backend": "OpenGL / Mesa llvmpipe via Xvfb",
   "expected": "The replay editor selects two rows; actor control toggles both models off/on; enabled and rename properties fan out to both; duplicate creates distinct copies preserving the edited label; actor-pickup remains available. ReplayWorkflowSemanticsTest checks replay state round-trip and CPU loop semantics in Gradle check.",
-  "result": "FAIL",
+  "result": "PASS",
   "logs": [
     "ci-evidence/functions/F2/replay-list-multi-selection-client.log",
     "ci-evidence/functions/F2/replay-list-multi-selection-minecraft.log"
   ],
-  "screenshot": null,
+  "screenshot": {
+    "path": "ci-evidence/functions/F2/replay-list-multi-selection-actor-control-opengl-854x480.png",
+    "sha256": "a8835b63bd6b4657c4078feb1daf4d7a40e233eba66731579da68680291544c9",
+    "width": 854,
+    "height": 480,
+    "bytes": 37419
+  },
   "renderer_is_vulkan": false,
-  "visual_review": "no screenshot; inspect attached logs"
+  "visual_review": "pending human inspection"
 }
