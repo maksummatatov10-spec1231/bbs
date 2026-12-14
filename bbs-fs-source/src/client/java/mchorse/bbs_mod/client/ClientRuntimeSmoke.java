@@ -6,8 +6,11 @@ import mchorse.bbs_mod.audio.ColorCode;
 import mchorse.bbs_mod.camera.Camera;
 import mchorse.bbs_mod.film.Film;
 import mchorse.bbs_mod.film.FilmColorRenderer;
+import mchorse.bbs_mod.data.types.MapType;
+import mchorse.bbs_mod.utils.clips.Clip;
 import mchorse.bbs_mod.film.replays.Replay;
 import mchorse.bbs_mod.camera.clips.CameraClipContext;
+import mchorse.bbs_mod.camera.clips.overwrite.IdleClip;
 import mchorse.bbs_mod.camera.clips.misc.Filter;
 import mchorse.bbs_mod.camera.clips.misc.FilterClip;
 import mchorse.bbs_mod.film.filters.ColorFilter;
@@ -23,6 +26,7 @@ import mchorse.bbs_mod.graphics.FramebufferPool;
 import mchorse.bbs_mod.graphics.ScreenPixelProbe;
 import mchorse.bbs_mod.ui.dashboard.UIDashboard;
 import mchorse.bbs_mod.ui.film.UIFilmPanel;
+import mchorse.bbs_mod.ui.film.UIClips;
 import mchorse.bbs_mod.ui.film.replays.ReplayListEntry;
 import mchorse.bbs_mod.ui.model_editor.UIModelEditorPanel;
 import mchorse.bbs_mod.ui.utility.audio.UIAudioEditorPanel;
@@ -1341,6 +1345,15 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             second.actorPickup.set(true);
             actorToggleReplays = List.of(first, second);
 
+            IdleClip firstClip = new IdleClip();
+            firstClip.tick.set(10);
+            firstClip.duration.set(20);
+            film.camera.addClip(firstClip);
+            IdleClip secondClip = new IdleClip();
+            secondClip.tick.set(50);
+            secondClip.duration.set(30);
+            film.camera.addClip(secondClip);
+
             actorTogglePanel.fill(film);
             /* A real film editor batches edits to its server. This standalone UI fixture has no
              * server connection, so suppress only the undo/sync pump while exercising the control. */
@@ -1476,7 +1489,36 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                 }
             }
 
-            System.out.println("[BBS client smoke] PASS: actor multi-select off/on; properties enabled/rename fan out to both; duplicate creates distinct copies; actor-pickup remains available");
+            UIClips timeline = actorTogglePanel.cameraEditor.clips;
+            timeline.setSelection(List.of(0, 1));
+
+            if (timeline.getClipsFromSelection().size() != 2)
+            {
+                fail("Camera timeline could not retain a two-clip selection");
+            }
+
+            var copyClips = UIClips.class.getDeclaredMethod("copyClips");
+            copyClips.setAccessible(true);
+            MapType clipboard = (MapType) copyClips.invoke(timeline);
+            var pasteClips = UIClips.class.getDeclaredMethod("pasteClips", MapType.class, int.class);
+            pasteClips.setAccessible(true);
+            pasteClips.invoke(timeline, clipboard, 100);
+            List<Clip> pastedClips = timeline.getClipsFromSelection();
+
+            if (pastedClips.size() != 2 || actorTogglePanel.getData().camera.get().size() != 4)
+            {
+                fail("Pasting a multi-clip selection did not create and select exactly two camera clips");
+            }
+
+            pastedClips.sort(java.util.Comparator.comparingInt((clip) -> clip.tick.get()));
+
+            if (pastedClips.get(0).tick.get() != 100 || pastedClips.get(0).duration.get() != 20
+                || pastedClips.get(1).tick.get() != 140 || pastedClips.get(1).duration.get() != 30)
+            {
+                fail("Multi-clip timeline paste did not preserve relative timing and durations");
+            }
+
+            System.out.println("[BBS client smoke] PASS: actor multi-select off/on; enabled/rename fan out; replay duplicates preserve unique ids; two camera clips copy/paste as a selected group with relative timing");
         }
         catch (Throwable e)
         {
