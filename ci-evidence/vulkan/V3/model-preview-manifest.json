@@ -2,9 +2,9 @@
   "schema_version": 1,
   "stage": "V3",
   "scenario": "model-preview-gpu-texture-bridge",
-  "source_commit": "f0d49ac8477225cc1fcda4638327bf1657689dba",
-  "workflow_run_id": "49292873806",
-  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49292873806",
+  "source_commit": "f31d27b2b77cd76d9b77c6f2cea2cc0851bccd2b",
+  "workflow_run_id": "49329209965",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49329209965",
   "minecraft": "1.21.11",
   "java": "21",
   "backend": "OpenGL / Mesa llvmpipe via Xvfb",
@@ -25,6 +25,5 @@
     "bytes": 35053
   },
   "renderer_is_vulkan": false,
-  "automated_viewport_color_samples": 4668,
-  "visual_review": "agent inspected screenshot: player model and ground grid visible in main viewport; human review pending"
+  "visual_review": "pending human inspection"
 }
