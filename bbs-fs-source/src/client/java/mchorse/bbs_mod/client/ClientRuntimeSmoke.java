@@ -1344,7 +1344,52 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                 fail("Replay actor-pickup property was lost while moving the actor toggle");
             }
 
-            System.out.println("[BBS client smoke] PASS: replay-list actor toggle updated two selected replays off and back on; actor-pickup remains in properties");
+            /* Exercise the replay-properties controls through their actual UI callbacks as well as
+             * the relocated actor toggle. The test selection contains two distinct rows, so both
+             * edits must fan out to both models. */
+            var properties = actorTogglePanel.replayEditor.replayProperties;
+            click.invoke(properties.enabled, 0);
+
+            if (actorToggleReplays.stream().anyMatch((replay) -> replay.enabled.get()))
+            {
+                fail("Disabling replay properties did not update every selected replay");
+            }
+
+            click.invoke(properties.enabled, 0);
+
+            if (actorToggleReplays.stream().anyMatch((replay) -> !replay.enabled.get()))
+            {
+                fail("Enabling replay properties did not restore every selected replay");
+            }
+
+            properties.label.callback.accept("CI renamed replay");
+
+            if (actorToggleReplays.stream().anyMatch((replay) -> !replay.label.get().equals("CI renamed replay")))
+            {
+                fail("Renaming through replay properties did not update every selected replay");
+            }
+
+            int replayCount = actorTogglePanel.getData().replays.getList().size();
+            panel.replays.dupeReplay();
+
+            if (actorTogglePanel.getData().replays.getList().size() != replayCount + actorToggleReplays.size())
+            {
+                fail("Duplicating the replay-list selection did not create one copy per selected replay");
+            }
+
+            for (Replay replay : actorToggleReplays)
+            {
+                long copies = actorTogglePanel.getData().replays.getList().stream()
+                    .filter((candidate) -> candidate != replay && candidate.label.get().equals(replay.label.get()))
+                    .count();
+
+                if (copies != 1)
+                {
+                    fail("Replay duplicate did not preserve edited content with a distinct model identity");
+                }
+            }
+
+            System.out.println("[BBS client smoke] PASS: actor multi-select off/on; properties enabled/rename fan out to both; duplicate creates distinct copies; actor-pickup remains available");
         }
         catch (Throwable e)
         {
