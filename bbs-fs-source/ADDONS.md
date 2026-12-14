@@ -132,6 +132,7 @@ The client only, from `BBSModClient`:
 | `RegisterValueWidgetsEvent` | how your settings value types are drawn |
 | `RegisterClipRenderersEvent` | how your clips draw their strip on a timeline |
 | `RegisterTrackStylesEvent` | the colour and icon of your track properties |
+| `RegisterTimelineSectionsEvent` | group and decorate replay-timeline tracks |
 | `RegisterImportersEvent` | what happens to a file of your type dragged into the assets |
 | `RegisterDashboardPanelsEvent` | your own dashboard panel (posted when the dashboard is first opened) |
 | `BBSClientReadyEvent` | the client half is registered |
