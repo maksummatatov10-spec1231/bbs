@@ -1,5 +1,5 @@
-[13:50:49] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 1.21.11 with Fabric Loader 0.19.3
-[13:50:50] [main/INFO] (FabricLoader) Loading 53 mods:
+[13:54:53] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 1.21.11 with Fabric Loader 0.19.3
+[13:54:53] [main/INFO] (FabricLoader) Loading 53 mods:
 	- bbs 2.7-1.21.11
 	- fabric-api 0.141.4+1.21.11
 	- fabric-api-base 1.0.5+4ebb5c083e
@@ -53,27 +53,27 @@
 	- minecraft 1.21.11
 	- mixinextras 0.5.4
 	- sodium 0.8.7+mc1.21.11
-[13:50:50] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.3+mixin.0.8.7/41c4a3984a80f4679e759fb9f495587acc5cdac7/sponge-mixin-0.17.3+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
-[13:50:50] [main/INFO] (FabricLoader/Mixin) Loaded Fabric development mappings for mixin remapper!
-[13:50:50] [main/INFO] (FabricLoader/Mixin) Compatibility level set to JAVA_21
-[13:50:50] [main/WARN] (FabricLoader/Mixin) Reference map 'iris.refmap.json' for mixins.iris.json could not be read. If this is a development environment you can ignore this message
-[13:50:50] [main/WARN] (FabricLoader/Mixin) Reference map 'iris-fabric.refmap.json' for mixins.iris.fabric.json could not be read. If this is a development environment you can ignore this message
-[13:50:50] [main/WARN] (FabricLoader/Mixin) Reference map 'iris.refmap.json' for mixins.iris.fantastic.json could not be read. If this is a development environment you can ignore this message
-[13:50:50] [main/WARN] (FabricLoader/Mixin) Reference map 'iris.refmap.json' for mixins.iris.vertexformat.json could not be read. If this is a development environment you can ignore this message
-[13:50:50] [main/WARN] (FabricLoader/Mixin) Reference map 'iris.refmap.json' for mixins.iris.bettermipmaps.json could not be read. If this is a development environment you can ignore this message
-[13:50:50] [main/WARN] (FabricLoader/Mixin) Reference map 'iris.refmap.json' for mixins.iris.compat.sodium.json could not be read. If this is a development environment you can ignore this message
-[13:50:50] [main/WARN] (FabricLoader/Mixin) Reference map 'iris.refmap.json' for mixins.iris.fixes.maxfpscrash.json could not be read. If this is a development environment you can ignore this message
-[13:50:50] [main/INFO] (Sodium) Loaded configuration file for Sodium: 35 options available, 1 override(s) found
-[13:50:51] [main/WARN] (Sodium) Force-disabling mixin 'features.render.world.sky.LevelRendererMixin' as rule 'mixin.features.render.world.sky' (added by mods [iris]) disables it and children
-[13:50:51] [main/INFO] (Sodium-GraphicsAdapterProbe) Searching for graphics cards...
-[13:50:51] [main/WARN] (Sodium-GraphicsAdapterProbe) Could not find any graphics adapters! Probably the device is not on a bus we can probe, or there are no devices supporting 3D acceleration.
-[13:50:51] [main/WARN] (Sodium-Workarounds) Sodium has applied one or more workarounds to prevent crashes or other issues on your system: [NO_ERROR_CONTEXT_UNSUPPORTED]
-[13:50:51] [main/WARN] (Sodium-Workarounds) This is not necessarily an issue, but it may result in certain features or optimizations being disabled. You can sometimes fix these issues by upgrading your graphics driver.
-[13:50:52] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.4).
-[13:50:53] [Datafixer Bootstrap/INFO] (Minecraft) 287 Datafixer optimizations took 504 milliseconds
-[13:50:59] [Render thread/INFO] (Minecraft) Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
-[13:50:59] [Render thread/INFO] (Minecraft) Setting user: Player519
-[13:51:00] [Download-2/ERROR] (Minecraft) Failed to fetch user properties
+[13:54:53] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.3+mixin.0.8.7/41c4a3984a80f4679e759fb9f495587acc5cdac7/sponge-mixin-0.17.3+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
+[13:54:53] [main/INFO] (FabricLoader/Mixin) Loaded Fabric development mappings for mixin remapper!
+[13:54:53] [main/INFO] (FabricLoader/Mixin) Compatibility level set to JAVA_21
+[13:54:53] [main/WARN] (FabricLoader/Mixin) Reference map 'iris.refmap.json' for mixins.iris.json could not be read. If this is a development environment you can ignore this message
+[13:54:53] [main/WARN] (FabricLoader/Mixin) Reference map 'iris-fabric.refmap.json' for mixins.iris.fabric.json could not be read. If this is a development environment you can ignore this message
+[13:54:53] [main/WARN] (FabricLoader/Mixin) Reference map 'iris.refmap.json' for mixins.iris.fantastic.json could not be read. If this is a development environment you can ignore this message
+[13:54:53] [main/WARN] (FabricLoader/Mixin) Reference map 'iris.refmap.json' for mixins.iris.vertexformat.json could not be read. If this is a development environment you can ignore this message
+[13:54:53] [main/WARN] (FabricLoader/Mixin) Reference map 'iris.refmap.json' for mixins.iris.bettermipmaps.json could not be read. If this is a development environment you can ignore this message
+[13:54:53] [main/WARN] (FabricLoader/Mixin) Reference map 'iris.refmap.json' for mixins.iris.compat.sodium.json could not be read. If this is a development environment you can ignore this message
+[13:54:53] [main/WARN] (FabricLoader/Mixin) Reference map 'iris.refmap.json' for mixins.iris.fixes.maxfpscrash.json could not be read. If this is a development environment you can ignore this message
+[13:54:53] [main/INFO] (Sodium) Loaded configuration file for Sodium: 35 options available, 1 override(s) found
+[13:54:54] [main/WARN] (Sodium) Force-disabling mixin 'features.render.world.sky.LevelRendererMixin' as rule 'mixin.features.render.world.sky' (added by mods [iris]) disables it and children
+[13:54:54] [main/INFO] (Sodium-GraphicsAdapterProbe) Searching for graphics cards...
+[13:54:54] [main/WARN] (Sodium-GraphicsAdapterProbe) Could not find any graphics adapters! Probably the device is not on a bus we can probe, or there are no devices supporting 3D acceleration.
+[13:54:54] [main/WARN] (Sodium-Workarounds) Sodium has applied one or more workarounds to prevent crashes or other issues on your system: [NO_ERROR_CONTEXT_UNSUPPORTED]
+[13:54:54] [main/WARN] (Sodium-Workarounds) This is not necessarily an issue, but it may result in certain features or optimizations being disabled. You can sometimes fix these issues by upgrading your graphics driver.
+[13:54:54] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.4).
+[13:54:55] [Datafixer Bootstrap/INFO] (Minecraft) 287 Datafixer optimizations took 488 milliseconds
+[13:55:00] [Render thread/INFO] (Minecraft) Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
+[13:55:00] [Render thread/INFO] (Minecraft) Setting user: Player535
+[13:55:01] [Download-2/ERROR] (Minecraft) Failed to fetch user properties
 com.mojang.authlib.exceptions.InvalidCredentialsException: Status: 401
 	at knot//com.mojang.authlib.exceptions.MinecraftClientHttpException.toAuthenticationException(MinecraftClientHttpException.java:59)
 	at knot//com.mojang.authlib.yggdrasil.YggdrasilUserApiService.fetchProperties(YggdrasilUserApiService.java:150)
@@ -87,42 +87,42 @@ Caused by: com.mojang.authlib.exceptions.MinecraftClientHttpException: Status: 4
 	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:56)
 	at knot//com.mojang.authlib.yggdrasil.YggdrasilUserApiService.fetchProperties(YggdrasilUserApiService.java:121)
 	... 5 more
-[13:51:00] [Render thread/INFO] (Minecraft) [STDOUT]: [BBS client smoke] Enabled; scenario=dashboard; screenshot: /home/runner/work/bbs/bbs/artifacts/dashboard.png
-[13:51:00] [Render thread/INFO] (Minecraft) [STDOUT]: Loading language file "assets:strings/en_us.json".
-[13:51:00] [Render thread/INFO] (Minecraft) [STDERR]: java.io.FileNotFoundException: /home/runner/work/bbs/bbs/bbs-fs-source/run/config/bbs/settings/categories.json (No such file or directory)
-[13:51:00] [Render thread/INFO] (Minecraft) [STDERR]: 	at java.base/java.io.FileInputStream.open0(Native Method)
-[13:51:00] [Render thread/INFO] (Minecraft) [STDERR]: 	at java.base/java.io.FileInputStream.open(FileInputStream.java:213)
-[13:51:00] [Render thread/INFO] (Minecraft) [STDERR]: 	at java.base/java.io.FileInputStream.<init>(FileInputStream.java:152)
-[13:51:00] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//mchorse.bbs_mod.utils.IOUtils.readText(IOUtils.java:31)
-[13:51:00] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//mchorse.bbs_mod.data.DataToString.read(DataToString.java:184)
-[13:51:00] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//mchorse.bbs_mod.forms.CategoryPreferences.read(CategoryPreferences.java:59)
-[13:51:00] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//mchorse.bbs_mod.forms.FormCategories.setup(FormCategories.java:70)
-[13:51:00] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//mchorse.bbs_mod.BBSResources.init(BBSResources.java:23)
-[13:51:00] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//mchorse.bbs_mod.BBSModClient.onInitializeClient(BBSModClient.java:618)
-[13:51:00] [Render thread/INFO] (Minecraft) [STDERR]: 	at net.fabricmc.loader.impl.FabricLoaderImpl.invokeEntrypoints(FabricLoaderImpl.java:409)
-[13:51:00] [Render thread/INFO] (Minecraft) [STDERR]: 	at net.fabricmc.loader.impl.game.minecraft.Hooks.startClient(Hooks.java:53)
-[13:51:00] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//net.minecraft.client.MinecraftClient.<init>(MinecraftClient.java:475)
-[13:51:00] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//net.minecraft.client.main.Main.main(Main.java:234)
-[13:51:00] [Render thread/INFO] (Minecraft) [STDERR]: 	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:514)
-[13:51:00] [Render thread/INFO] (Minecraft) [STDERR]: 	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
-[13:51:00] [Render thread/INFO] (Minecraft) [STDERR]: 	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
-[13:51:00] [Render thread/INFO] (Minecraft) [STDERR]: 	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
-[13:51:00] [Render thread/INFO] (BBSRendering) [BBS shaders] Iris integration on
-[13:51:00] [Render thread/INFO] (Indigo) [Indigo] Different rendering plugin detected; not applying Indigo.
-[13:51:01] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.3.3-snapshot
-[13:51:01] [ForkJoinPool.commonPool-worker-1/WARN] (Iris) [Iris Update Check] This version doesn't have an update index, skipping.
-[13:51:02] [Render thread/INFO] (Iris) Debug functionality is disabled.
-[13:51:02] [Render thread/INFO] (Iris) OpenGL 4.5 detected, enabling DSA.
-[13:51:02] [Render thread/INFO] (Iris) Shaders are disabled because no valid shaderpack is selected
-[13:51:02] [Render thread/INFO] (Minecraft) OpenGL Vendor: Mesa
-[13:51:02] [Render thread/INFO] (Minecraft) OpenGL Renderer: llvmpipe (LLVM 22.1.2, 256 bits)
-[13:51:02] [Render thread/INFO] (Minecraft) OpenGL Version: 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
-[13:51:02] [Render thread/INFO] (Minecraft) Using optional rendering extensions: GL_ARB_buffer_storage, GL_KHR_debug, GL_ARB_vertex_attrib_binding, GL_ARB_direct_state_access, GL_EXT_texture_filter_anisotropic
-[13:51:03] [Render thread/INFO] (Iris) Hardware information:
-[13:51:03] [Render thread/INFO] (Iris) CPU: 4x INTEL(R) XEON(R) PLATINUM 8573C
-[13:51:03] [Render thread/INFO] (Iris) GPU: llvmpipe (LLVM 22.1.2, 256 bits) (Supports OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1)
-[13:51:03] [Render thread/INFO] (Iris) OS: Linux (7.0.0-1020-azure)
-[13:51:03] [Render thread/ERROR] (Minecraft) Error while loading the narrator
+[13:55:01] [Render thread/INFO] (Minecraft) [STDOUT]: [BBS client smoke] Enabled; scenario=dashboard; screenshot: /home/runner/work/bbs/bbs/artifacts/dashboard.png
+[13:55:01] [Render thread/INFO] (Minecraft) [STDOUT]: Loading language file "assets:strings/en_us.json".
+[13:55:01] [Render thread/INFO] (Minecraft) [STDERR]: java.io.FileNotFoundException: /home/runner/work/bbs/bbs/bbs-fs-source/run/config/bbs/settings/categories.json (No such file or directory)
+[13:55:01] [Render thread/INFO] (Minecraft) [STDERR]: 	at java.base/java.io.FileInputStream.open0(Native Method)
+[13:55:01] [Render thread/INFO] (Minecraft) [STDERR]: 	at java.base/java.io.FileInputStream.open(FileInputStream.java:213)
+[13:55:01] [Render thread/INFO] (Minecraft) [STDERR]: 	at java.base/java.io.FileInputStream.<init>(FileInputStream.java:152)
+[13:55:01] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//mchorse.bbs_mod.utils.IOUtils.readText(IOUtils.java:31)
+[13:55:01] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//mchorse.bbs_mod.data.DataToString.read(DataToString.java:184)
+[13:55:01] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//mchorse.bbs_mod.forms.CategoryPreferences.read(CategoryPreferences.java:59)
+[13:55:01] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//mchorse.bbs_mod.forms.FormCategories.setup(FormCategories.java:70)
+[13:55:01] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//mchorse.bbs_mod.BBSResources.init(BBSResources.java:23)
+[13:55:01] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//mchorse.bbs_mod.BBSModClient.onInitializeClient(BBSModClient.java:618)
+[13:55:01] [Render thread/INFO] (Minecraft) [STDERR]: 	at net.fabricmc.loader.impl.FabricLoaderImpl.invokeEntrypoints(FabricLoaderImpl.java:409)
+[13:55:01] [Render thread/INFO] (Minecraft) [STDERR]: 	at net.fabricmc.loader.impl.game.minecraft.Hooks.startClient(Hooks.java:53)
+[13:55:01] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//net.minecraft.client.MinecraftClient.<init>(MinecraftClient.java:475)
+[13:55:01] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//net.minecraft.client.main.Main.main(Main.java:234)
+[13:55:01] [Render thread/INFO] (Minecraft) [STDERR]: 	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:514)
+[13:55:01] [Render thread/INFO] (Minecraft) [STDERR]: 	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+[13:55:01] [Render thread/INFO] (Minecraft) [STDERR]: 	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+[13:55:01] [Render thread/INFO] (Minecraft) [STDERR]: 	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
+[13:55:01] [Render thread/INFO] (BBSRendering) [BBS shaders] Iris integration on
+[13:55:01] [Render thread/INFO] (Indigo) [Indigo] Different rendering plugin detected; not applying Indigo.
+[13:55:01] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.3.3-snapshot
+[13:55:01] [ForkJoinPool.commonPool-worker-1/WARN] (Iris) [Iris Update Check] This version doesn't have an update index, skipping.
+[13:55:03] [Render thread/INFO] (Iris) Debug functionality is disabled.
+[13:55:03] [Render thread/INFO] (Iris) OpenGL 4.5 detected, enabling DSA.
+[13:55:03] [Render thread/INFO] (Iris) Shaders are disabled because no valid shaderpack is selected
+[13:55:03] [Render thread/INFO] (Minecraft) OpenGL Vendor: Mesa
+[13:55:03] [Render thread/INFO] (Minecraft) OpenGL Renderer: llvmpipe (LLVM 22.1.2, 256 bits)
+[13:55:03] [Render thread/INFO] (Minecraft) OpenGL Version: 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+[13:55:03] [Render thread/INFO] (Minecraft) Using optional rendering extensions: GL_ARB_buffer_storage, GL_KHR_debug, GL_ARB_vertex_attrib_binding, GL_ARB_direct_state_access, GL_EXT_texture_filter_anisotropic
+[13:55:03] [Render thread/INFO] (Iris) Hardware information:
+[13:55:03] [Render thread/INFO] (Iris) CPU: 4x AMD EPYC 9V74 80-Core Processor
+[13:55:03] [Render thread/INFO] (Iris) GPU: llvmpipe (LLVM 22.1.2, 256 bits) (Supports OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1)
+[13:55:03] [Render thread/INFO] (Iris) OS: Linux (7.0.0-1020-azure)
+[13:55:03] [Render thread/ERROR] (Minecraft) Error while loading the narrator
 com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
 	at knot//com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:81)
 	at knot//com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18)
@@ -155,8 +155,8 @@ Native library (linux-x86-64/libflite.so) not found in resource path (/home/runn
 		at knot//com.sun.jna.Native.extractFromResourcePath(Native.java:1141)
 		at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297)
 		... 12 more
-[13:51:03] [Download-2/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
-[13:51:03] [Download-2/ERROR] (Minecraft) Failed to fetch Realms feature flags
+[13:55:03] [Download-2/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[13:55:03] [Download-2/ERROR] (Minecraft) Failed to fetch Realms feature flags
 net.minecraft.client.realms.exception.RealmsServiceException: Realms authentication error with message 'java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC'
 	at knot//net.minecraft.client.realms.RealmsClient.execute(RealmsClient.java:526)
 	at knot//net.minecraft.client.realms.RealmsClient.fetchFeatureFlags(RealmsClient.java:186)
@@ -164,80 +164,77 @@ net.minecraft.client.realms.exception.RealmsServiceException: Realms authenticat
 	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
 	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
 	at java.base/java.lang.Thread.run(Thread.java:1583)
-[13:51:03] [Render thread/INFO] (Minecraft) Reloading ResourceManager: vanilla, bbs, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-client-gametest-api-v1, fabric-command-api-v2, fabric-content-registries-v0, fabric-convention-tags-v1, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-gametest-api-v1, fabric-item-api-v1, fabric-item-group-api-v1, fabric-key-binding-api-v1, fabric-lifecycle-events-v1, fabric-loot-api-v2, fabric-loot-api-v3, fabric-message-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-rendering-fluids-v1, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-resource-loader-v1, fabric-screen-api-v1, fabric-screen-handler-api-v1, fabric-serialization-api-v1, fabric-sound-api-v1, fabric-tag-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader, iris, sodium
-[13:51:03] [Render thread/INFO] (Minecraft) [STDOUT]: [BBS client smoke] Client tick 1; screen=net.minecraft.client.gui.screen.MessageScreen@374472fe
-[13:51:03] [Render thread/INFO] (Minecraft) [STDOUT]: [BBS client smoke] Suppressed first-run BBS tours for a clean dashboard capture
-[13:51:03] [Render thread/INFO] (Minecraft) [STDOUT]: Dashboard panel "morphing" built in 127.3 ms
-[13:51:04] [Worker-Main-3/INFO] (Minecraft) Found unifont_all_no_pua-17.0.01.hex, loading
-[13:51:04] [Worker-Main-2/INFO] (Minecraft) Found unifont_pua-17.0.01.hex, loading
-[13:51:04] [Render thread/INFO] (Minecraft) [STDOUT]: Dashboard panel "film" built in 186.1 ms
-[13:51:04] [Render thread/INFO] (Minecraft) [STDOUT]: Dashboard panel "model blocks" built in 21.7 ms
-[13:51:04] [Render thread/INFO] (Minecraft) [STDOUT]: Dashboard panel "particles" built in 149.1 ms
-[13:51:04] [Worker-Main-3/INFO] (Minecraft) Found unifont_jp_patch-17.0.01.hex, loading
-[13:51:04] [Render thread/INFO] (Minecraft) [STDOUT]: Dashboard panel "model editor" built in 227.4 ms
-[13:51:04] [Render thread/INFO] (Minecraft) [STDOUT]: Dashboard panel "textures" built in 203.4 ms
-[13:51:04] [Render thread/INFO] (Minecraft) [STDOUT]: Dashboard panel "audio" built in 10.0 ms
-[13:51:04] [Render thread/INFO] (Minecraft) [STDOUT]: Dashboard panel "add-ons" built in 3.6 ms
-[13:51:04] [Render thread/INFO] (BBSRendering) [BBS film] setCustomSize customSize=true w=0 h=0 (stored width/height will be 0/0)
-[13:51:04] [Render thread/INFO] (BBSRendering) [BBS film] setCustomSize customSize=true w=504 h=248 (stored width/height will be 504/248)
-[13:51:04] [Render thread/INFO] (Minecraft) [STDOUT]: [BBS client smoke] Opened BBS dashboard at tick 1
-[13:51:06] [Worker-Main-3/WARN] (Minecraft) Missing texture references in model bbs:item/model:
+[13:55:04] [Render thread/INFO] (Minecraft) Reloading ResourceManager: vanilla, bbs, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-client-gametest-api-v1, fabric-command-api-v2, fabric-content-registries-v0, fabric-convention-tags-v1, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-gametest-api-v1, fabric-item-api-v1, fabric-item-group-api-v1, fabric-key-binding-api-v1, fabric-lifecycle-events-v1, fabric-loot-api-v2, fabric-loot-api-v3, fabric-message-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-rendering-fluids-v1, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-resource-loader-v1, fabric-screen-api-v1, fabric-screen-handler-api-v1, fabric-serialization-api-v1, fabric-sound-api-v1, fabric-tag-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader, iris, sodium
+[13:55:04] [Render thread/INFO] (Minecraft) [STDOUT]: [BBS client smoke] Client tick 1; screen=net.minecraft.client.gui.screen.MessageScreen@4cca4603
+[13:55:04] [Render thread/INFO] (Minecraft) [STDOUT]: [BBS client smoke] Suppressed first-run BBS tours for a clean dashboard capture
+[13:55:04] [Render thread/INFO] (Minecraft) [STDOUT]: Dashboard panel "morphing" built in 94.4 ms
+[13:55:04] [Render thread/INFO] (Minecraft) [STDOUT]: Dashboard panel "film" built in 129.9 ms
+[13:55:04] [Render thread/INFO] (Minecraft) [STDOUT]: Dashboard panel "model blocks" built in 12.8 ms
+[13:55:04] [Worker-Main-1/INFO] (Minecraft) Found unifont_all_no_pua-17.0.01.hex, loading
+[13:55:04] [Worker-Main-2/INFO] (Minecraft) Found unifont_pua-17.0.01.hex, loading
+[13:55:04] [Render thread/INFO] (Minecraft) [STDOUT]: Dashboard panel "particles" built in 55.4 ms
+[13:55:04] [Render thread/INFO] (Minecraft) [STDOUT]: Dashboard panel "model editor" built in 127.7 ms
+[13:55:04] [Render thread/INFO] (Minecraft) [STDOUT]: Dashboard panel "textures" built in 87.3 ms
+[13:55:04] [Render thread/INFO] (Minecraft) [STDOUT]: Dashboard panel "audio" built in 3.4 ms
+[13:55:04] [Render thread/INFO] (Minecraft) [STDOUT]: Dashboard panel "add-ons" built in 0.2 ms
+[13:55:04] [Worker-Main-1/INFO] (Minecraft) Found unifont_jp_patch-17.0.01.hex, loading
+[13:55:05] [Render thread/INFO] (BBSRendering) [BBS film] setCustomSize customSize=true w=0 h=0 (stored width/height will be 0/0)
+[13:55:05] [Render thread/INFO] (BBSRendering) [BBS film] setCustomSize customSize=true w=504 h=248 (stored width/height will be 504/248)
+[13:55:05] [Render thread/INFO] (Minecraft) [STDOUT]: [BBS client smoke] Opened BBS dashboard at tick 1
+[13:55:06] [Worker-Main-1/WARN] (Minecraft) Missing texture references in model bbs:item/model:
     particle
-[13:51:06] [Worker-Main-3/WARN] (Minecraft) Missing texture references in model bbs:item/gun:
+[13:55:06] [Worker-Main-1/WARN] (Minecraft) Missing texture references in model bbs:item/gun:
     particle
-[13:51:06] [Render thread/INFO] (Minecraft) [STDOUT]: Loading language file "assets:strings/en_us.json".
-[13:51:06] [Render thread/INFO] (Minecraft) OpenAL initialized on device No Output
-[13:51:06] [Render thread/INFO] (Minecraft) Sound engine started
-[13:51:06] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
-[13:51:06] [Render thread/INFO] (Minecraft) Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
-[13:51:06] [Render thread/INFO] (Minecraft) Created: 2048x1024x0 minecraft:textures/atlas/armor_trims.png-atlas
-[13:51:06] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
-[13:51:06] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
-[13:51:06] [Render thread/INFO] (Minecraft) Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
-[13:51:06] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
-[13:51:06] [Render thread/INFO] (Minecraft) Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
-[13:51:06] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
-[13:51:06] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/beds.png-atlas
-[13:51:06] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
-[13:51:07] [Render thread/INFO] (Minecraft) Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
-[13:51:07] [Render thread/INFO] (Minecraft) Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
-[13:51:07] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/signs.png-atlas
-[13:51:07] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
-[13:51:07] [Render thread/INFO] (Minecraft) [STDERR]: java.io.FileNotFoundException: /home/runner/work/bbs/bbs/bbs-fs-source/run/config/bbs/settings/categories.json (No such file or directory)
-[13:51:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at java.base/java.io.FileInputStream.open0(Native Method)
-[13:51:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at java.base/java.io.FileInputStream.open(FileInputStream.java:213)
-[13:51:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at java.base/java.io.FileInputStream.<init>(FileInputStream.java:152)
-[13:51:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//mchorse.bbs_mod.utils.IOUtils.readText(IOUtils.java:31)
-[13:51:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//mchorse.bbs_mod.data.DataToString.read(DataToString.java:184)
-[13:51:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//mchorse.bbs_mod.forms.CategoryPreferences.read(CategoryPreferences.java:59)
-[13:51:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//mchorse.bbs_mod.forms.FormCategories.setup(FormCategories.java:70)
-[13:51:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//mchorse.bbs_mod.BBSModClient.reloadFromResourcePacks(BBSModClient.java:249)
-[13:51:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//mchorse.bbs_mod.BBSModClient$2.reload(BBSModClient.java:571)
-[13:51:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//net.minecraft.resource.SynchronousResourceReloader.method_29490(SynchronousResourceReloader.java:17)
-[13:51:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at java.base/java.util.concurrent.CompletableFuture$UniRun.tryFire(CompletableFuture.java:787)
-[13:51:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482)
-[13:51:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//net.minecraft.resource.SimpleResourceReload.method_67574(SimpleResourceReload.java:59)
-[13:51:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//net.minecraft.util.thread.ThreadExecutor.executeTask(ThreadExecutor.java:169)
-[13:51:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//net.minecraft.util.thread.ReentrantThreadExecutor.executeTask(ReentrantThreadExecutor.java:23)
-[13:51:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//net.minecraft.util.thread.ThreadExecutor.runTask(ThreadExecutor.java:143)
-[13:51:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//net.minecraft.util.thread.ThreadExecutor.runTasks(ThreadExecutor.java:124)
-[13:51:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//net.minecraft.client.MinecraftClient.render(MinecraftClient.java:1339)
-[13:51:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//net.minecraft.client.MinecraftClient.run(MinecraftClient.java:966)
-[13:51:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//net.minecraft.client.main.Main.main(Main.java:250)
-[13:51:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:514)
-[13:51:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
-[13:51:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
-[13:51:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
-[13:51:07] [Render thread/INFO] (BBSRendering) [BBS film] setCustomSize customSize=false w=0 h=0 (stored width/height will be 0/0)
-[13:51:07] [Render thread/INFO] (Minecraft) [STDOUT]: [BBS client smoke] Dismissing first-run accessibility onboarding
-[13:51:07] [Render thread/INFO] (Iris) Creating pipeline for dimension minecraft:overworld
-[13:51:07] [Render thread/INFO] (Minecraft) [STDOUT]: [BBS client smoke] Suppressed first-run BBS tours for a clean dashboard capture
-[13:51:07] [Render thread/INFO] (BBSRendering) [BBS film] setCustomSize customSize=true w=504 h=248 (stored width/height will be 504/248)
-[13:51:07] [Render thread/INFO] (BBSRendering) [BBS film] setCustomSize customSize=true w=0 h=0 (stored width/height will be 0/0)
-[13:51:07] [Render thread/INFO] (BBSRendering) [BBS film] setCustomSize customSize=true w=504 h=248 (stored width/height will be 504/248)
-[13:51:07] [Render thread/INFO] (Minecraft) [STDOUT]: [BBS client smoke] Opened BBS dashboard at tick 33
-[13:51:07] [IO-Worker-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
-[13:51:07] [IO-Worker-1/ERROR] (Minecraft) Couldn't connect to realms
+[13:55:06] [Render thread/INFO] (Minecraft) [STDOUT]: Loading language file "assets:strings/en_us.json".
+[13:55:06] [Render thread/INFO] (Minecraft) OpenAL initialized on device No Output
+[13:55:06] [Render thread/INFO] (Minecraft) Sound engine started
+[13:55:06] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[13:55:06] [Render thread/INFO] (Minecraft) Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[13:55:06] [Render thread/INFO] (Minecraft) Created: 2048x1024x0 minecraft:textures/atlas/armor_trims.png-atlas
+[13:55:06] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[13:55:06] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[13:55:06] [Render thread/INFO] (Minecraft) Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[13:55:06] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[13:55:06] [Render thread/INFO] (Minecraft) Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[13:55:06] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[13:55:06] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/beds.png-atlas
+[13:55:06] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
+[13:55:06] [Render thread/INFO] (Minecraft) Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[13:55:06] [Render thread/INFO] (Minecraft) Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[13:55:06] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/signs.png-atlas
+[13:55:06] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[13:55:07] [Render thread/INFO] (Minecraft) [STDERR]: java.io.FileNotFoundException: /home/runner/work/bbs/bbs/bbs-fs-source/run/config/bbs/settings/categories.json (No such file or directory)
+[13:55:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at java.base/java.io.FileInputStream.open0(Native Method)
+[13:55:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at java.base/java.io.FileInputStream.open(FileInputStream.java:213)
+[13:55:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at java.base/java.io.FileInputStream.<init>(FileInputStream.java:152)
+[13:55:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//mchorse.bbs_mod.utils.IOUtils.readText(IOUtils.java:31)
+[13:55:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//mchorse.bbs_mod.data.DataToString.read(DataToString.java:184)
+[13:55:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//mchorse.bbs_mod.forms.CategoryPreferences.read(CategoryPreferences.java:59)
+[13:55:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//mchorse.bbs_mod.forms.FormCategories.setup(FormCategories.java:70)
+[13:55:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//mchorse.bbs_mod.BBSModClient.reloadFromResourcePacks(BBSModClient.java:249)
+[13:55:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//mchorse.bbs_mod.BBSModClient$2.reload(BBSModClient.java:571)
+[13:55:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//net.minecraft.resource.SynchronousResourceReloader.method_29490(SynchronousResourceReloader.java:17)
+[13:55:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at java.base/java.util.concurrent.CompletableFuture$UniRun.tryFire(CompletableFuture.java:787)
+[13:55:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482)
+[13:55:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//net.minecraft.resource.SimpleResourceReload.method_67574(SimpleResourceReload.java:59)
+[13:55:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//net.minecraft.util.thread.ThreadExecutor.executeTask(ThreadExecutor.java:169)
+[13:55:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//net.minecraft.util.thread.ReentrantThreadExecutor.executeTask(ReentrantThreadExecutor.java:23)
+[13:55:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//net.minecraft.util.thread.ThreadExecutor.runTask(ThreadExecutor.java:143)
+[13:55:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//net.minecraft.util.thread.ThreadExecutor.runTasks(ThreadExecutor.java:124)
+[13:55:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//net.minecraft.client.MinecraftClient.render(MinecraftClient.java:1339)
+[13:55:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//net.minecraft.client.MinecraftClient.run(MinecraftClient.java:966)
+[13:55:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at knot//net.minecraft.client.main.Main.main(Main.java:250)
+[13:55:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:514)
+[13:55:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+[13:55:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+[13:55:07] [Render thread/INFO] (Minecraft) [STDERR]: 	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
+[13:55:07] [Render thread/INFO] (BBSRendering) [BBS film] setCustomSize customSize=false w=0 h=0 (stored width/height will be 0/0)
+[13:55:07] [Render thread/INFO] (Minecraft) [STDOUT]: [BBS client smoke] Dismissing first-run accessibility onboarding
+[13:55:07] [Render thread/INFO] (Iris) Creating pipeline for dimension minecraft:overworld
+[13:55:07] [Render thread/INFO] (Minecraft) [STDOUT]: [BBS client smoke] Suppressed first-run BBS tours for a clean dashboard capture
+[13:55:07] [Render thread/INFO] (BBSRendering) [BBS film] setCustomSize customSize=true w=504 h=248 (stored width/height will be 504/248)
+[13:55:07] [IO-Worker-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[13:55:07] [IO-Worker-1/ERROR] (Minecraft) Couldn't connect to realms
 net.minecraft.client.realms.exception.RealmsServiceException: Realms authentication error with message 'java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC'
 	at knot//net.minecraft.client.realms.RealmsClient.execute(RealmsClient.java:526)
 	at knot//net.minecraft.client.realms.RealmsClient.clientCompatible(RealmsClient.java:307)
@@ -246,11 +243,14 @@ net.minecraft.client.realms.exception.RealmsServiceException: Realms authenticat
 	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
 	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
 	at java.base/java.lang.Thread.run(Thread.java:1583)
-[13:51:08] [Render thread/INFO] (Minecraft) [STDOUT]: Texture "assets:textures/icons.png" was loaded!
-[13:51:08] [Render thread/INFO] (Minecraft) [STDOUT]: Texture "assets:textures/banners/bg1.png" was loaded!
-[13:51:09] [Render thread/INFO] (Minecraft) [STDOUT]: Texture "assets:textures/banners/bg2.png" was loaded!
-[13:51:09] [Render thread/INFO] (Minecraft) [STDOUT]: Texture "assets:textures/banners/bg3.png" was loaded!
-[13:51:15] [Render thread/INFO] (Minecraft) [STDOUT]: [BBS client smoke] Client tick 200; screen=mchorse.bbs_mod.ui.framework.UIScreen@b575717
-[13:51:17] [Render thread/INFO] (Minecraft) [STDOUT]: [BBS client smoke] Captured framebuffer; waiting for PNG encoder
-[13:51:17] [Render thread/INFO] (Minecraft) [STDOUT]: [BBS client smoke] PASS: GPU eyedropper readback matched screenshot pixel (2,2)
-[13:51:17] [Render thread/INFO] (Minecraft) [STDOUT]: [BBS client smoke] PASS: scenario dashboard remained active for 203 client ticks; 854x480 PNG with 2009 sampled colors at /home/runner/work/bbs/bbs/artifacts/dashboard.png
+[13:55:07] [Render thread/INFO] (BBSRendering) [BBS film] setCustomSize customSize=true w=0 h=0 (stored width/height will be 0/0)
+[13:55:07] [Render thread/INFO] (BBSRendering) [BBS film] setCustomSize customSize=true w=504 h=248 (stored width/height will be 504/248)
+[13:55:07] [Render thread/INFO] (Minecraft) [STDOUT]: [BBS client smoke] Opened BBS dashboard at tick 25
+[13:55:08] [Render thread/INFO] (Minecraft) [STDOUT]: Texture "assets:textures/icons.png" was loaded!
+[13:55:08] [Render thread/INFO] (Minecraft) [STDOUT]: Texture "assets:textures/banners/bg1.png" was loaded!
+[13:55:08] [Render thread/INFO] (Minecraft) [STDOUT]: Texture "assets:textures/banners/bg2.png" was loaded!
+[13:55:08] [Render thread/INFO] (Minecraft) [STDOUT]: Texture "assets:textures/banners/bg3.png" was loaded!
+[13:55:15] [Render thread/INFO] (Minecraft) [STDOUT]: [BBS client smoke] Client tick 200; screen=mchorse.bbs_mod.ui.framework.UIScreen@46d7baf5
+[13:55:16] [Render thread/INFO] (Minecraft) [STDOUT]: [BBS client smoke] Captured framebuffer; waiting for PNG encoder
+[13:55:16] [Render thread/INFO] (Minecraft) [STDOUT]: [BBS client smoke] PASS: GPU eyedropper readback matched screenshot pixel (2,2)
+[13:55:16] [Render thread/INFO] (Minecraft) [STDOUT]: [BBS client smoke] PASS: scenario dashboard remained active for 203 client ticks; 854x480 PNG with 2121 sampled colors at /home/runner/work/bbs/bbs/artifacts/dashboard.png
