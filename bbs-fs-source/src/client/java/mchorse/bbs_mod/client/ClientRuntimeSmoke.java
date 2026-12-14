@@ -94,6 +94,8 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
     private static int colorFilterEnabledTick;
     private static int colorFilterProbeIndex;
     private static boolean colorFilterFinalCaptureReady;
+    private static boolean colorFilterChainConfigured;
+    private static boolean colorFilterChainRendered;
     private static final Set<Integer> colorFilterRenderedTypes = new HashSet<>();
     private static UIFilmPanel actorTogglePanel;
     private static int actorToggleSetupTick;
@@ -201,6 +203,8 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                 colorFilterRenderCount = 0;
                 colorFilterRenderedTypes.clear();
                 colorFilterFinalCaptureReady = false;
+                colorFilterChainConfigured = false;
+                colorFilterChainRendered = false;
                 colorFilterContext = null;
                 colorFilterClip = null;
                 colorFilterPanel = null;
@@ -538,6 +542,8 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                     }
 
                     checkColorFilterBranchOutputs(colorFilterBaseline);
+                    checkColorFilterOutput(colorFilterBaseline,
+                        new File(screenshot.getParentFile(), "color-filter-chain.png"));
                 }
 
                 System.out.println("[BBS client smoke] PASS: scenario " + scenario + " remained active for "
@@ -725,6 +731,39 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             .flatMap((filter) -> filter.passes.stream())
             .toList();
 
+        if (colorFilterChainConfigured && !colorFilterChainRendered)
+        {
+            if (activePasses.size() != 2
+                || activePasses.get(0).type() != ColorFilterType.EXPOSURE.shaderId
+                || activePasses.get(1).type() != ColorFilterType.COLORIZE.shaderId)
+            {
+                if (ticks - colorFilterEnabledTick >= 100)
+                {
+                    fail("Ordered film filter chain was " + activePasses.stream().map(Filter.Pass::type).toList()
+                        + "; expected exposure followed by colorize");
+                }
+
+                return;
+            }
+
+            if (!FilmColorRenderer.render(colorFilterContext))
+            {
+                fail("FilmColorRenderer did not complete the ordered exposure -> colorize chain");
+            }
+
+            colorFilterChainRendered = true;
+            File chainScreenshot = new File(screenshot.getParentFile(), "color-filter-chain.png");
+            BBSModClient.getScreenshotRecorder().takeScreenshot(
+                chainScreenshot,
+                MinecraftClient.getInstance().getWindow().getFramebufferWidth(),
+                MinecraftClient.getInstance().getWindow().getFramebufferHeight()
+            );
+            System.out.println("[BBS client smoke] PASS: film timeline rendered ordered exposure -> colorize chain; screenshot requested at " + chainScreenshot);
+            selectColorFilterProbe(ColorFilterType.EXPOSURE.ordinal());
+
+            return;
+        }
+
         if (activePasses.size() != 1)
         {
             if (ticks - colorFilterEnabledTick >= 100)
@@ -770,13 +809,29 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
 
         if (colorFilterRenderedTypes.size() == ColorFilterType.values().length)
         {
-            if (expectedType == ColorFilterType.EXPOSURE)
+            if (!colorFilterChainConfigured)
             {
-                colorFilterFinalCaptureReady = true;
+                for (int i = 0; i < colorFilterClip.filters.getList().size(); i++)
+                {
+                    colorFilterClip.filters.getList().get(i).enabled.set(
+                        i == ColorFilterType.EXPOSURE.ordinal() || i == ColorFilterType.COLORIZE.ordinal()
+                    );
+                }
+
+                colorFilterChainConfigured = true;
+                colorFilterEnabledTick = ticks;
+                System.out.println("[BBS client smoke] Configured two active timeline filters in declared list order: exposure -> colorize");
             }
-            else
+            else if (colorFilterChainRendered)
             {
-                selectColorFilterProbe(ColorFilterType.EXPOSURE.ordinal());
+                if (expectedType == ColorFilterType.EXPOSURE)
+                {
+                    colorFilterFinalCaptureReady = true;
+                }
+                else
+                {
+                    selectColorFilterProbe(ColorFilterType.EXPOSURE.ordinal());
+                }
             }
         }
         else
@@ -811,7 +866,16 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             }
         }
 
-        return true;
+        File chainScreenshot = new File(screenshot.getParentFile(), "color-filter-chain.png");
+
+        if (!chainScreenshot.isFile() || chainScreenshot.length() < 4096)
+        {
+            return false;
+        }
+
+        BufferedImage chain = ImageIO.read(chainScreenshot);
+
+        return chain != null && chain.getWidth() >= 640 && chain.getHeight() >= 360;
     }
 
     private static void checkColorFilterBranchOutputs(File baselineFile) throws IOException

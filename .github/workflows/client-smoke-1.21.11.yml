@@ -217,6 +217,7 @@ jobs:
             for filter_type in exposure brightness_contrast hue_saturation temperature_tint levels vibrance fish_eye chromatic_aberration colorize bloom vignette pixelize; do
               copy_evidence "artifacts/color-filter-${filter_type}.png" "$evidence_dir/color-filter-${filter_type}-opengl.png"
             done
+            copy_evidence artifacts/color-filter-chain.png "$evidence_dir/color-filter-chain-opengl.png"
             copy_evidence artifacts/client.log "$evidence_dir/color-filter-client.log"
             copy_evidence bbs-fs-source/run/logs/latest.log "$evidence_dir/color-filter-minecraft.log"
             if [ "${{ job.status }}" = "success" ]; then FEATURE_TEST_RESULT=PASS; else FEATURE_TEST_RESULT=FAIL; fi
@@ -273,7 +274,7 @@ jobs:
               'backend': 'OpenGL / Mesa llvmpipe via Xvfb',
               'minecraft_texture_format_enum_values': minecraft_texture_format_enum_values,
               'minecraft_texture_format_enum_has_rgba16_float': minecraft_texture_format_enum_has_rgba16_float,
-              'expected': 'The film-editor timeline runner emits and individually screenshots each of 12 ColorFilterType shader passes in isolation; every branch output has mean channel delta >= 2.5 and at least 10% of baseline samples with summed RGB delta >= 3, and the final two-stop exposure-only client screenshot changes at least 25% of sampled pixels with mean channel delta >= 8 and remains more correlated with the upright baseline than its vertical flip.',
+              'expected': 'The film-editor timeline runner emits and individually screenshots each of 12 ColorFilterType shader passes in isolation, then renders an ordered exposure -> colorize two-pass chain and checks that its screenshot visibly differs from baseline; every isolated branch output has mean channel delta >= 2.5 and at least 10% of baseline samples with summed RGB delta >= 3, and the final two-stop exposure-only client screenshot changes at least 25% of sampled pixels with mean channel delta >= 8 and remains more correlated with the upright baseline than its vertical flip.',
               'fixture_parameters': {
                   'clip_strength': 1.0,
                   'filter_strength': 1.0,
@@ -297,6 +298,8 @@ jobs:
               'baseline': describe(sys.argv[2], 'ci-evidence/filters/color-filter-before-opengl.png'),
               'screenshot': describe(sys.argv[1], 'ci-evidence/filters/color-filter-opengl.png'),
               'branch_screenshots': [describe(Path(sys.argv[1]).with_name(f"color-filter-{filter_type}.png"), f"ci-evidence/filters/color-filter-{filter_type}-opengl.png") for filter_type in filter_types],
+              'ordered_chain_screenshot': describe(Path(sys.argv[1]).with_name('color-filter-chain.png'), 'ci-evidence/filters/color-filter-chain-opengl.png'),
+              'ordered_chain': ['exposure', 'colorize'],
               'branch_visual_checks': branch_visual_checks,
               'renderer_is_vulkan': False,
               'visual_review': 'pending human inspection'
