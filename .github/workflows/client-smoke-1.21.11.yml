@@ -11,6 +11,7 @@ on:
           - actor-toggle
           - color-filter
           - waveform
+          - model-preview
         default: dashboard
         required: true
   push:

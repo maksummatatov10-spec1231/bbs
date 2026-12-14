@@ -20,6 +20,7 @@ import mchorse.bbs_mod.graphics.ScreenPixelProbe;
 import mchorse.bbs_mod.ui.dashboard.UIDashboard;
 import mchorse.bbs_mod.ui.film.UIFilmPanel;
 import mchorse.bbs_mod.ui.film.replays.ReplayListEntry;
+import mchorse.bbs_mod.ui.model_editor.UIModelEditorPanel;
 import mchorse.bbs_mod.ui.utility.audio.UIAudioEditorPanel;
 import mchorse.bbs_mod.ui.framework.UIScreen;
 import mchorse.bbs_mod.ui.framework.elements.buttons.UIClickable;
@@ -45,6 +46,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
     private static final String ACTOR_TOGGLE_SCENARIO = "actor-toggle";
     private static final String COLOR_FILTER_SCENARIO = "color-filter";
     private static final String WAVEFORM_SCENARIO = "waveform";
+    private static final String MODEL_PREVIEW_SCENARIO = "model-preview";
     private static final int MAX_TICKS = 7200;
 
     private static int ticks;
@@ -59,6 +61,8 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
     private static List<Replay> actorToggleReplays;
     private static boolean waveformScenarioSetup;
     private static UIAudioEditorPanel waveformPanel;
+    private static boolean modelPreviewScenarioSetup;
+    private static UIModelEditorPanel modelPreviewPanel;
     private static File colorFilterBaseline;
     private static CameraClipContext colorFilterContext;
     private static FilterClip colorFilterClip;
@@ -124,7 +128,8 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
         }
 
         if (!scenario.equals("dashboard") && !scenario.equals(ACTOR_TOGGLE_SCENARIO)
-            && !scenario.equals(COLOR_FILTER_SCENARIO) && !scenario.equals(WAVEFORM_SCENARIO))
+            && !scenario.equals(COLOR_FILTER_SCENARIO) && !scenario.equals(WAVEFORM_SCENARIO)
+            && !scenario.equals(MODEL_PREVIEW_SCENARIO))
         {
             throw new IllegalArgumentException("Unsupported " + SCENARIO + ": " + scenario);
         }
@@ -158,6 +163,12 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             {
                 waveformScenarioSetup = false;
                 waveformPanel = null;
+            }
+
+            if (scenario.equals(MODEL_PREVIEW_SCENARIO))
+            {
+                modelPreviewScenarioSetup = false;
+                modelPreviewPanel = null;
             }
 
             if (scenario.equals(COLOR_FILTER_SCENARIO))
@@ -230,6 +241,15 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             return;
         }
 
+        if (scenario.equals(MODEL_PREVIEW_SCENARIO) && !modelPreviewScenarioSetup
+            && ticks >= dashboardOpenedAtTick + 40)
+        {
+            setupModelPreviewScenario();
+            modelPreviewScenarioSetup = true;
+
+            return;
+        }
+
         if (scenario.equals(COLOR_FILTER_SCENARIO) && !colorFilterScenarioSetup
             && ticks >= dashboardOpenedAtTick + 40)
         {
@@ -290,9 +310,12 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
         boolean readyToCaptureColorFilter = scenario.equals(COLOR_FILTER_SCENARIO)
             && colorFilterEnabled && colorFilterFinalCaptureReady;
         boolean readyToCaptureWaveform = scenario.equals(WAVEFORM_SCENARIO) && waveformScenarioSetup;
+        boolean readyToCaptureModelPreview = scenario.equals(MODEL_PREVIEW_SCENARIO)
+            && modelPreviewScenarioSetup && modelPreviewPanel != null && modelPreviewPanel.getData() != null
+            && modelPreviewPanel.getInstance() != null && modelPreviewPanel.getInstance().getModel() != null;
 
         if (!captured && (scenario.equals("dashboard") || actorToggleInteractionVerified
-            || readyToCaptureColorFilter || readyToCaptureWaveform)
+            || readyToCaptureColorFilter || readyToCaptureWaveform || readyToCaptureModelPreview)
             && ticks >= Math.max(80, dashboardOpenedAtTick + 200))
         {
             if (!(UIScreen.getCurrentMenu() instanceof UIDashboard))
@@ -401,6 +424,18 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                 if (scenario.equals(WAVEFORM_SCENARIO))
                 {
                     checkWaveformScreenshotOutput(image);
+                }
+
+                if (scenario.equals(MODEL_PREVIEW_SCENARIO))
+                {
+                    if (modelPreviewPanel == null || modelPreviewPanel.getData() == null
+                        || modelPreviewPanel.getInstance() == null || modelPreviewPanel.getInstance().getModel() == null
+                        || !modelPreviewPanel.editor.isVisible() || !modelPreviewPanel.renderer.isVisible())
+                    {
+                        fail("Model preview screenshot was captured without the model editor and loaded preview visible");
+                    }
+
+                    System.out.println("[BBS client smoke] PASS: visible model editor loaded player/steve with live preview instance");
                 }
 
                 if (scenario.equals(COLOR_FILTER_SCENARIO))
@@ -923,6 +958,30 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
         {
             e.printStackTrace();
             fail("Could not prepare waveform/color-cue client scenario: " + e);
+        }
+    }
+
+    private static void setupModelPreviewScenario()
+    {
+        try
+        {
+            UIDashboard dashboard = BBSModClient.getDashboard();
+            dashboard.finishBuilding();
+            modelPreviewPanel = dashboard.getPanel(UIModelEditorPanel.class);
+
+            if (modelPreviewPanel == null)
+            {
+                fail("Model editor panel was not registered");
+            }
+
+            dashboard.setPanel(modelPreviewPanel);
+            modelPreviewPanel.pickData("player/steve");
+            System.out.println("[BBS client smoke] Opened model editor tab for bundled player/steve; waiting for model preview bind");
+        }
+        catch (Throwable e)
+        {
+            e.printStackTrace();
+            fail("Could not prepare model-preview client scenario: " + e);
         }
     }
 
