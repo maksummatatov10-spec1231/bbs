@@ -2,9 +2,9 @@
   "schema_version": 1,
   "scope": "each active ColorFilter shader branch isolated in a real film-editor timeline runner, individually captured as OpenGL evidence, and rendered over the composed client frame; synthetic CI film data, not a Vulkan or upstream-reference comparison",
   "scenario": "film-timeline-color-filter-shader-output",
-  "source_commit": "8b852854f5a948b14b3d1607373fb8fffc4d293a",
-  "workflow_run_id": "49211039063",
-  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49211039063",
+  "source_commit": "cbe885e83c8b03b0607c2e069cca871a18a7c4ca",
+  "workflow_run_id": "49211732810",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49211732810",
   "minecraft": "1.21.11",
   "java": "21",
   "backend": "OpenGL / Mesa llvmpipe via Xvfb",
@@ -14,7 +14,7 @@
     "RED8I",
     "DEPTH32"
   ],
-  "minecraft_gpu_supports_rgba16_float": false,
+  "minecraft_texture_format_enum_has_rgba16_float": false,
   "expected": "The film-editor timeline runner emits and individually screenshots each of 12 ColorFilterType shader passes in isolation; every branch output has mean channel delta >= 2.5 and at least 10% of baseline samples with summed RGB delta >= 3, and the final two-stop exposure-only client screenshot changes at least 25% of sampled pixels with mean channel delta >= 8 and remains more correlated with the upright baseline than its vertical flip.",
   "fixture_parameters": {
     "clip_strength": 1.0,
@@ -86,10 +86,10 @@
   },
   "screenshot": {
     "path": "ci-evidence/filters/color-filter-opengl.png",
-    "sha256": "74c0146cea0593ef1a2e2a549b247c9b282631961b774e697777f583d66fa97c",
+    "sha256": "3e894ab5994ffa60d70a76c716bed1038e9e65d09c940a1f8ce54cb8df520cf1",
     "width": 854,
     "height": 480,
-    "bytes": 29652
+    "bytes": 27710
   },
   "branch_screenshots": [
     {
@@ -150,31 +150,31 @@
     },
     {
       "path": "ci-evidence/filters/color-filter-colorize-opengl.png",
-      "sha256": "bc8985174cfba70525d5696f89714baf7f8dec3726d3edc6ead95c97d48c5ee8",
+      "sha256": "bbb00e50c62d967b5dcaecc2739e68b0d891357e0bbe980a16e2171a4dfa6bd7",
       "width": 854,
       "height": 480,
-      "bytes": 136817
+      "bytes": 136885
     },
     {
       "path": "ci-evidence/filters/color-filter-bloom-opengl.png",
-      "sha256": "480a68fea83d9019618147a8e8339b3e9da122dd07767b639fc9fbeddcdd7e99",
+      "sha256": "7c2af7a81f5a20610fb4a55090084e0863029da0cd82ce9eb4be943160807984",
       "width": 854,
       "height": 480,
-      "bytes": 87647
+      "bytes": 87323
     },
     {
       "path": "ci-evidence/filters/color-filter-vignette-opengl.png",
-      "sha256": "dfc60ef941acaec5c2b4a9473ac46f46bb73981bbbb5ee82ac9afacc5714d5f8",
+      "sha256": "0032c70377cf4f70d50975aa09275deffebccd048822abd569492c25399a975e",
       "width": 854,
       "height": 480,
-      "bytes": 72610
+      "bytes": 72031
     },
     {
       "path": "ci-evidence/filters/color-filter-pixelize-opengl.png",
-      "sha256": "ad9e002435aa183d45a327c3848a302df892a3340334da53f40d5e6e28ecca4a",
+      "sha256": "bc868a513d87f1e1b6b94ebea3d80ae5d4023efb96b62c9e98ca4a6d53f3ed2b",
       "width": 854,
       "height": 480,
-      "bytes": 19006
+      "bytes": 18889
     }
   ],
   "branch_visual_checks": [
@@ -248,7 +248,7 @@
       "type": "pixelize",
       "result": "PASS",
       "mean_channel_delta": 7.99,
-      "changed_sample_share_percent": 17.9
+      "changed_sample_share_percent": 17.7
     }
   ],
   "renderer_is_vulkan": false,
