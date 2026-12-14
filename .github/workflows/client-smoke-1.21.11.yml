@@ -210,7 +210,7 @@ jobs:
           check_types = [check['type'] for check in branch_visual_checks]
           if sorted(check_types) != sorted(filter_types) or len(check_types) != len(set(check_types)):
               raise SystemExit(f"Expected exactly one visual metric per filter type, got {check_types}")
-          format_match = re.search(r'Minecraft GPU texture formats: ([A-Z0-9_, ]+)', runtime_log)
+          format_match = re.search(r'Minecraft GPU texture formats: \[([A-Z0-9_, ]+)\]', runtime_log)
           if not format_match:
               raise SystemExit('Minecraft GPU texture format inventory is missing from the client smoke log')
           minecraft_gpu_texture_formats = [name.strip() for name in format_match.group(1).split(',')]
