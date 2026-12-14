@@ -256,6 +256,17 @@ client thread. They must not retain borrowed matrices/UI contexts for background
   Predicate registrations are checked in registration order before property and value-factory
   fallbacks; the first match wins. Keep predicates narrow and ensure the editor factory matches
   every sheet it claims.
+- `RegisterTimelineSectionsEvent` can claim replay tracks for addon-defined collapsible sections,
+  without changing track identity or category:
+
+  ```java
+  event.register("myaddon:forces", IKey.constant("Forces"), Icons.BLOCK, 0xff55aa77,
+      sheet -> sheet.id.startsWith("myaddon:force/"));
+  ```
+
+  The first matching registration wins. Its `decorator` callback receives the current form and
+  mutable sheet list, which it may reorder or edit for that timeline build; register only during
+  the startup event and do not retain the list for later mutation.
 - `TimelineEvents.OVERLAY`: draw over either clip or keyframe timeline. `toX` accepts absolute
   film ticks, including fractions; BBS accounts for the clip's offset, zoom and scroll.
 - `FormPreviewEvents.OVERLAY`: draw after either plain or pickable form preview. The picking
