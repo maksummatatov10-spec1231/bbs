@@ -1,6 +1,14 @@
 class mchorse.bbs_mod.api.client.editor.TrackCategories$1 {
 }
 
+final class mchorse.bbs_mod.api.client.editor.TimelineSections$Rule extends java.lang.Record {
+    public final boolean equals(java.lang.Object);
+    public final int hashCode();
+    public final java.lang.String toString();
+    public java.util.function.Predicate<mchorse.bbs_mod.ui.framework.elements.input.keyframes.UIKeyframeSheet> owns();
+    public mchorse.bbs_mod.ui.framework.elements.input.keyframes.UIKeyframeSheet$Section section();
+}
+
 final class mchorse.bbs_mod.api.client.editor.TrackCategories$Entry extends java.lang.Record {
     public final boolean equals(java.lang.Object);
     public final int hashCode();
@@ -132,6 +140,7 @@ public class mchorse.bbs_mod.api.client.events.RegisterKeybindsEvent {
 }
 
 public class mchorse.bbs_mod.api.client.events.RegisterKeyframeEditorsEvent {
+    public <T> void register(java.util.function.Predicate<mchorse.bbs_mod.ui.framework.elements.input.keyframes.UIKeyframeSheet>, mchorse.bbs_mod.ui.framework.elements.input.keyframes.factories.UIKeyframeFactory$IUIKeyframeFactoryFactory<T>);
     public <T> void register(mchorse.bbs_mod.utils.keyframes.factories.IKeyframeFactory<T>, mchorse.bbs_mod.ui.framework.elements.input.keyframes.factories.UIKeyframeFactory$IUIKeyframeFactoryFactory<T>);
     public <T> void registerProperty(java.lang.String, mchorse.bbs_mod.ui.framework.elements.input.keyframes.factories.UIKeyframeFactory$IUIKeyframeFactoryFactory<T>);
     public mchorse.bbs_mod.api.client.events.RegisterKeyframeEditorsEvent();
@@ -155,6 +164,12 @@ public class mchorse.bbs_mod.api.client.events.RegisterPreviewOverlaysEvent {
 public class mchorse.bbs_mod.api.client.events.RegisterReplayActionsEvent {
     public mchorse.bbs_mod.api.client.events.RegisterReplayActionsEvent();
     public void register(java.util.function.BiFunction<mchorse.bbs_mod.ui.film.UIFilmPanel, java.util.function.Supplier<mchorse.bbs_mod.film.replays.Replay>, mchorse.bbs_mod.ui.framework.elements.UIElement>);
+}
+
+public class mchorse.bbs_mod.api.client.events.RegisterTimelineSectionsEvent {
+    public mchorse.bbs_mod.api.client.events.RegisterTimelineSectionsEvent();
+    public mchorse.bbs_mod.ui.framework.elements.input.keyframes.UIKeyframeSheet$Section register(java.lang.String, mchorse.bbs_mod.l10n.keys.IKey, mchorse.bbs_mod.ui.utils.icons.Icon, int, java.util.function.Predicate<mchorse.bbs_mod.ui.framework.elements.input.keyframes.UIKeyframeSheet>);
+    public void decorator(java.util.function.BiConsumer<mchorse.bbs_mod.forms.forms.Form, java.util.List<mchorse.bbs_mod.ui.framework.elements.input.keyframes.UIKeyframeSheet>>);
 }
 
 public class mchorse.bbs_mod.api.client.events.RegisterTrackCategoriesEvent {
@@ -227,6 +242,14 @@ public final class mchorse.bbs_mod.api.FormPropertyAliases {
 public final class mchorse.bbs_mod.api.client.compat.ClientVanillaAccess {
     public static net.minecraft.client.gl.Framebuffer getFramebuffer(net.minecraft.client.MinecraftClient);
     public static void setFramebuffer(net.minecraft.client.MinecraftClient, net.minecraft.client.gl.Framebuffer);
+}
+
+public final class mchorse.bbs_mod.api.client.editor.TimelineSections {
+    public static mchorse.bbs_mod.ui.framework.elements.input.keyframes.UIKeyframeSheet$Section sectionOf(mchorse.bbs_mod.ui.framework.elements.input.keyframes.UIKeyframeSheet);
+    public static void decorate(mchorse.bbs_mod.forms.forms.Form, java.util.List<mchorse.bbs_mod.ui.framework.elements.input.keyframes.UIKeyframeSheet>);
+    public static void decorator(java.util.function.BiConsumer<mchorse.bbs_mod.forms.forms.Form, java.util.List<mchorse.bbs_mod.ui.framework.elements.input.keyframes.UIKeyframeSheet>>);
+    public static void finishRegistration();
+    public static void register(mchorse.bbs_mod.ui.framework.elements.input.keyframes.UIKeyframeSheet$Section, java.util.function.Predicate<mchorse.bbs_mod.ui.framework.elements.input.keyframes.UIKeyframeSheet>);
 }
 
 public final class mchorse.bbs_mod.api.client.editor.TrackCategories {
