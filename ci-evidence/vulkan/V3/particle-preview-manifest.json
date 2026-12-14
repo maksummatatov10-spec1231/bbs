@@ -2,23 +2,23 @@
   "schema_version": 1,
   "stage": "V3",
   "scenario": "vanilla-particle-preview-typed-atlas",
-  "source_commit": "2727f83639f311758fd25ae33aa0f8d3c78cd812",
-  "workflow_run_id": "49362539457",
-  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49362539457",
+  "source_commit": "8987f9dd7a71066549a0824f181ef15dd7c313d1",
+  "workflow_run_id": "49363765557",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49363765557",
   "minecraft": "1.21.11",
   "java": "21",
   "backend": "OpenGL / Mesa llvmpipe via Xvfb",
-  "result": "PASS",
+  "result": "FAIL",
   "logs": [
     "ci-evidence/vulkan/V3/particle-preview-client.log",
     "ci-evidence/vulkan/V3/particle-preview-minecraft.log"
   ],
   "screenshot": {
     "path": "ci-evidence/vulkan/V3/particle-preview-opengl-854x480.png",
-    "sha256": "7f80ba3bfe230d8f644ec590170bd821bb50e3ba511314864c17d3ed6d9a0184",
+    "sha256": "bf9ebd77437590d691fde56dea079703e1e6ac389e86a7a02eb95108b79f2c3b",
     "width": 854,
     "height": 480,
-    "bytes": 182156
+    "bytes": 182838
   },
   "renderer_is_vulkan": false,
   "visual_review": "pending human inspection",
@@ -31,5 +31,5 @@
       "minecraft:lava"
     ]
   },
-  "expected": "The real particle-type list resolves five vanilla sprites and draws through deferred GUI texture Identifiers; no GL texture ID adaptation is used in the particle sample renderer."
+  "expected": "The real particle-type list resolves five vanilla sprites and the framebuffer pixel probe requires every icon row to be visibly drawn through deferred GUI texture Identifiers; no GL texture ID adaptation is used."
 }
