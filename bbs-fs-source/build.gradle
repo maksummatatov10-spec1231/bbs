@@ -381,8 +381,10 @@ tasks.register("apiCheck") {
 			def currentLines = current.readLines()
 			def lineCount = Math.max(expectedLines.size(), currentLines.size())
 			def mismatch = (0..<lineCount).find { index ->
-				(index < expectedLines.size() ? expectedLines[index] : null)
-					!= (index < currentLines.size() ? currentLines[index] : null)
+				def expected = index < expectedLines.size() ? expectedLines[index] : null
+				def generated = index < currentLines.size() ? currentLines[index] : null
+
+				expected != generated
 			}
 			def expectedLine = mismatch < expectedLines.size() ? expectedLines[mismatch] : "<end of snapshot>"
 			def currentLine = mismatch < currentLines.size() ? currentLines[mismatch] : "<end of generated API>"
