@@ -2,22 +2,28 @@
   "schema_version": 1,
   "stage": "V3",
   "scenario": "model-preview-gpu-texture-bridge",
-  "source_commit": "3e5f2e2b95e1ee55b048a2639ce12f0841fc4022",
-  "workflow_run_id": "49290217027",
-  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49290217027",
+  "source_commit": "8f68f52cf7b1f4239e1720da71165998079e48a7",
+  "workflow_run_id": "49292207276",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49292207276",
   "minecraft": "1.21.11",
   "java": "21",
   "backend": "OpenGL / Mesa llvmpipe via Xvfb",
   "fixture": {
     "model": "assets/bbs/assets/models/player/steve"
   },
-  "expected": "The visible Model Editor selects its model-geometry page, loads player/steve, produces a live preview texture through the GPU texture bridge and deferred GUI blit, and the client smoke checks colorful pixels inside the main viewport region plus screenshot dimensions.",
+  "expected": "The visible Model Editor selects its model-geometry page, loads player/steve, explicitly runs the preview target before GUI recording (the title-screen fixture has no world-render callback), then exercises the deferred GUI texture-Identifier blit and checks colorful pixels inside the main viewport region plus screenshot dimensions.",
   "result": "FAIL",
   "logs": [
     "ci-evidence/vulkan/V3/model-preview-client.log",
     "ci-evidence/vulkan/V3/model-preview-minecraft.log"
   ],
-  "screenshot": null,
+  "screenshot": {
+    "path": "ci-evidence/vulkan/V3/model-preview-opengl-854x480.png",
+    "sha256": "092cb1d42825543eaad7e020a35509efcdaf3e8b1c52631b62c22d490deb8188",
+    "width": 854,
+    "height": 480,
+    "bytes": 39296
+  },
   "renderer_is_vulkan": false,
-  "visual_review": "no screenshot; inspect attached logs"
+  "visual_review": "pending human inspection"
 }
