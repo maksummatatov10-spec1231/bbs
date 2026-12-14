@@ -1631,9 +1631,10 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             var valueAxis = (mchorse.bbs_mod.ui.utils.Scale) yAxisField.get(valueGraph);
             valueAxis.set(40D, 2D);
             valueAxis.anchor(0.5F);
-            double keyValueBeforeZoom = valueAxis.from(97);
+            int valueCursorY = valueAxis.area.y(0.75F);
+            double keyValueBeforeZoom = valueAxis.from(valueCursorY);
             valueAxis.zoomAnchor(0.75F, 0.5D);
-            double keyValueAfterZoom = valueAxis.from(97);
+            double keyValueAfterZoom = valueAxis.from(valueCursorY);
 
             if (Math.abs(valueAxis.getZoom() - 2.5D) > 1.0e-6D
                 || Math.abs(keyValueBeforeZoom - keyValueAfterZoom) > 1.0e-6D)
