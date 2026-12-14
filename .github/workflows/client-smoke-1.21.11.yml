@@ -348,7 +348,7 @@ jobs:
               'java': '21',
               'backend': 'OpenGL / Mesa llvmpipe via Xvfb',
               'fixture': {'model': 'assets/bbs/assets/models/player/steve'},
-              'expected': 'The visible Model Editor selects its model-geometry page, loads player/steve, produces a live preview texture through the GPU texture bridge and deferred GUI blit, and the client smoke checks colorful pixels inside the main viewport region plus screenshot dimensions.',
+              'expected': 'The visible Model Editor selects its model-geometry page, loads player/steve, explicitly runs the preview target before GUI recording (the title-screen fixture has no world-render callback), then exercises the deferred GUI texture-Identifier blit and checks colorful pixels inside the main viewport region plus screenshot dimensions.',
               'result': os.environ['FEATURE_TEST_RESULT'],
               'logs': ['ci-evidence/vulkan/V3/model-preview-client.log', 'ci-evidence/vulkan/V3/model-preview-minecraft.log'],
               'screenshot': screenshot,

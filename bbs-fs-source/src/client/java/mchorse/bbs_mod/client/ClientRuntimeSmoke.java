@@ -63,6 +63,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
     private static UIAudioEditorPanel waveformPanel;
     private static boolean modelPreviewScenarioSetup;
     private static boolean modelEditorModeSelected;
+    private static boolean modelPreviewPassRequested;
     private static UIModelEditorPanel modelPreviewPanel;
     private static File colorFilterBaseline;
     private static CameraClipContext colorFilterContext;
@@ -170,6 +171,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             {
                 modelPreviewScenarioSetup = false;
                 modelEditorModeSelected = false;
+                modelPreviewPassRequested = false;
                 modelPreviewPanel = null;
             }
 
@@ -327,6 +329,27 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             catch (ReflectiveOperationException e)
             {
                 fail("Could not select the model-geometry editor: " + e);
+            }
+        }
+
+        if (scenario.equals(MODEL_PREVIEW_SCENARIO) && modelEditorModeSelected && !modelPreviewPassRequested
+            && modelPreviewPanel != null && modelPreviewPanel.getInstance() != null
+            && modelPreviewPanel.getInstance().getModel() != null && UIScreen.getCurrentMenu() != null)
+        {
+            try
+            {
+                /* CI opens the dashboard on the title screen, where Minecraft has no world-render callback.
+                 * Invoke the same world-phase preview pass explicitly from the client tick, before GUI recording,
+                 * so the subsequent screen render exercises the actual deferred Identifier blit. */
+                modelPreviewPanel.renderer.renderModelToTexture(UIScreen.getCurrentMenu().context);
+                modelPreviewPassRequested = true;
+                System.out.println("[BBS client smoke] Rendered the model preview target before GUI recording; ready="
+                    + modelPreviewPanel.renderer.hasPreviewTexture());
+            }
+            catch (Throwable e)
+            {
+                e.printStackTrace();
+                fail("Could not render the model preview target: " + e);
             }
         }
 
