@@ -172,23 +172,27 @@ jobs:
 
             f2_dir=ci-evidence/functions/F2
             copy_evidence "$screenshot" "$f2_dir/replay-list-multi-selection-actor-control-opengl-854x480.png"
+            copy_evidence artifacts/actor-toggle-keyframe-editor.png "$f2_dir/replay-keyframe-editor-opengl-854x480.png"
             copy_evidence artifacts/client.log "$f2_dir/replay-list-multi-selection-client.log"
             copy_evidence bbs-fs-source/run/logs/latest.log "$f2_dir/replay-list-multi-selection-minecraft.log"
-            python3 - "$screenshot" "$f2_dir/replay-list-multi-selection-manifest.json" <<'PY'
+            python3 - "$screenshot" artifacts/actor-toggle-keyframe-editor.png "$f2_dir/replay-list-multi-selection-manifest.json" <<'PY'
           import hashlib, json, os, struct, sys
           from pathlib import Path
-          image_path = Path(sys.argv[1])
-          screenshot = None
-          if image_path.is_file():
-              image = image_path.read_bytes()
+          def describe(image_path, relative_path):
+              path = Path(image_path)
+              if not path.is_file():
+                  return None
+              image = path.read_bytes()
               width, height = struct.unpack('>II', image[16:24])
-              screenshot = {
-                  'path': 'ci-evidence/functions/F2/replay-list-multi-selection-actor-control-opengl-854x480.png',
+              return {
+                  'path': relative_path,
                   'sha256': hashlib.sha256(image).hexdigest(),
                   'width': width,
                   'height': height,
                   'bytes': len(image),
               }
+          screenshot = describe(sys.argv[1], 'ci-evidence/functions/F2/replay-list-multi-selection-actor-control-opengl-854x480.png')
+          keyframe_screenshot = describe(sys.argv[2], 'ci-evidence/functions/F2/replay-keyframe-editor-opengl-854x480.png')
           data = {
               'schema_version': 1,
               'stage': 'F2',
@@ -199,14 +203,15 @@ jobs:
               'minecraft': '1.21.11',
               'java': '21',
               'backend': 'OpenGL / Mesa llvmpipe via Xvfb',
-              'expected': 'The replay editor selects two rows; actor control toggles both models off/on; enabled and rename properties fan out to both; duplicate creates distinct copies preserving the edited label; actor-pickup remains available. The camera timeline exercises multi-clip selection and copy/paste preserving relative timing/durations; horizontal film/keyframe and inverse-vertical keyframe zoom preserve cursor anchors; the real replay keyframe editor creates, selects and edits a position key. The client film runner starts, advances, loops a replay tick, and pauses. A compressed FilmManager save/reopen retains replay edits, stable IDs, keyframes, loop state and camera timeline. ReplayWorkflowSemanticsTest checks replay state round-trip and CPU loop semantics in Gradle check.',
+              'expected': 'F2 checks replay selection and actor/enable/rename/duplicate/pickup; multi-clip copy/paste, anchored timeline zoom, keyframe create/edit, runner loop/pause, and compressed save/reload with UI rebind. Primary screenshot captures playback; additional screenshot captures the paused keyframe editor.',
               'result': os.environ['FEATURE_TEST_RESULT'],
               'logs': ['ci-evidence/functions/F2/replay-list-multi-selection-client.log', 'ci-evidence/functions/F2/replay-list-multi-selection-minecraft.log'],
               'screenshot': screenshot,
+              'additional_screenshots': [keyframe_screenshot] if keyframe_screenshot else [],
               'renderer_is_vulkan': False,
               'visual_review': 'pending human inspection' if screenshot else 'no screenshot; inspect attached logs'
           }
-          Path(sys.argv[2]).write_text(json.dumps(data, indent=2) + '\n')
+          Path(sys.argv[3]).write_text(json.dumps(data, indent=2) + '\n')
           PY
             evidence_files+=("$f2_dir/replay-list-multi-selection-manifest.json")
           fi

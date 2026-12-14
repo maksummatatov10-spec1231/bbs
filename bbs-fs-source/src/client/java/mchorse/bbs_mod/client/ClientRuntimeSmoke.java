@@ -78,6 +78,9 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
     private static boolean registered;
     private static boolean actorToggleScenarioSetup;
     private static boolean actorToggleInteractionVerified;
+    private static boolean actorToggleKeyframeScreenshotRequested;
+    private static boolean actorToggleKeyframeScreenshotCaptured;
+    private static int actorToggleKeyframeScreenshotTick;
     private static List<Replay> actorToggleReplays;
     private static boolean waveformScenarioSetup;
     private static UIAudioEditorPanel waveformPanel;
@@ -357,6 +360,10 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
         boolean readyToCaptureColorFilter = scenario.equals(COLOR_FILTER_SCENARIO)
             && colorFilterEnabled && colorFilterFinalCaptureReady;
         boolean readyToCaptureWaveform = scenario.equals(WAVEFORM_SCENARIO) && waveformScenarioSetup;
+        boolean readyToCaptureActorToggle = scenario.equals(ACTOR_TOGGLE_SCENARIO) && actorToggleInteractionVerified;
+        int minimumCaptureTick = scenario.equals(ACTOR_TOGGLE_SCENARIO)
+            ? Math.max(80, actorToggleSetupTick + 35)
+            : Math.max(80, dashboardOpenedAtTick + 200);
         if (scenario.equals(MODEL_PREVIEW_SCENARIO) && modelPreviewScenarioSetup && !modelEditorModeSelected
             && modelPreviewPanel != null && modelPreviewPanel.getInstance() != null
             && modelPreviewPanel.getInstance().getModel() != null)
@@ -401,10 +408,15 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             && modelPreviewPanel.getData() != null && modelPreviewPanel.getInstance() != null
             && modelPreviewPanel.getInstance().getModel() != null && modelPreviewPanel.renderer.hasPreviewTexture();
 
-        if (!captured && (scenario.equals("dashboard") || actorToggleInteractionVerified
+        if (!captured && (scenario.equals("dashboard") || readyToCaptureActorToggle
             || readyToCaptureColorFilter || readyToCaptureWaveform || readyToCaptureModelPreview || readyToCaptureFormFramebuffer)
-            && ticks >= Math.max(80, dashboardOpenedAtTick + 200))
+            && ticks >= minimumCaptureTick)
         {
+            if (readyToCaptureActorToggle && !actorTogglePanel.isRunning())
+            {
+                fail("F2 playback stopped before the primary playback screenshot could be captured");
+            }
+
             if (!(UIScreen.getCurrentMenu() instanceof UIDashboard))
             {
                 fail("BBS dashboard did not remain the active screen (current=" + client.currentScreen + ")");
@@ -555,6 +567,57 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                     checkColorFilterBranchOutputs(colorFilterBaseline);
                     checkColorFilterOutput(colorFilterBaseline,
                         new File(screenshot.getParentFile(), "color-filter-chain.png"));
+                }
+
+                if (scenario.equals(ACTOR_TOGGLE_SCENARIO))
+                {
+                    File keyframeScreenshot = new File(screenshot.getParentFile(), "actor-toggle-keyframe-editor.png");
+
+                    if (!actorToggleKeyframeScreenshotRequested)
+                    {
+                        if (actorTogglePanel.isRunning())
+                        {
+                            actorTogglePanel.togglePlayback();
+                        }
+
+                        actorToggleKeyframeScreenshotRequested = true;
+                        actorToggleKeyframeScreenshotTick = ticks;
+                        System.out.println("[BBS client smoke] Playback frame saved; paused editor will render before its own screenshot");
+
+                        return;
+                    }
+
+                    if (!actorToggleKeyframeScreenshotCaptured)
+                    {
+                        BBSModClient.getScreenshotRecorder().takeScreenshot(
+                            keyframeScreenshot,
+                            client.getWindow().getFramebufferWidth(),
+                            client.getWindow().getFramebufferHeight()
+                        );
+                        actorToggleKeyframeScreenshotCaptured = true;
+                        actorToggleKeyframeScreenshotTick = ticks;
+
+                        return;
+                    }
+
+                    if (!keyframeScreenshot.isFile() || keyframeScreenshot.length() < 4096)
+                    {
+                        if (ticks - actorToggleKeyframeScreenshotTick < 100)
+                        {
+                            return;
+                        }
+
+                        fail("The separate replay keyframe editor screenshot did not finish writing");
+                    }
+
+                    BufferedImage keyframeImage = ImageIO.read(keyframeScreenshot);
+
+                    if (keyframeImage == null || keyframeImage.getWidth() < 640 || keyframeImage.getHeight() < 360)
+                    {
+                        fail("The replay keyframe editor evidence is not a valid client screenshot");
+                    }
+
+                    System.out.println("[BBS client smoke] PASS: separate replay keyframe editor screenshot saved at " + keyframeScreenshot);
                 }
 
                 System.out.println("[BBS client smoke] PASS: scenario " + scenario + " remained active for "
@@ -1743,7 +1806,15 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                 }
             }
 
-            System.out.println("[BBS client smoke] PASS: replay multi-select controls; two-clip group copy/paste; film/keyframe timeline zoom anchors; real replay keyframe editor create/select/edit; runner play/pause and loop; compressed save/reopen retains replay IDs, edits, keyframes and camera timeline");
+            actorTogglePanel.setCursor(12);
+            actorTogglePanel.togglePlayback();
+
+            if (!actorTogglePanel.isRunning())
+            {
+                fail("Could not leave the replay editor in its playback state for the F2 evidence capture");
+            }
+
+            System.out.println("[BBS client smoke] PASS: replay multi-select controls; two-clip group copy/paste; film/keyframe timeline zoom anchors; real replay keyframe editor create/select/edit; runner play/pause and loop; compressed save/reopen retains replay IDs, edits, keyframes and camera timeline; playback screenshot pending");
         }
         catch (Throwable e)
         {
