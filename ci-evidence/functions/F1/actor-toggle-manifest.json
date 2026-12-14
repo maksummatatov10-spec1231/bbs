@@ -2,25 +2,19 @@
   "schema_version": 1,
   "stage": "F1",
   "scenario": "replay-list-actor-toggle",
-  "source_commit": "a93750ffc85383d1e1ccc46d450e3d69bec51554",
-  "workflow_run_id": "49361211473",
-  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49361211473",
+  "source_commit": "ff13349c5bc9168cc2657639dfb1ce2789b2cea0",
+  "workflow_run_id": "49381783795",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49381783795",
   "minecraft": "1.21.11",
   "java": "21",
   "backend": "OpenGL / Mesa llvmpipe via Xvfb",
-  "expected": "Replay list shows actor toggle; CI toggles multiple selected replays off and on, verifies actor-pickup remains available, and checks replay property enabled/rename fan-out and distinct-content duplication.",
-  "result": "PASS",
+  "result": "FAIL",
   "logs": [
     "ci-evidence/functions/F1/actor-toggle-client.log",
     "ci-evidence/functions/F1/actor-toggle-minecraft.log"
   ],
-  "screenshot": {
-    "path": "ci-evidence/functions/F1/replay-list-actor-toggle-opengl-854x480.png",
-    "sha256": "5462e823f5ae4d7dc7803d054375560d804cdc03b54d0f93e51a2d29274a24ea",
-    "width": 854,
-    "height": 480,
-    "bytes": 37682
-  },
+  "screenshot": null,
   "renderer_is_vulkan": false,
-  "visual_review": "pending human inspection"
+  "visual_review": "no screenshot; inspect attached logs",
+  "expected": "Replay list shows actor toggle; CI toggles multiple selected replays off and on, verifies actor-pickup remains available, and checks replay property enabled/rename fan-out and distinct-content duplication."
 }

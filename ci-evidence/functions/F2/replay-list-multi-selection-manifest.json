@@ -2,34 +2,20 @@
   "schema_version": 1,
   "stage": "F2",
   "scenario": "replay-list-multi-selection-actor-control",
-  "source_commit": "a93750ffc85383d1e1ccc46d450e3d69bec51554",
-  "workflow_run_id": "49361211473",
-  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49361211473",
+  "source_commit": "ff13349c5bc9168cc2657639dfb1ce2789b2cea0",
+  "workflow_run_id": "49381783795",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49381783795",
   "minecraft": "1.21.11",
   "java": "21",
   "backend": "OpenGL / Mesa llvmpipe via Xvfb",
-  "expected": "F2 checks replay selection and actor/enable/rename/duplicate/pickup; multi-clip copy/paste, anchored timeline zoom, keyframe create/edit, runner loop/pause, and compressed save/reload with UI rebind. Primary screenshot captures playback; additional screenshot captures the paused keyframe editor.",
-  "result": "PASS",
+  "result": "FAIL",
   "logs": [
     "ci-evidence/functions/F2/replay-list-multi-selection-client.log",
     "ci-evidence/functions/F2/replay-list-multi-selection-minecraft.log"
   ],
-  "screenshot": {
-    "path": "ci-evidence/functions/F2/replay-list-multi-selection-actor-control-opengl-854x480.png",
-    "sha256": "5462e823f5ae4d7dc7803d054375560d804cdc03b54d0f93e51a2d29274a24ea",
-    "width": 854,
-    "height": 480,
-    "bytes": 37682
-  },
-  "additional_screenshots": [
-    {
-      "path": "ci-evidence/functions/F2/replay-keyframe-editor-opengl-854x480.png",
-      "sha256": "2c02b882d688206124db848299fe293df7141b54667f33ae7ff10460cb998c87",
-      "width": 854,
-      "height": 480,
-      "bytes": 37359
-    }
-  ],
+  "screenshot": null,
   "renderer_is_vulkan": false,
-  "visual_review": "pending human inspection"
+  "visual_review": "no screenshot; inspect attached logs",
+  "expected": "F2 checks replay selection and actor/enable/rename/duplicate/pickup; multi-clip copy/paste, anchored timeline zoom, keyframe create/edit, runner loop/pause, compressed save/reload with UI rebind, and real BBS UI close/reopen followed by restored playback. Primary screenshot captures playback; additional screenshots capture the paused keyframe editor and the reopened BBS dashboard.",
+  "additional_screenshots": []
 }
