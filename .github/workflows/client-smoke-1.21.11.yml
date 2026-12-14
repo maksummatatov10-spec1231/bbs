@@ -169,6 +169,46 @@ jobs:
           Path(sys.argv[2]).write_text(json.dumps(data, indent=2) + '\n')
           PY
             evidence_files+=("$evidence_dir/actor-toggle-manifest.json")
+
+            f2_dir=ci-evidence/functions/F2
+            copy_evidence "$screenshot" "$f2_dir/replay-list-multi-selection-actor-control-opengl-854x480.png"
+            copy_evidence artifacts/client.log "$f2_dir/replay-list-multi-selection-client.log"
+            copy_evidence bbs-fs-source/run/logs/latest.log "$f2_dir/replay-list-multi-selection-minecraft.log"
+            python3 - "$screenshot" "$f2_dir/replay-list-multi-selection-manifest.json" <<'PY'
+          import hashlib, json, os, struct, sys
+          from pathlib import Path
+          image_path = Path(sys.argv[1])
+          screenshot = None
+          if image_path.is_file():
+              image = image_path.read_bytes()
+              width, height = struct.unpack('>II', image[16:24])
+              screenshot = {
+                  'path': 'ci-evidence/functions/F2/replay-list-multi-selection-actor-control-opengl-854x480.png',
+                  'sha256': hashlib.sha256(image).hexdigest(),
+                  'width': width,
+                  'height': height,
+                  'bytes': len(image),
+              }
+          data = {
+              'schema_version': 1,
+              'stage': 'F2',
+              'scenario': 'replay-list-multi-selection-actor-control',
+              'source_commit': os.environ['GITHUB_SHA'],
+              'workflow_run_id': os.environ['GITHUB_RUN_ID'],
+              'workflow_run_url': f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
+              'minecraft': '1.21.11',
+              'java': '21',
+              'backend': 'OpenGL / Mesa llvmpipe via Xvfb',
+              'expected': 'The replay editor selects two rows, actor control initializes from the first row, toggles both replay models off then on, and keeps actor-pickup available in replay properties. CPU persistence/loop/duplicate semantics are covered separately by ReplayWorkflowSemanticsTest in Gradle check.',
+              'result': os.environ['FEATURE_TEST_RESULT'],
+              'logs': ['ci-evidence/functions/F2/replay-list-multi-selection-client.log', 'ci-evidence/functions/F2/replay-list-multi-selection-minecraft.log'],
+              'screenshot': screenshot,
+              'renderer_is_vulkan': False,
+              'visual_review': 'pending human inspection' if screenshot else 'no screenshot; inspect attached logs'
+          }
+          Path(sys.argv[2]).write_text(json.dumps(data, indent=2) + '\n')
+          PY
+            evidence_files+=("$f2_dir/replay-list-multi-selection-manifest.json")
           fi
           if [ "$scenario" = "color-filter" ]; then
             evidence_dir=ci-evidence/filters
