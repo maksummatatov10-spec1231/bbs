@@ -16,7 +16,9 @@ The two jars had 1,785 vs 2,024 classes, with 572 classes unique to A and 811 un
 |---|---|---|
 | `xml/` | Lightweight XML node model/parser | Copied package into target source; review and CI validation still required. |
 | `film/filters/`, `FilmBloomRenderer`, postprocessing | Film color filters and visual processing | Identified; MC/render pipeline coupling means not copied blindly. |
-| `film/Marker(s)`, `KeyframeSection(s)`, `ReplayLayer(s)` | Timeline markers and replay grouping/sections | Identified; needs UI/model integration in target. |
+| `film/Marker(s)` | Film timeline markers | Already present in target as `film/markers/FilmMarker(s)` and integrated into clip/keyframe timelines; do not duplicate. |
+| `KeyframeSection(s)` | Replay channel-scoped repeat/ghost ranges | Model classes added; target replay section processing/UI still needs a behavioral comparison. |
+| `ReplayLayer(s)` | Weighted additive/override layers for replay keyframe channels | Not ported; substantial replay evaluation and UI integration required. Target property tracks alone are not presumed equivalent. |
 | camera clips: `Filter`, `Image`, `Overlay`, `Video` | Additional camera/film clip types | Identified; filter and generic overlay execution still need render integration; image/video overlays already exist in target. |
 | `ValueCurves` / `CurveClip` | Dynamic numeric and color values for shader/model consumers | Target `CurveClip` already supplies dynamic numeric and color keyframe channels (including legacy single-channel migration); no separate `ValueCurves` port appears necessary. |
 | `ForwardClip` | Camera modifier that points along the motion vector from the previous tick's underlying stack evaluation | Ported, registered, and included in the successful `assemble` run `49388797387`. |
