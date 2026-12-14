@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "stage": "V3",
+  "scenario": "model-preview-gpu-texture-bridge",
+  "source_commit": "ad7b07af8388ed81ccb4823e5cfef394fc39b400",
+  "workflow_run_id": "49289399390",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49289399390",
+  "minecraft": "1.21.11",
+  "java": "21",
+  "backend": "OpenGL / Mesa llvmpipe via Xvfb",
+  "fixture": {
+    "model": "assets/bbs/assets/models/player/steve"
+  },
+  "expected": "The visible Model Editor loads player/steve and renders its live preview through the GPU texture bridge into the deferred GUI blit; the client smoke verifies the loaded instance, visible editor/preview, screenshot dimensions and nonblank frame.",
+  "result": "FAIL",
+  "logs": [
+    "ci-evidence/vulkan/V3/model-preview-client.log",
+    "ci-evidence/vulkan/V3/model-preview-minecraft.log"
+  ],
+  "screenshot": {
+    "path": "ci-evidence/vulkan/V3/model-preview-opengl-854x480.png",
+    "sha256": "8e6f30c588bc7af4093fbead88fa1c72fa706244cdb26fe30b42d58994fbf7d1",
+    "width": 854,
+    "height": 480,
+    "bytes": 31797
+  },
+  "renderer_is_vulkan": false,
+  "visual_review": "pending human inspection"
+}
