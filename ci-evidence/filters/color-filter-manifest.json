@@ -2,13 +2,13 @@
   "schema_version": 1,
   "scope": "each active ColorFilter shader branch isolated in a real film-editor timeline runner, individually captured as OpenGL evidence, and rendered over the composed client frame; synthetic CI film data, not a Vulkan or upstream-reference comparison",
   "scenario": "film-timeline-color-filter-shader-output",
-  "source_commit": "cbe885e83c8b03b0607c2e069cca871a18a7c4ca",
-  "workflow_run_id": "49211732810",
-  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49211732810",
+  "source_commit": "c2faef930851c1a572364a7310249136c0eeee5d",
+  "workflow_run_id": "49212120119",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49212120119",
   "minecraft": "1.21.11",
   "java": "21",
   "backend": "OpenGL / Mesa llvmpipe via Xvfb",
-  "minecraft_gpu_texture_formats": [
+  "minecraft_texture_format_enum_values": [
     "RGBA8",
     "RED8",
     "RED8I",
@@ -86,10 +86,10 @@
   },
   "screenshot": {
     "path": "ci-evidence/filters/color-filter-opengl.png",
-    "sha256": "3e894ab5994ffa60d70a76c716bed1038e9e65d09c940a1f8ce54cb8df520cf1",
+    "sha256": "7e905bfc5c6daeac742a8dd0e80adc3ed3c68c0b7fed85cd8ca37987fdd0b89f",
     "width": 854,
     "height": 480,
-    "bytes": 27710
+    "bytes": 32667
   },
   "branch_screenshots": [
     {
@@ -101,80 +101,80 @@
     },
     {
       "path": "ci-evidence/filters/color-filter-brightness_contrast-opengl.png",
-      "sha256": "5112ba2e50d57943966c46b0ad08fe7ea5da6b544b18e2fad0e17ef1c16d551d",
+      "sha256": "205faeb489f86fe9582ce22feb75c48ef8a0d3f4fdf9c9099f5b91aa6d7307b5",
       "width": 854,
       "height": 480,
-      "bytes": 29114
+      "bytes": 28947
     },
     {
       "path": "ci-evidence/filters/color-filter-hue_saturation-opengl.png",
-      "sha256": "546c00a930d739e35d8e1b91e79141012e16b593d86f182dd56948054672989c",
+      "sha256": "c558355d71f85cc38efe56609c8ce3bb4b57703848968f0d467bb9144104c14e",
       "width": 854,
       "height": 480,
-      "bytes": 30219
+      "bytes": 30141
     },
     {
       "path": "ci-evidence/filters/color-filter-temperature_tint-opengl.png",
-      "sha256": "28d265172752d91d433cd4b4a4cec5555da67f189f70ca50c1dc8e978b81d1c8",
+      "sha256": "18e2470a83e8479aee0c38bc867dd6755310c0107b072750cdd2c6c6ce6c4dc9",
       "width": 854,
       "height": 480,
-      "bytes": 29733
+      "bytes": 30178
     },
     {
       "path": "ci-evidence/filters/color-filter-levels-opengl.png",
-      "sha256": "ff6be87e1dacecff7c6c61a0e6cd194335cc45f23ef594a9a9f2cc0cf64b390d",
+      "sha256": "50b87655bf2d41cd2d9611d0117fab728160f2c73a7e05438191b6a53190b4e2",
       "width": 854,
       "height": 480,
-      "bytes": 29326
+      "bytes": 29708
     },
     {
       "path": "ci-evidence/filters/color-filter-vibrance-opengl.png",
-      "sha256": "75029403cc5e2170cb6c7f8ef34611c0a07d3dbdaee90ff04da789e88eee98fa",
+      "sha256": "8ac8b1b7a9af7b6dd273674b6a43cb51d37d52a03f9f874ff9e252dd3da7d800",
       "width": 854,
       "height": 480,
-      "bytes": 30301
+      "bytes": 30727
     },
     {
       "path": "ci-evidence/filters/color-filter-fish_eye-opengl.png",
-      "sha256": "71ba466124d95843a99a4e2da66bc685b6c857d7a70aa060def847039fd45d60",
+      "sha256": "eb5cdf358e5512ddef5b038828a058dde8bd965100a2ad804f43f4c669f38577",
       "width": 854,
       "height": 480,
-      "bytes": 91646
+      "bytes": 94797
     },
     {
       "path": "ci-evidence/filters/color-filter-chromatic_aberration-opengl.png",
-      "sha256": "cf17e70883fe3c19c017eddc7a3bccf5edc2bd569b87a6485351ff838e235a00",
+      "sha256": "d2b30d79f5551f6a56b148a9c49bcd97a60324c7d76bc4129e22c338c07f2c39",
       "width": 854,
       "height": 480,
-      "bytes": 136942
+      "bytes": 143234
     },
     {
       "path": "ci-evidence/filters/color-filter-colorize-opengl.png",
-      "sha256": "bbb00e50c62d967b5dcaecc2739e68b0d891357e0bbe980a16e2171a4dfa6bd7",
+      "sha256": "8579bdc6b976e98d42d3cc0e73cd3b02145d33d2afaf7d6fb7dafb79e17a7fdb",
       "width": 854,
       "height": 480,
-      "bytes": 136885
+      "bytes": 141372
     },
     {
       "path": "ci-evidence/filters/color-filter-bloom-opengl.png",
-      "sha256": "7c2af7a81f5a20610fb4a55090084e0863029da0cd82ce9eb4be943160807984",
+      "sha256": "b43ffc94f759cc6bb2b7aaf7376426be89439580cf03bba576af7c87ed369308",
       "width": 854,
       "height": 480,
-      "bytes": 87323
+      "bytes": 93551
     },
     {
       "path": "ci-evidence/filters/color-filter-vignette-opengl.png",
-      "sha256": "0032c70377cf4f70d50975aa09275deffebccd048822abd569492c25399a975e",
+      "sha256": "0a870a6e3fc68092b8a8d88ad5da9a27205e55b5d0463eb4bb685154298e039c",
       "width": 854,
       "height": 480,
-      "bytes": 72031
+      "bytes": 77971
     },
     {
       "path": "ci-evidence/filters/color-filter-pixelize-opengl.png",
-      "sha256": "bc868a513d87f1e1b6b94ebea3d80ae5d4023efb96b62c9e98ca4a6d53f3ed2b",
+      "sha256": "7409e37a1596b9085698ff9360f5c5ec5f4db0d87f67c4027e67cb24cc642ed3",
       "width": 854,
       "height": 480,
-      "bytes": 18889
+      "bytes": 19314
     }
   ],
   "branch_visual_checks": [
@@ -217,38 +217,38 @@
     {
       "type": "fish_eye",
       "result": "PASS",
-      "mean_channel_delta": 18.84,
-      "changed_sample_share_percent": 44.3
+      "mean_channel_delta": 18.85,
+      "changed_sample_share_percent": 44.6
     },
     {
       "type": "chromatic_aberration",
       "result": "PASS",
-      "mean_channel_delta": 6.25,
-      "changed_sample_share_percent": 25.6
+      "mean_channel_delta": 6.27,
+      "changed_sample_share_percent": 26.3
     },
     {
       "type": "colorize",
       "result": "PASS",
-      "mean_channel_delta": 31.54,
+      "mean_channel_delta": 31.69,
       "changed_sample_share_percent": 98.6
     },
     {
       "type": "bloom",
       "result": "PASS",
-      "mean_channel_delta": 3.78,
-      "changed_sample_share_percent": 70.9
+      "mean_channel_delta": 4.27,
+      "changed_sample_share_percent": 72.0
     },
     {
       "type": "vignette",
       "result": "PASS",
-      "mean_channel_delta": 5.86,
+      "mean_channel_delta": 6.16,
       "changed_sample_share_percent": 63.8
     },
     {
       "type": "pixelize",
       "result": "PASS",
-      "mean_channel_delta": 7.99,
-      "changed_sample_share_percent": 17.7
+      "mean_channel_delta": 8.61,
+      "changed_sample_share_percent": 18.8
     }
   ],
   "renderer_is_vulkan": false,
