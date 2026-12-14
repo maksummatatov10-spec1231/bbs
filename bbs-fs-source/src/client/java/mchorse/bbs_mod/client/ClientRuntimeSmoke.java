@@ -81,6 +81,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
     private static FramebufferPool formFramebufferPool;
     private static AbstractTexture formFramebufferRegisteredTexture;
     private static Identifier formFramebufferRegisteredIdentifier;
+    private static Identifier formFramebufferResizedIdentifier;
     private static UIElement formFramebufferPreviewElement;
     private static File colorFilterBaseline;
     private static CameraClipContext colorFilterContext;
@@ -1087,12 +1088,23 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
 
             Identifier beforePoolReuse = formFramebuffer.getIdentifier();
             formFramebufferPool.release(formFramebuffer);
+            FormFramebuffer resized = formFramebufferPool.get(256, 128);
+            formFramebufferResizedIdentifier = resized.getIdentifier();
+
+            if (resized == formFramebuffer || resized.width != 256 || resized.height != 128
+                || resized.getIdentifier().equals(beforePoolReuse)
+                || client.getTextureManager().getTexture(formFramebufferResizedIdentifier) == null)
+            {
+                fail("Framebuffer pool did not allocate/register a distinct device target after a size change");
+            }
+
+            formFramebufferPool.release(resized);
             FormFramebuffer reused = formFramebufferPool.get(128, 128);
 
             if (reused != formFramebuffer || !reused.getIdentifier().equals(beforePoolReuse)
                 || client.getTextureManager().getTexture(beforePoolReuse) != formFramebufferRegisteredTexture)
             {
-                fail("Framebuffer pool reuse changed the target or lost its texture-manager registration");
+                fail("Framebuffer pool size change damaged reuse of the original target or its registration");
             }
 
             UIDashboard dashboard = BBSModClient.getDashboard();
@@ -1113,7 +1125,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
 
             System.out.println("[BBS client smoke] PASS: 128x128 form target registered as "
                 + formFramebufferRegisteredIdentifier + " -> " + formFramebufferRegisteredTexture.getClass().getSimpleName()
-                + "; attached a visible deferred GUI sample for screenshot validation");
+                + "; 256x128 size change allocated a distinct registered GPU target; original target was re-leased for visible deferred GUI sampling");
         }
         catch (Throwable e)
         {
@@ -1177,7 +1189,9 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
         formFramebuffer = null;
 
         if (MinecraftClient.getInstance().getTextureManager().getTexture(formFramebufferRegisteredIdentifier)
-            == formFramebufferRegisteredTexture)
+            == formFramebufferRegisteredTexture
+            || formFramebufferResizedIdentifier == null
+            || MinecraftClient.getInstance().getTextureManager().getTexture(formFramebufferResizedIdentifier) != null)
         {
             fail("Form framebuffer texture-manager registration survived target close");
         }
