@@ -503,7 +503,7 @@ public class BBSMod implements ModInitializer
             .register(Link.bbs("tracker"), TrackerClip.class, new ClipFactoryData(Icons.USER, 0xffffff))
             .register(Link.bbs("dolly_zoom"), DollyZoomClip.class, new ClipFactoryData(Icons.FILTER, 0x7d56c9))
             .register(Link.bbs("forward"), ForwardClip.class, new ClipFactoryData(Icons.ACTION, 0xf861a9))
-            .register(Link.bbs("movement"), MovementClip.class, new ClipFactoryData(Icons.FRUSTUM, Colors.GARFIELD));
+            .register(Link.bbs("movement"), MovementClip.class, new ClipFactoryData(Icons.FRUSTUM, 0x159e64));
 
         events.post(new RegisterCameraClipsEvent(factoryCameraClips));
 

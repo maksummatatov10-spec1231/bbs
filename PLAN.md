@@ -16,7 +16,7 @@
 - Copied 26.3 XML parser/model (`port/src/main/java/mchorse/bbs_mod/xml/`) and film color-filter value model (`film/filters/{ColorFilter,ColorFilterType,ColorFilters}.java`).
 - Copied replay section model (`film/replays/{KeyframeSection,KeyframeSections}.java`) for channel-scoped repeated/ghost tick ranges.
 - Ported and registered the `forward` camera clip in `BBSMod` (`forward` id); it tracks the underlying camera's previous tick and aims along movement. Added its generic editor panel registration.
-- Ported and registered `MovementClip` (`movement` id), preserving component masks and distance/dolly movement, and added its value editor panel plus EN/RU section label.
+- Ported and registered `MovementClip` (`movement` id), preserving component masks and distance/dolly movement, and added its value editor panel plus EN/RU section label. CI caught API differences: `ValueDouble` has no embedded animation track in BBS FS, and context clip count is named `count`; adapted accordingly, awaiting revalidation.
 - These models are not yet connected to all UI/render/replay entry points; no completed feature claim until CI and behavior integration pass.
 - Verified every original target source file under `port/src/` is byte-for-byte identical to the `Wemppy4/bbs-fs@1.21.11` checkout. During the first copy attempt, target storage classes were restored and incompatible extra storage contexts removed.
 

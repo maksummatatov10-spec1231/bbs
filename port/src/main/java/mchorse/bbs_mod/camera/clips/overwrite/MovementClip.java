@@ -9,7 +9,6 @@ import mchorse.bbs_mod.utils.MathUtils;
 import mchorse.bbs_mod.utils.clips.Clip;
 import mchorse.bbs_mod.utils.clips.ClipContext;
 import mchorse.bbs_mod.utils.joml.Matrices;
-import mchorse.bbs_mod.utils.keyframes.Keyframe;
 import org.joml.Vector3d;
 import org.joml.Vector3f;
 
@@ -105,26 +104,18 @@ public class MovementClip extends ComponentClip
     private void shiftValue(ValueDouble value, double delta)
     {
         value.set(value.get() + delta);
-
-        if (value.isAnimated())
-        {
-            for (Keyframe<Double> keyframe : value.getTrack().getKeyframes())
-            {
-                keyframe.setValue(keyframe.getValue() + delta);
-            }
-        }
     }
 
     @Override
     public void applyClip(ClipContext context, Position position)
     {
-        position.point.x = this.applyProperty(context.clipsApplied, 0, position.point.x, this.x.get());
-        position.point.y = this.applyProperty(context.clipsApplied, 1, position.point.y, this.y.get());
-        position.point.z = this.applyProperty(context.clipsApplied, 2, position.point.z, this.z.get());
-        position.angle.yaw = (float) this.applyProperty(context.clipsApplied, 3, position.angle.yaw, this.yaw.get());
-        position.angle.pitch = (float) this.applyProperty(context.clipsApplied, 4, position.angle.pitch, this.pitch.get());
-        position.angle.roll = (float) this.applyProperty(context.clipsApplied, 5, position.angle.roll, this.roll.get());
-        position.angle.fov = (float) this.applyProperty(context.clipsApplied, 6, position.angle.fov, this.fov.get());
+        position.point.x = this.applyProperty(context.count, 0, position.point.x, this.x.get());
+        position.point.y = this.applyProperty(context.count, 1, position.point.y, this.y.get());
+        position.point.z = this.applyProperty(context.count, 2, position.point.z, this.z.get());
+        position.angle.yaw = (float) this.applyProperty(context.count, 3, position.angle.yaw, this.yaw.get());
+        position.angle.pitch = (float) this.applyProperty(context.count, 4, position.angle.pitch, this.pitch.get());
+        position.angle.roll = (float) this.applyProperty(context.count, 5, position.angle.roll, this.roll.get());
+        position.angle.fov = (float) this.applyProperty(context.count, 6, position.angle.fov, this.fov.get());
 
         Vector3d shift = getShift(this.duration.get(), context.relativeTick + context.transition,
             this.distance.get(), this.dolly.get(), position.angle.yaw, position.angle.pitch);
