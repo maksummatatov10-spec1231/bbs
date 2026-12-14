@@ -1680,6 +1680,9 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                 /* Refill the actual editor panel from the freshly loaded model, as the film manager's
                  * open action does, and rebuild its replay/keyframe UI rather than stopping at a DTO check. */
                 actorTogglePanel.fill(reopened);
+                var reopenedEntered = UIFilmPanel.class.getDeclaredField("entered");
+                reopenedEntered.setAccessible(true);
+                reopenedEntered.setBoolean(actorTogglePanel, false);
                 actorTogglePanel.replayEditor.setReplay(reopenedReplay);
 
                 if (actorTogglePanel.getData() != reopened
