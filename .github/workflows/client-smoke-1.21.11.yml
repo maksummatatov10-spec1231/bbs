@@ -141,9 +141,10 @@ jobs:
             f2_dir=ci-evidence/functions/F2
             copy_evidence "$screenshot" "$f2_dir/replay-list-multi-selection-actor-control-opengl-854x480.png"
             copy_evidence artifacts/actor-toggle-keyframe-editor.png "$f2_dir/replay-keyframe-editor-opengl-854x480.png"
+            copy_evidence artifacts/actor-toggle-ui-reopened.png "$f2_dir/replay-ui-close-reopen-opengl-854x480.png"
             copy_evidence artifacts/client.log "$f2_dir/replay-list-multi-selection-client.log"
             copy_evidence bbs-fs-source/run/logs/latest.log "$f2_dir/replay-list-multi-selection-minecraft.log"
-            python3 .github/scripts/write_client_smoke_manifest.py f2 "$screenshot" artifacts/actor-toggle-keyframe-editor.png "$f2_dir/replay-list-multi-selection-manifest.json"
+            python3 .github/scripts/write_client_smoke_manifest.py f2 "$screenshot" artifacts/actor-toggle-keyframe-editor.png artifacts/actor-toggle-ui-reopened.png "$f2_dir/replay-list-multi-selection-manifest.json"
             evidence_files+=("$f2_dir/replay-list-multi-selection-manifest.json")
           fi
           if [ "$scenario" = "color-filter" ]; then

@@ -57,12 +57,13 @@ if case == "f1":
 elif case == "f2":
     screenshot = describe(screenshot_path, "ci-evidence/functions/F2/replay-list-multi-selection-actor-control-opengl-854x480.png")
     keyframe = describe(sys.argv[3], "ci-evidence/functions/F2/replay-keyframe-editor-opengl-854x480.png")
+    navigation = describe(sys.argv[4], "ci-evidence/functions/F2/replay-ui-close-reopen-opengl-854x480.png")
     data = base("F2", "replay-list-multi-selection-actor-control", [
         "ci-evidence/functions/F2/replay-list-multi-selection-client.log",
         "ci-evidence/functions/F2/replay-list-multi-selection-minecraft.log",
     ], screenshot)
-    data["expected"] = "F2 checks replay selection and actor/enable/rename/duplicate/pickup; multi-clip copy/paste, anchored timeline zoom, keyframe create/edit, runner loop/pause, and compressed save/reload with UI rebind. Primary screenshot captures playback; additional screenshot captures the paused keyframe editor."
-    data["additional_screenshots"] = [keyframe] if keyframe else []
+    data["expected"] = "F2 checks replay selection and actor/enable/rename/duplicate/pickup; multi-clip copy/paste, anchored timeline zoom, keyframe create/edit, runner loop/pause, compressed save/reload with UI rebind, and real BBS UI close/reopen followed by restored playback. Primary screenshot captures playback; additional screenshots capture the paused keyframe editor and the reopened BBS dashboard."
+    data["additional_screenshots"] = [image for image in (keyframe, navigation) if image]
 elif case == "model-preview":
     screenshot = describe(screenshot_path, "ci-evidence/vulkan/V3/model-preview-opengl-854x480.png")
     data = base("V3", "model-preview-gpu-texture-bridge", [

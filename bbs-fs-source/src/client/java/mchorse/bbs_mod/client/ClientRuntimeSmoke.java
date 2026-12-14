@@ -88,6 +88,9 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
     private static boolean registered;
     private static boolean actorToggleScenarioSetup;
     private static boolean actorToggleInteractionVerified;
+    private static int actorToggleUiLifecycleStage;
+    private static int actorToggleUiStageTick;
+    private static Film actorToggleReopenedFilm;
     private static boolean actorToggleKeyframeScreenshotRequested;
     private static boolean actorToggleKeyframeScreenshotCaptured;
     private static int actorToggleKeyframeScreenshotTick;
@@ -285,6 +288,97 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             return;
         }
 
+        if (scenario.equals(ACTOR_TOGGLE_SCENARIO) && actorToggleInteractionVerified
+            && actorToggleUiLifecycleStage > 0 && actorToggleUiLifecycleStage < 5)
+        {
+            if (actorToggleUiLifecycleStage == 1)
+            {
+                if (client.currentScreen != null || UIScreen.getCurrentMenu() != null)
+                {
+                    fail("Closing the BBS UI did not leave Minecraft with no active screen");
+                }
+
+                actorToggleUiLifecycleStage = 2;
+                actorToggleUiStageTick = ticks;
+                System.out.println("[BBS client smoke] PASS: BBS screen closed; waiting before reopening through the same dashboard-open path used by the keybinding");
+
+                return;
+            }
+
+            if (actorToggleUiLifecycleStage == 2 && ticks - actorToggleUiStageTick >= 5)
+            {
+                UIScreen.open(BBSModClient.getDashboard());
+                actorToggleUiLifecycleStage = 3;
+                actorToggleUiStageTick = ticks;
+
+                return;
+            }
+
+            if (actorToggleUiLifecycleStage == 3 && ticks - actorToggleUiStageTick >= 20)
+            {
+                if (!(UIScreen.getCurrentMenu() instanceof UIDashboard)
+                    || actorTogglePanel.getData() != actorToggleReopenedFilm
+                    || actorTogglePanel.replayEditor.keyframeEditor == null
+                    || actorTogglePanel.replayEditor.keyframeEditor.editor == null)
+                {
+                    fail("Reopening the BBS dashboard did not restore the saved replay and keyframe UI");
+                }
+
+                File navigationScreenshot = new File(screenshot.getParentFile(), "actor-toggle-ui-reopened.png");
+                BBSModClient.getScreenshotRecorder().takeScreenshot(
+                    navigationScreenshot,
+                    client.getWindow().getFramebufferWidth(),
+                    client.getWindow().getFramebufferHeight()
+                );
+                actorToggleUiLifecycleStage = 4;
+                actorToggleUiStageTick = ticks;
+
+                return;
+            }
+
+            if (actorToggleUiLifecycleStage == 4)
+            {
+                File navigationScreenshot = new File(screenshot.getParentFile(), "actor-toggle-ui-reopened.png");
+
+                if (!navigationScreenshot.isFile() || navigationScreenshot.length() < 4096)
+                {
+                    if (ticks - actorToggleUiStageTick < 100)
+                    {
+                        return;
+                    }
+
+                    fail("The screenshot after closing and reopening the BBS UI did not finish writing");
+                }
+
+                try
+                {
+                    BufferedImage navigationImage = ImageIO.read(navigationScreenshot);
+
+                    if (navigationImage == null || navigationImage.getWidth() < 640 || navigationImage.getHeight() < 360)
+                    {
+                        fail("The BBS UI close/reopen screenshot is not a valid client framebuffer image");
+                    }
+                }
+                catch (IOException e)
+                {
+                    fail("Could not inspect the BBS UI close/reopen screenshot: " + e.getMessage());
+                }
+
+                actorTogglePanel.setCursor(12);
+                actorTogglePanel.togglePlayback();
+
+                if (!actorTogglePanel.isRunning())
+                {
+                    fail("Could not restart replay playback after closing and reopening the BBS UI");
+                }
+
+                actorToggleUiLifecycleStage = 5;
+                System.out.println("[BBS client smoke] PASS: closed and reopened BBS UI; saved film, replay, and keyframe editor remained available");
+
+                return;
+            }
+        }
+
         if (scenario.equals(WAVEFORM_SCENARIO) && !waveformScenarioSetup
             && ticks >= dashboardOpenedAtTick + 40)
         {
@@ -384,7 +478,8 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             && colorFilterEnabled && colorFilterFinalCaptureReady;
         boolean readyToCaptureWaveform = scenario.equals(WAVEFORM_SCENARIO) && waveformScenarioSetup;
         boolean readyToCaptureParticlePreview = scenario.equals(PARTICLE_PREVIEW_SCENARIO) && particlePreviewScenarioSetup;
-        boolean readyToCaptureActorToggle = scenario.equals(ACTOR_TOGGLE_SCENARIO) && actorToggleInteractionVerified;
+        boolean readyToCaptureActorToggle = scenario.equals(ACTOR_TOGGLE_SCENARIO)
+            && actorToggleInteractionVerified && actorToggleUiLifecycleStage == 5;
         int minimumCaptureTick = scenario.equals(ACTOR_TOGGLE_SCENARIO)
             ? Math.max(80, actorToggleSetupTick + 35)
             : Math.max(80, dashboardOpenedAtTick + 200);
@@ -1895,6 +1990,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                 }
 
                 Film reopened = new FilmManager(saveFolder::toFile).load("ci-film");
+                actorToggleReopenedFilm = reopened;
                 Replay reopenedReplay = reopened == null ? null : reopened.replays.getById(replayId);
                 List<Clip> reopenedClips = reopened == null ? List.of() : reopened.camera.get().stream()
                     .sorted(java.util.Comparator.comparingInt((clip) -> clip.tick.get())).toList();
@@ -1946,15 +2042,11 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                 }
             }
 
-            actorTogglePanel.setCursor(12);
-            actorTogglePanel.togglePlayback();
-
-            if (!actorTogglePanel.isRunning())
-            {
-                fail("Could not leave the replay editor in its playback state for the F2 evidence capture");
-            }
-
-            System.out.println("[BBS client smoke] PASS: replay multi-select controls; two-clip group copy/paste; film/keyframe timeline zoom anchors; real replay keyframe editor create/select/edit; runner play/pause and loop; compressed save/reopen retains replay IDs, edits, keyframes and camera timeline; playback screenshot pending");
+            actorToggleUiLifecycleStage = 1;
+            actorToggleUiStageTick = ticks;
+            MinecraftClient.getInstance().setScreen(null);
+            System.out.println("[BBS client smoke] Closed the BBS UI after saving and reloading the edited film; actual dashboard reopen is next");
+            System.out.println("[BBS client smoke] PASS: replay multi-select controls; two-clip group copy/paste; film/keyframe timeline zoom anchors; real replay keyframe editor create/select/edit; runner play/pause and loop; compressed save/reopen retains replay IDs, edits, keyframes and camera timeline");
         }
         catch (Throwable e)
         {
