@@ -862,7 +862,18 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
 
             waveformPanel.audioEditor.getColorCodes().add(new ColorCode(0.1F, 0.55F, 0xffffa726));
             waveformPanel.audioEditor.getColorCodes().add(new ColorCode(0.7F, 1.25F, 0xff42d392));
-            System.out.println("[BBS client smoke] Opened audio editor with bundled waveform and two colored cue regions");
+
+            List<ColorCode> cues = waveformPanel.audioEditor.getColorCodes();
+
+            if (cues.size() != 2 || cues.get(0).start != 0.1F || cues.get(0).end != 0.55F
+                || cues.get(0).color != 0xffffa726 || cues.get(1).start != 0.7F || cues.get(1).end != 1.25F
+                || cues.get(1).color != 0xff42d392)
+            {
+                fail("Could not prepare the exact two-cue waveform fixture");
+            }
+
+            System.out.println("[BBS client smoke] Opened audio editor with bundled OGG waveform and cue fixtures: "
+                + "[0.10s, 0.55s] #FFA726, [0.70s, 1.25s] #42D392");
         }
         catch (Throwable e)
         {

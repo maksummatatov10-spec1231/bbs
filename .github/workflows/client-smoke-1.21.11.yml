@@ -294,7 +294,14 @@ jobs:
               'minecraft': '1.21.11',
               'java': '21',
               'backend': 'OpenGL / Mesa llvmpipe via Xvfb',
-              'expected': 'Audio editor loads the bundled OGG waveform and renders two colored cue regions; screenshot is used for visual review.',
+              'expected': 'Audio editor loads assets/bbs/assets/sounds/render_complete.ogg, verifies exactly two cue regions in the fixture, and renders the waveform and colored regions; screenshot is used for visual review.',
+              'fixture': {
+                  'audio_asset': 'bbs-fs-source/src/client/resources/assets/bbs/assets/sounds/render_complete.ogg',
+                  'cue_regions': [
+                      {'start_seconds': 0.1, 'end_seconds': 0.55, 'color_argb': '0xFFFFA726'},
+                      {'start_seconds': 0.7, 'end_seconds': 1.25, 'color_argb': '0xFF42D392'},
+                  ],
+              },
               'result': os.environ['FEATURE_TEST_RESULT'],
               'logs': ['ci-evidence/functions/F1/audio-waveform-client.log', 'ci-evidence/functions/F1/audio-waveform-minecraft.log'],
               'screenshot': screenshot,
