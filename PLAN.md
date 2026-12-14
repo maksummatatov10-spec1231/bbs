@@ -15,6 +15,7 @@
 - Added `.github/workflows/build-port.yml`, which runs the real Fabric Gradle build on Java 21 and uploads the resulting jar. Optimized for turnaround: no clean build, no forced no-daemon process, build cache/parallel workers, cached `.gradle` and build outputs, and concurrency cancellation for duplicate runs. Failing build logs are uploaded and compiler diagnostics surfaced as annotations.
 - Copied 26.3 XML parser/model (`port/src/main/java/mchorse/bbs_mod/xml/`) and film color-filter value model (`film/filters/{ColorFilter,ColorFilterType,ColorFilters}.java`).
 - Copied replay section model (`film/replays/{KeyframeSection,KeyframeSections}.java`) for channel-scoped repeated/ghost tick ranges.
+- Ported and registered the `forward` camera clip in `BBSMod` (`forward` id); it tracks the underlying camera's previous tick and aims along movement.
 - These models are not yet connected to all UI/render/replay entry points; no completed feature claim until CI and behavior integration pass.
 - Verified every original target source file under `port/src/` is byte-for-byte identical to the `Wemppy4/bbs-fs@1.21.11` checkout. During the first copy attempt, target storage classes were restored and incompatible extra storage contexts removed.
 
