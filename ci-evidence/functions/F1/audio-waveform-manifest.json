@@ -2,9 +2,9 @@
   "schema_version": 1,
   "stage": "F1",
   "scenario": "audio-waveform-and-color-cues",
-  "source_commit": "99eb9cd3e36485ce723a8c30919e93d87a78efb5",
-  "workflow_run_id": "49286164749",
-  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49286164749",
+  "source_commit": "e209cbb789402b5942c8e7c2bfe590c2dbc43fe3",
+  "workflow_run_id": "49286865612",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49286865612",
   "minecraft": "1.21.11",
   "java": "21",
   "backend": "OpenGL / Mesa llvmpipe via Xvfb",
@@ -25,8 +25,7 @@
       }
     ]
   },
-  "result": "FAIL",
-  "failure_note": "The smoke setup opened the visible audio editor and loaded the fixture. Screenshot inspection shows both cue bands, but the generic dark-frame guard counted only 33 sampled colors (64 required), so this run did not pass automated validation. A scenario-specific cue-pixel check is being added.",
+  "result": "PASS",
   "logs": [
     "ci-evidence/functions/F1/audio-waveform-client.log",
     "ci-evidence/functions/F1/audio-waveform-minecraft.log"
