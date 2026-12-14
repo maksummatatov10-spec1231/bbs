@@ -12,6 +12,7 @@ on:
           - color-filter
           - waveform
           - model-preview
+          - particle-preview
           - form-framebuffer
         default: dashboard
         required: true
@@ -451,6 +452,50 @@ jobs:
           Path(sys.argv[2]).write_text(json.dumps(data, indent=2) + '\n')
           PY
             evidence_files+=("$evidence_dir/model-preview-manifest.json")
+          fi
+          if [ "$scenario" = "particle-preview" ]; then
+            evidence_dir=ci-evidence/vulkan/V3
+            copy_evidence "$screenshot" "$evidence_dir/particle-preview-opengl-854x480.png"
+            copy_evidence artifacts/client.log "$evidence_dir/particle-preview-client.log"
+            copy_evidence bbs-fs-source/run/logs/latest.log "$evidence_dir/particle-preview-minecraft.log"
+            if [ "${{ job.status }}" = "success" ]; then FEATURE_TEST_RESULT=PASS; else FEATURE_TEST_RESULT=FAIL; fi
+            export FEATURE_TEST_RESULT
+            python3 - "$screenshot" "$evidence_dir/particle-preview-manifest.json" <<'PY'
+          import hashlib, json, os, struct, sys
+          from pathlib import Path
+          image_path = Path(sys.argv[1])
+          screenshot = None
+          if image_path.is_file():
+              image = image_path.read_bytes()
+              width, height = struct.unpack('>II', image[16:24])
+              screenshot = {
+                  'path': 'ci-evidence/vulkan/V3/particle-preview-opengl-854x480.png',
+                  'sha256': hashlib.sha256(image).hexdigest(),
+                  'width': width,
+                  'height': height,
+                  'bytes': len(image),
+              }
+          data = {
+              'schema_version': 1,
+              'stage': 'V3',
+              'scenario': 'vanilla-particle-preview-typed-atlas',
+              'source_commit': os.environ['GITHUB_SHA'],
+              'workflow_run_id': os.environ['GITHUB_RUN_ID'],
+              'workflow_run_url': f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
+              'minecraft': '1.21.11',
+              'java': '21',
+              'backend': 'OpenGL / Mesa llvmpipe via Xvfb',
+              'fixture': {'particles': ['minecraft:happy_villager', 'minecraft:flame', 'minecraft:smoke', 'minecraft:block', 'minecraft:lava']},
+              'expected': 'The real particle-type list resolves five vanilla sprites and draws through deferred GUI texture Identifiers; no GL texture ID adaptation is used in the particle sample renderer.',
+              'result': os.environ['FEATURE_TEST_RESULT'],
+              'logs': ['ci-evidence/vulkan/V3/particle-preview-client.log', 'ci-evidence/vulkan/V3/particle-preview-minecraft.log'],
+              'screenshot': screenshot,
+              'renderer_is_vulkan': False,
+              'visual_review': 'pending human inspection' if screenshot else 'no screenshot; inspect attached logs'
+          }
+          Path(sys.argv[2]).write_text(json.dumps(data, indent=2) + '\n')
+          PY
+            evidence_files+=("$evidence_dir/particle-preview-manifest.json")
           fi
           if [ "${#evidence_files[@]}" -eq 0 ]; then
             echo 'No client diagnostics were produced.'

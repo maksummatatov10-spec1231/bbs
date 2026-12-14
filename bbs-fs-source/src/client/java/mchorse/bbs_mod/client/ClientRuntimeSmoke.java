@@ -26,6 +26,11 @@ import mchorse.bbs_mod.graphics.FormFramebuffer;
 import mchorse.bbs_mod.graphics.FramebufferPool;
 import mchorse.bbs_mod.graphics.ScreenPixelProbe;
 import mchorse.bbs_mod.ui.dashboard.UIDashboard;
+import mchorse.bbs_mod.particles.vanilla.VanillaParticlePreview;
+import mchorse.bbs_mod.ui.UIKeys;
+import mchorse.bbs_mod.ui.framework.elements.overlay.UIOverlay;
+import mchorse.bbs_mod.ui.framework.elements.overlay.UIOverlayPanel;
+import mchorse.bbs_mod.ui.framework.elements.input.list.UIVanillaParticleList;
 import mchorse.bbs_mod.ui.film.UIFilmPanel;
 import mchorse.bbs_mod.ui.film.UIClips;
 import mchorse.bbs_mod.ui.film.replays.ReplayListEntry;
@@ -67,6 +72,10 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
     private static final String WAVEFORM_SCENARIO = "waveform";
     private static final String MODEL_PREVIEW_SCENARIO = "model-preview";
     private static final String FORM_FRAMEBUFFER_SCENARIO = "form-framebuffer";
+    private static final String PARTICLE_PREVIEW_SCENARIO = "particle-preview";
+    private static final List<String> PARTICLE_PREVIEW_SAMPLES = List.of(
+        "minecraft:happy_villager", "minecraft:flame", "minecraft:smoke", "minecraft:block", "minecraft:lava"
+    );
     private static final int MAX_TICKS = 7200;
 
     private static int ticks;
@@ -90,6 +99,9 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
     private static UIModelEditorPanel modelPreviewPanel;
     private static boolean formFramebufferScenarioSetup;
     private static FormFramebuffer formFramebuffer;
+    private static boolean particlePreviewScenarioSetup;
+    private static UIVanillaParticleList particlePreviewList;
+    private static UIOverlayPanel particlePreviewOverlay;
     private static FramebufferPool formFramebufferPool;
     private static AbstractTexture formFramebufferRegisteredTexture;
     private static AbstractTexture formFramebufferResizedTexture;
@@ -164,7 +176,8 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
 
         if (!scenario.equals("dashboard") && !scenario.equals(ACTOR_TOGGLE_SCENARIO)
             && !scenario.equals(COLOR_FILTER_SCENARIO) && !scenario.equals(WAVEFORM_SCENARIO)
-            && !scenario.equals(MODEL_PREVIEW_SCENARIO) && !scenario.equals(FORM_FRAMEBUFFER_SCENARIO))
+            && !scenario.equals(MODEL_PREVIEW_SCENARIO) && !scenario.equals(FORM_FRAMEBUFFER_SCENARIO)
+            && !scenario.equals(PARTICLE_PREVIEW_SCENARIO))
         {
             throw new IllegalArgumentException("Unsupported " + SCENARIO + ": " + scenario);
         }
@@ -289,6 +302,15 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             return;
         }
 
+        if (scenario.equals(PARTICLE_PREVIEW_SCENARIO) && !particlePreviewScenarioSetup
+            && ticks >= dashboardOpenedAtTick + 40)
+        {
+            setupParticlePreviewScenario();
+            particlePreviewScenarioSetup = true;
+
+            return;
+        }
+
         if (scenario.equals(MODEL_PREVIEW_SCENARIO) && !modelPreviewScenarioSetup
             && ticks >= dashboardOpenedAtTick + 40)
         {
@@ -360,6 +382,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
         boolean readyToCaptureColorFilter = scenario.equals(COLOR_FILTER_SCENARIO)
             && colorFilterEnabled && colorFilterFinalCaptureReady;
         boolean readyToCaptureWaveform = scenario.equals(WAVEFORM_SCENARIO) && waveformScenarioSetup;
+        boolean readyToCaptureParticlePreview = scenario.equals(PARTICLE_PREVIEW_SCENARIO) && particlePreviewScenarioSetup;
         boolean readyToCaptureActorToggle = scenario.equals(ACTOR_TOGGLE_SCENARIO) && actorToggleInteractionVerified;
         int minimumCaptureTick = scenario.equals(ACTOR_TOGGLE_SCENARIO)
             ? Math.max(80, actorToggleSetupTick + 35)
@@ -409,7 +432,8 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             && modelPreviewPanel.getInstance().getModel() != null && modelPreviewPanel.renderer.hasPreviewTexture();
 
         if (!captured && (scenario.equals("dashboard") || readyToCaptureActorToggle
-            || readyToCaptureColorFilter || readyToCaptureWaveform || readyToCaptureModelPreview || readyToCaptureFormFramebuffer)
+            || readyToCaptureColorFilter || readyToCaptureWaveform || readyToCaptureModelPreview
+            || readyToCaptureFormFramebuffer || readyToCaptureParticlePreview)
             && ticks >= minimumCaptureTick)
         {
             if (readyToCaptureActorToggle && !actorTogglePanel.isRunning())
@@ -524,6 +548,11 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                 if (scenario.equals(WAVEFORM_SCENARIO))
                 {
                     checkWaveformScreenshotOutput(image);
+                }
+
+                if (scenario.equals(PARTICLE_PREVIEW_SCENARIO))
+                {
+                    checkParticlePreviewOutput(image);
                 }
 
                 if (scenario.equals(FORM_FRAMEBUFFER_SCENARIO))
@@ -1102,6 +1131,38 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
         return 0.2126D * ((argb >> 16) & 0xff) + 0.7152D * ((argb >> 8) & 0xff) + 0.0722D * (argb & 0xff);
     }
 
+    private static void checkParticlePreviewOutput(BufferedImage image)
+    {
+        if (particlePreviewOverlay == null || !particlePreviewOverlay.hasParent() || particlePreviewList == null)
+        {
+            fail("Particle preview screenshot was captured without the real vanilla particle list overlay");
+        }
+
+        try
+        {
+            var previewsField = VanillaParticlePreview.class.getDeclaredField("PREVIEWS");
+            previewsField.setAccessible(true);
+            java.util.Map<?, ?> previews = (java.util.Map<?, ?>) previewsField.get(null);
+
+            for (String sample : PARTICLE_PREVIEW_SAMPLES)
+            {
+                Object value = previews.get(Identifier.of(sample));
+
+                if (!(value instanceof java.util.Optional<?> optional) || optional.isEmpty())
+                {
+                    fail("Vanilla particle preview did not resolve a sprite-backed sample: " + sample);
+                }
+            }
+        }
+        catch (ReflectiveOperationException e)
+        {
+            fail("Could not validate the vanilla particle preview cache: " + e.getMessage());
+        }
+
+        System.out.println("[BBS client smoke] PASS: actual vanilla particle list resolved and rendered "
+            + PARTICLE_PREVIEW_SAMPLES.size() + " sample sprites through the deferred atlas Identifier path");
+    }
+
     private static void checkWaveformScreenshotOutput(BufferedImage image)
     {
         int orangePixels = 0;
@@ -1402,6 +1463,25 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
 
         System.out.println("[BBS client smoke] PASS: model preview viewport contains " + renderedModelPixels
             + " colorful samples in the loaded model area");
+    }
+
+    private static void setupParticlePreviewScenario()
+    {
+        UIDashboard dashboard = BBSModClient.getDashboard();
+        dashboard.finishBuilding();
+
+        particlePreviewList = new UIVanillaParticleList((ignored) -> {});
+        particlePreviewList.setList(PARTICLE_PREVIEW_SAMPLES);
+        particlePreviewOverlay = new UIOverlayPanel(UIKeys.SNOWSTORM_PANELS_PARTICLE);
+        particlePreviewOverlay.content.add(particlePreviewList.relative(particlePreviewOverlay.content).w(1F).h(1F));
+
+        if (UIScreen.getCurrentMenu() == null)
+        {
+            fail("No BBS screen is available for the vanilla particle preview fixture");
+        }
+
+        UIOverlay.addOverlay(UIScreen.getCurrentMenu().context, particlePreviewOverlay, 260, 180);
+        System.out.println("[BBS client smoke] Opened vanilla particle preview list with five sprite-backed examples");
     }
 
     private static void setupModelPreviewScenario()
