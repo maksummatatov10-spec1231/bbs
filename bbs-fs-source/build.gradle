@@ -119,6 +119,14 @@ test {
 	failOnNoDiscoveredTests = false
 }
 
+tasks.register("timelineScaleSemanticsTest", JavaExec) {
+	group = "verification"
+	description = "Checks that clip/keyframe timeline zoom keeps the value beneath the cursor anchored."
+	dependsOn tasks.named("testClasses"), tasks.named("clientClasses")
+	classpath = sourceSets.test.runtimeClasspath + sourceSets.client.runtimeClasspath
+	mainClass = "mchorse.bbs_mod.ui.utils.TimelineScaleSemanticsTest"
+}
+
 tasks.register("formRenderRecoveryTest", JavaExec) {
 	group = "verification"
 	description = "Checks matrix stack and form state recovery after render failures."
@@ -168,7 +176,7 @@ tasks.register("replayWorkflowSemanticsTest", JavaExec) {
 }
 
 tasks.named("check") {
-	dependsOn tasks.named("formRenderRecoveryTest"), tasks.named("migrationTest"), tasks.named("animationEvaluatorTest"), tasks.named("colorFilterSemanticsTest"), tasks.named("waveformEnvelopeTest"), tasks.named("replayWorkflowSemanticsTest")
+	dependsOn tasks.named("formRenderRecoveryTest"), tasks.named("migrationTest"), tasks.named("animationEvaluatorTest"), tasks.named("colorFilterSemanticsTest"), tasks.named("waveformEnvelopeTest"), tasks.named("replayWorkflowSemanticsTest"), tasks.named("timelineScaleSemanticsTest")
 }
 
 tasks.register('anchorInterpolationTest', JavaExec) {
