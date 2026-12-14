@@ -196,6 +196,18 @@ tasks.named('check') {
 	dependsOn tasks.named('textureFormatSemanticsTest')
 }
 
+tasks.register('timelineSectionsTest', JavaExec) {
+	group = 'verification'
+	description = 'Checks addon timeline section matching, decorators, id validation and registration freeze.'
+	dependsOn tasks.named('testClasses'), tasks.named('clientClasses')
+	classpath = sourceSets.test.runtimeClasspath + sourceSets.client.runtimeClasspath
+	mainClass = 'mchorse.bbs_mod.api.client.editor.TimelineSectionsTest'
+}
+
+tasks.named('check') {
+	dependsOn tasks.named('timelineSectionsTest')
+}
+
 java {
 	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
 	// if it is present.

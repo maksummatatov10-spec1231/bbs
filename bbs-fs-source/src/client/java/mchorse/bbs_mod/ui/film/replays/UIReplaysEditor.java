@@ -2,6 +2,7 @@ package mchorse.bbs_mod.ui.film.replays;
 
 import mchorse.bbs_mod.api.client.editor.TrackCategory;
 import mchorse.bbs_mod.api.client.editor.TrackCategories;
+import mchorse.bbs_mod.api.client.editor.TimelineSections;
 
 import mchorse.bbs_mod.BBSModClient;
 import mchorse.bbs_mod.BBSSettings;
@@ -568,6 +569,7 @@ public class UIReplaysEditor extends UIElement implements IBoneSelectionHost
         /* Replay channels remain accessible alongside any selected part's own properties. */
         this.collectCuratedSheets(sheets);
         UIReplaysEditorUtils.buildSheets(catalog, sheets);
+        this.applyTimelineSections(sheets);
 
         for (TrackCategory category : TrackCategories.values())
         {
@@ -791,6 +793,53 @@ public class UIReplaysEditor extends UIElement implements IBoneSelectionHost
         if (this.keyframeEditor != null && lastEditor == null)
         {
             this.keyframeEditor.view.resetView();
+        }
+    }
+
+    /** Apply addon decorators and custom display-only sections without changing track/category identity. */
+    private void applyTimelineSections(List<UIKeyframeSheet> sheets)
+    {
+        List<Form> owners = new ArrayList<>();
+
+        for (UIKeyframeSheet sheet : sheets)
+        {
+            Form owner = getSheetForm(sheet);
+
+            if (owner != null && !owners.contains(owner))
+            {
+                owners.add(owner);
+            }
+        }
+
+        for (Form owner : owners)
+        {
+            List<UIKeyframeSheet> owned = new ArrayList<>();
+            int insertion = sheets.size();
+
+            for (int i = 0; i < sheets.size(); i++)
+            {
+                UIKeyframeSheet sheet = sheets.get(i);
+
+                if (getSheetForm(sheet) == owner)
+                {
+                    insertion = Math.min(insertion, i);
+                    owned.add(sheet);
+                }
+            }
+
+            TimelineSections.decorate(owner, owned);
+            sheets.removeIf(sheet -> getSheetForm(sheet) == owner);
+            sheets.addAll(Math.min(insertion, sheets.size()), owned);
+        }
+
+        for (UIKeyframeSheet sheet : sheets)
+        {
+            UIKeyframeSheet.Section section = TimelineSections.sectionOf(sheet);
+
+            if (section != null)
+            {
+                sheet.section = section;
+            }
         }
     }
 

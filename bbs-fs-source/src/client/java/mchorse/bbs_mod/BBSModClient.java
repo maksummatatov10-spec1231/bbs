@@ -1,7 +1,9 @@
 package mchorse.bbs_mod;
 
 import mchorse.bbs_mod.api.client.editor.TrackCategories;
+import mchorse.bbs_mod.api.client.editor.TimelineSections;
 import mchorse.bbs_mod.api.client.events.RegisterTrackCategoriesEvent;
+import mchorse.bbs_mod.api.client.events.RegisterTimelineSectionsEvent;
 
 import mchorse.bbs_mod.api.client.events.RegisterFilmToolsEvent;
 import mchorse.bbs_mod.api.client.events.RegisterFormPanelsEvent;
@@ -639,7 +641,9 @@ public class BBSModClient implements ClientModInitializer
         provider.register(new PlayerSkinSourcePack());
 
         BBSMod.events.post(new RegisterTrackCategoriesEvent());
+        BBSMod.events.post(new RegisterTimelineSectionsEvent());
         TrackCategories.finishRegistration();
+        TimelineSections.finishRegistration();
 
         KeybindSettings.registerClasses();
 
