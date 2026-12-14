@@ -588,6 +588,7 @@
 	"bbs.ui.camera.panels.deterministic": "Детерминированный",
 	"bbs.ui.camera.panels.deterministic_tooltip": "При включении детерминистический алгоритм будет использоваться для расчета воспроизводимого сглаженного движения камеры",
 	"bbs.ui.camera.panels.distance": "Дистанция",
+	"bbs.ui.camera.panels.movement": "Движение",
 	"bbs.ui.camera.panels.dolly.distance": "Расстояние, которое определяет, сколько блоков будет перемещаться рельс в заданном направлении в течении заданного времени",
 	"bbs.ui.camera.panels.dolly.pitch": "Вертикальное направление (тангаж, измеряемый в градусах), по которому будет двигаться рельс",
 	"bbs.ui.camera.panels.dolly.reverse": "Сменить направление",

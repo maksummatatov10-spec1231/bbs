@@ -41,4 +41,5 @@ BBS FS has substantial code absent from the 26.3 source, notably cubic/JEM and I
 
 - Added the 26.3 color-filter data model (`ColorFilter`, `ColorFilterType`, `ColorFilters`) under `port/src/main/java/mchorse/bbs_mod/film/filters/`. This provides the typed filter configuration/list and serialization model. The post-processing renderer, shader registration, and editor UI are not yet wired to it, so this is not yet the complete visible color-grading feature.
 - Added the replay keyframe-section model (`KeyframeSection`, `KeyframeSections`) from 26.3. It represents channel-scoped repeated/ghost tick ranges; target UI/replay processing is not yet connected.
-- Ported and registered the `forward` camera clip. Unlike the model-only additions, it is available through the camera clip factory and derives yaw/pitch from the prior tick's underlying camera path. CI compile/package validation is pending for this latest addition.
+- Ported and registered the `forward` camera clip with a dedicated editor panel.
+- Ported and registered the `movement` camera clip, including absolute/relative component masks, animated position fields, distance/dolly offsets, and an editor panel (English/Russian labels). These clips are integrated into the target factory/editor; CI compile/package validation is pending for the latest additions.

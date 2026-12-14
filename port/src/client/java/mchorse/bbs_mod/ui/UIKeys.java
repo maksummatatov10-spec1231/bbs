@@ -111,6 +111,7 @@ public class UIKeys
     public static final IKey CAMERA_PANELS_DETERMINISTIC = L10n.lang("bbs.ui.camera.panels.deterministic");
     public static final IKey CAMERA_PANELS_DETERMINISTIC_TOOLTIP = L10n.lang("bbs.ui.camera.panels.deterministic_tooltip");
     public static final IKey CAMERA_PANELS_DISTANCE = L10n.lang("bbs.ui.camera.panels.distance");
+    public static final IKey CAMERA_PANELS_MOVEMENT = L10n.lang("bbs.ui.camera.panels.movement");
     public static final IKey CAMERA_PANELS_DOLLY_DISTANCE = L10n.lang("bbs.ui.camera.panels.dolly.distance");
     public static final IKey CAMERA_PANELS_DOLLY_PITCH = L10n.lang("bbs.ui.camera.panels.dolly.pitch");
     public static final IKey CAMERA_PANELS_DOLLY_REVERSE = L10n.lang("bbs.ui.camera.panels.dolly.reverse");

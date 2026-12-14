@@ -591,6 +591,7 @@
 	"bbs.ui.camera.panels.deterministic": "Deterministic",
 	"bbs.ui.camera.panels.deterministic_tooltip": "When enabled, deterministic algorithm would be used to calculate reproducible smoothed out camera movement.",
 	"bbs.ui.camera.panels.distance": "Distance",
+	"bbs.ui.camera.panels.movement": "Movement",
 	"bbs.ui.camera.panels.dolly.distance": "Distance which determines for how many blocks will dolly travel in given direction during given duration",
 	"bbs.ui.camera.panels.dolly.pitch": "Vertical direction (pitch, measured in degrees) in which dolly will travel",
 	"bbs.ui.camera.panels.dolly.reverse": "Switch places beginning end, basically reverse it",
