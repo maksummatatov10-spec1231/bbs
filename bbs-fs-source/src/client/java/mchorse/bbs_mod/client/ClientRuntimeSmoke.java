@@ -19,6 +19,7 @@ import mchorse.bbs_mod.utils.colors.Color;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import mchorse.bbs_mod.graphics.FormFramebuffer;
+import mchorse.bbs_mod.graphics.FramebufferPool;
 import mchorse.bbs_mod.graphics.ScreenPixelProbe;
 import mchorse.bbs_mod.ui.dashboard.UIDashboard;
 import mchorse.bbs_mod.ui.film.UIFilmPanel;
@@ -77,6 +78,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
     private static UIModelEditorPanel modelPreviewPanel;
     private static boolean formFramebufferScenarioSetup;
     private static FormFramebuffer formFramebuffer;
+    private static FramebufferPool formFramebufferPool;
     private static AbstractTexture formFramebufferRegisteredTexture;
     private static Identifier formFramebufferRegisteredIdentifier;
     private static UIElement formFramebufferPreviewElement;
@@ -1005,7 +1007,8 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
     {
         try
         {
-            formFramebuffer = new FormFramebuffer(128, 128);
+            formFramebufferPool = new FramebufferPool();
+            formFramebuffer = formFramebufferPool.get(128, 128);
             formFramebufferRegisteredIdentifier = formFramebuffer.getIdentifier();
             formFramebufferRegisteredTexture = client.getTextureManager().getTexture(formFramebufferRegisteredIdentifier);
 
@@ -1017,6 +1020,16 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             try (RenderPass ignored = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
                 () -> "bbs:form_framebuffer_smoke_clear", formFramebuffer.getColorView(), OptionalInt.of(0xff24c6df)))
             {}
+
+            Identifier beforePoolReuse = formFramebuffer.getIdentifier();
+            formFramebufferPool.release(formFramebuffer);
+            FormFramebuffer reused = formFramebufferPool.get(128, 128);
+
+            if (reused != formFramebuffer || !reused.getIdentifier().equals(beforePoolReuse)
+                || client.getTextureManager().getTexture(beforePoolReuse) != formFramebufferRegisteredTexture)
+            {
+                fail("Framebuffer pool reuse changed the target or lost its texture-manager registration");
+            }
 
             UIDashboard dashboard = BBSModClient.getDashboard();
             formFramebufferPreviewElement = new UIElement()
@@ -1095,7 +1108,8 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             formFramebufferPreviewElement = null;
         }
 
-        formFramebuffer.close();
+        formFramebufferPool.delete();
+        formFramebufferPool = null;
         formFramebuffer = null;
 
         if (MinecraftClient.getInstance().getTextureManager().getTexture(formFramebufferRegisteredIdentifier)
@@ -1104,7 +1118,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             fail("Form framebuffer texture-manager registration survived target close");
         }
 
-        System.out.println("[BBS client smoke] PASS: form target Identifier remained stable through rendering and was unregistered on close");
+        System.out.println("[BBS client smoke] PASS: pooled form target was reused with the same Identifier and its registration was removed when the pool closed");
     }
 
     private static void setupWaveformScenario()

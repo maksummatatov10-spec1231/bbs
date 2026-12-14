@@ -349,7 +349,7 @@ jobs:
               'java': '21',
               'backend': 'OpenGL / Mesa llvmpipe via Xvfb',
               'fixture': {'target_size': '128x128'},
-              'expected': 'FormFramebuffer registers its device-owned texture view under a stable Identifier, keeps it alive through a deferred GUI sample, shows cyan pixels from that sample in the client screenshot, and removes the registration on close. OpenGL-only; not Vulkan acceptance.',
+              'expected': 'FramebufferPool leases a 128x128 device target, returns and re-leases the same target with the same registered Identifier, keeps it alive through a deferred GUI sample, shows cyan pixels from that sample in the client screenshot, and removes the registration when the pool closes. OpenGL-only; not Vulkan acceptance.',
               'result': os.environ['FEATURE_TEST_RESULT'],
               'logs': ['ci-evidence/vulkan/V2/form-framebuffer-client.log', 'ci-evidence/vulkan/V2/form-framebuffer-minecraft.log'],
               'screenshot': screenshot,
