@@ -34,6 +34,11 @@ public final class TimelineScaleSemanticsTest
         scale.zoomAnchor(anchor, 0.5D);
         double after = scale.from(cursor);
 
+        if (Math.abs(scale.getZoom() - 2.5D) > 1.0e-6D)
+        {
+            throw new AssertionError(label + " did not apply the requested zoom: " + scale.getZoom());
+        }
+
         if (Math.abs(before - after) > 1.0e-6D)
         {
             throw new AssertionError(label + " moved the cursor value during zoom: before=" + before + ", after=" + after);
