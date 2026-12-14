@@ -1030,8 +1030,9 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                     super.render(context);
                 }
             };
-            formFramebufferPreviewElement.relative(dashboard).xy(0.78F, 0.52F).wh(0.18F, 0.3F);
-            dashboard.add(formFramebufferPreviewElement);
+            UIElement root = dashboard.getRoot();
+            formFramebufferPreviewElement.relative(root).xy(0.78F, 0.52F).wh(0.18F, 0.3F);
+            root.add(formFramebufferPreviewElement);
 
             System.out.println("[BBS client smoke] PASS: 128x128 form target registered as "
                 + formFramebufferRegisteredIdentifier + " -> " + formFramebufferRegisteredTexture.getClass().getSimpleName()
