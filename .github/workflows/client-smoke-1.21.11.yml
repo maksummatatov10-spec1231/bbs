@@ -214,7 +214,7 @@ jobs:
           if not format_match:
               raise SystemExit('Minecraft GPU texture format inventory is missing from the client smoke log')
           minecraft_gpu_texture_formats = [name.strip() for name in format_match.group(1).split(',')]
-          minecraft_gpu_supports_rgba16_float = any(
+          minecraft_texture_format_enum_has_rgba16_float = any(
               name in {'RGBA16F', 'RGBA16_FLOAT'} for name in minecraft_gpu_texture_formats
           )
           data = {
@@ -228,7 +228,7 @@ jobs:
               'java': '21',
               'backend': 'OpenGL / Mesa llvmpipe via Xvfb',
               'minecraft_gpu_texture_formats': minecraft_gpu_texture_formats,
-              'minecraft_gpu_supports_rgba16_float': minecraft_gpu_supports_rgba16_float,
+              'minecraft_texture_format_enum_has_rgba16_float': minecraft_texture_format_enum_has_rgba16_float,
               'expected': 'The film-editor timeline runner emits and individually screenshots each of 12 ColorFilterType shader passes in isolation; every branch output has mean channel delta >= 2.5 and at least 10% of baseline samples with summed RGB delta >= 3, and the final two-stop exposure-only client screenshot changes at least 25% of sampled pixels with mean channel delta >= 8 and remains more correlated with the upright baseline than its vertical flip.',
               'fixture_parameters': {
                   'clip_strength': 1.0,
