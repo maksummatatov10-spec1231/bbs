@@ -877,6 +877,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
         }
         catch (Throwable e)
         {
+            e.printStackTrace();
             fail("Could not prepare waveform/color-cue client scenario: " + e);
         }
     }
