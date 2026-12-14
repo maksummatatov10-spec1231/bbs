@@ -34,6 +34,7 @@ import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.util.Identifier;
 import org.joml.Intersectiond;
 import org.joml.Matrix3d;
 import org.joml.Matrix3f;
@@ -106,9 +107,9 @@ public abstract class UIModelRenderer extends UIElement
     protected int viewportW;
     protected int viewportH;
 
-    /* Off-screen preview texture rendered during the world phase (renderModelToTexture), blitted during
-     * the GUI phase (renderModel). previewGlId < 0 means "nothing rendered this frame -> skip blit". */
-    private int previewGlId = -1;
+    /* Off-screen preview target rendered during the world phase, sampled by its Identifier in the GUI phase.
+     * Null means "nothing rendered this frame -> skip blit". */
+    private Identifier previewIdentifier;
     private int previewVw;
     private int previewVh;
 
@@ -356,7 +357,7 @@ public abstract class UIModelRenderer extends UIElement
         int vw = this.viewportW;
         int vh = this.viewportH;
 
-        this.previewGlId = -1;
+        this.previewIdentifier = null;
 
         if (vw > 0 && vh > 0)
         {
@@ -415,7 +416,7 @@ public abstract class UIModelRenderer extends UIElement
                 BBSRendering.restoreWorldForms(worldFormsWere);
             }
 
-            this.previewGlId = this.preview.getColorGlId();
+            this.previewIdentifier = this.preview.getColorIdentifier();
             this.previewVw = vw;
             this.previewVh = vh;
         }
@@ -449,7 +450,7 @@ public abstract class UIModelRenderer extends UIElement
      */
     private void renderModel(UIContext context)
     {
-        if (this.previewGlId >= 0 && this.previewVw > 0 && this.previewVh > 0)
+        if (this.previewIdentifier != null && this.previewVw > 0 && this.previewVh > 0)
         {
             /* Isolate the FBO blit on its own root layer: prior panel chrome (recorded into earlier root
              * layers) then composites strictly BEHIND it, and later UI strictly in front, instead of the
@@ -461,7 +462,7 @@ public abstract class UIModelRenderer extends UIElement
              * the gizmo's translucent parts (the sweep pie's fill, the IK/physics overlay colours) — is
              * premultiplied. Blitting it with ordinary alpha blending applied alpha twice and darkened all
              * of them. */
-            context.batcher.texturedBoxPremultiplied(this.previewGlId, Colors.WHITE,
+            context.batcher.texturedBoxPremultiplied(this.previewIdentifier, Colors.WHITE,
                 this.area.x, this.area.y, this.area.w, this.area.h,
                 0, this.previewVh, this.previewVw, 0, this.previewVw, this.previewVh);
             context.batcher.newRootLayer();

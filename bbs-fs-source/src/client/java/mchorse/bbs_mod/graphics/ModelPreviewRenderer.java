@@ -6,10 +6,11 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
+import mchorse.bbs_mod.graphics.texture.GpuTextureBridge;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.RawProjectionMatrix;
-import net.minecraft.client.texture.GlTexture;
+import net.minecraft.util.Identifier;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 
@@ -22,7 +23,7 @@ import org.joml.Matrix4fStack;
  * closed (no Fabric hook). So this class reproduces that mechanism standalone: it renders the BBS cubic model
  * through a VANILLA entity {@code RenderLayer} (working shader + std140 UBO + lighting) into our own off-screen
  * colour+depth {@link GpuTexture}s via the {@link RenderSystem#outputColorTextureOverride}/{@code Depth} statics,
- * then the caller blits the colour texture back into the GUI via the existing {@code texturedBox(int)} bridge.</p>
+ * then the caller blits the colour texture back into the GUI through a registered texture-manager identifier.</p>
  *
  * <p>Projection is BBS's perspective {@link mchorse.bbs_mod.camera.Camera#projection} uploaded through
  * {@link RawProjectionMatrix} (the same path vanilla uses for the world); the model-view (camera rotation +
@@ -41,6 +42,8 @@ import org.joml.Matrix4fStack;
  */
 public class ModelPreviewRenderer
 {
+    private static final java.util.concurrent.atomic.AtomicInteger NEXT_ID = new java.util.concurrent.atomic.AtomicInteger();
+
     /* COPY_DST | COPY_SRC | TEXTURE_BINDING | RENDER_ATTACHMENT (mirrors vanilla Framebuffer's attachments:
      * usable as a render target AND sampled afterwards for the GUI blit). */
     private static final int USAGE = GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_COPY_SRC
@@ -61,6 +64,7 @@ public class ModelPreviewRenderer
     public static net.minecraft.util.Identifier TEXTURE = null;
 
     private final RawProjectionMatrix projection = new RawProjectionMatrix("bbs_model_preview");
+    private final Identifier colorIdentifier = Identifier.of("bbs", "offscreen/model_preview_" + NEXT_ID.getAndIncrement());
 
     /** The diffuse-light slice bound before {@link #begin} took over; {@link #end} restores it. */
     private com.mojang.blaze3d.buffers.GpuBufferSlice previousLights;
@@ -69,6 +73,8 @@ public class ModelPreviewRenderer
     private GpuTexture depth;
     private GpuTextureView colorView;
     private GpuTextureView depthView;
+    private GpuTexture registeredColor;
+    private GpuTextureView registeredColorView;
     private int width = -1;
     private int height = -1;
 
@@ -153,10 +159,25 @@ public class ModelPreviewRenderer
         RenderSystem.restoreProjectionMatrix();
     }
 
-    /** Raw GL id of the off-screen colour texture, for blitting via {@code Batcher2D.texturedBox(int,...)}. */
-    public int getColorGlId()
+    /**
+     * Texture-manager id for the device-owned off-screen colour target. The GUI records this sample
+     * after the world-phase preview pass, avoiding a backend-specific {@code GlTexture.getGlId()} cast.
+     */
+    public Identifier getColorIdentifier()
     {
-        return ((GlTexture) this.color).getGlId();
+        if (this.color == null || this.colorView == null)
+        {
+            return null;
+        }
+
+        if (this.color != this.registeredColor || this.colorView != this.registeredColorView)
+        {
+            GpuTextureBridge.register(this.colorIdentifier, this.color, this.colorView, false);
+            this.registeredColor = this.color;
+            this.registeredColorView = this.colorView;
+        }
+
+        return this.colorIdentifier;
     }
 
     public int getWidth()
