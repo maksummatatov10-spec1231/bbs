@@ -10,6 +10,7 @@ on:
           - dashboard
           - actor-toggle
           - color-filter
+          - waveform
         default: dashboard
         required: true
   push:
@@ -260,6 +261,49 @@ jobs:
           Path(sys.argv[3]).write_text(json.dumps(data, indent=2) + '\n')
           PY
             evidence_files+=("$evidence_dir/color-filter-manifest.json")
+          fi
+          if [ "$scenario" = "waveform" ]; then
+            evidence_dir=ci-evidence/functions/F1
+            copy_evidence "$screenshot" "$evidence_dir/audio-waveform-cues-opengl.png"
+            copy_evidence artifacts/client.log "$evidence_dir/audio-waveform-client.log"
+            copy_evidence bbs-fs-source/run/logs/latest.log "$evidence_dir/audio-waveform-minecraft.log"
+            if [ "${{ job.status }}" = "success" ]; then FEATURE_TEST_RESULT=PASS; else FEATURE_TEST_RESULT=FAIL; fi
+            export FEATURE_TEST_RESULT
+            python3 - "$screenshot" "$evidence_dir/audio-waveform-manifest.json" <<'PY'
+          import hashlib, json, os, struct, sys
+          from pathlib import Path
+          image_path = Path(sys.argv[1])
+          screenshot = None
+          if image_path.is_file():
+              image = image_path.read_bytes()
+              width, height = struct.unpack('>II', image[16:24])
+              screenshot = {
+                  'path': 'ci-evidence/functions/F1/audio-waveform-cues-opengl.png',
+                  'sha256': hashlib.sha256(image).hexdigest(),
+                  'width': width,
+                  'height': height,
+                  'bytes': len(image),
+              }
+          data = {
+              'schema_version': 1,
+              'stage': 'F1',
+              'scenario': 'audio-waveform-and-color-cues',
+              'source_commit': os.environ['GITHUB_SHA'],
+              'workflow_run_id': os.environ['GITHUB_RUN_ID'],
+              'workflow_run_url': f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
+              'minecraft': '1.21.11',
+              'java': '21',
+              'backend': 'OpenGL / Mesa llvmpipe via Xvfb',
+              'expected': 'Audio editor loads the bundled OGG waveform and renders two colored cue regions; screenshot is used for visual review.',
+              'result': os.environ['FEATURE_TEST_RESULT'],
+              'logs': ['ci-evidence/functions/F1/audio-waveform-client.log', 'ci-evidence/functions/F1/audio-waveform-minecraft.log'],
+              'screenshot': screenshot,
+              'renderer_is_vulkan': False,
+              'visual_review': 'pending human inspection' if screenshot else 'no screenshot; inspect attached logs'
+          }
+          Path(sys.argv[2]).write_text(json.dumps(data, indent=2) + '\n')
+          PY
+            evidence_files+=("$evidence_dir/audio-waveform-manifest.json")
           fi
           if [ "${#evidence_files[@]}" -eq 0 ]; then
             echo 'No client diagnostics were produced.'

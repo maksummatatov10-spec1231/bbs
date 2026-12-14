@@ -2,6 +2,7 @@ package mchorse.bbs_mod.client;
 
 import mchorse.bbs_mod.BBSModClient;
 import mchorse.bbs_mod.BBSSettings;
+import mchorse.bbs_mod.audio.ColorCode;
 import mchorse.bbs_mod.camera.Camera;
 import mchorse.bbs_mod.film.Film;
 import mchorse.bbs_mod.film.FilmColorRenderer;
@@ -11,6 +12,7 @@ import mchorse.bbs_mod.camera.clips.misc.Filter;
 import mchorse.bbs_mod.camera.clips.misc.FilterClip;
 import mchorse.bbs_mod.film.filters.ColorFilter;
 import mchorse.bbs_mod.film.filters.ColorFilterType;
+import mchorse.bbs_mod.resources.Link;
 import mchorse.bbs_mod.settings.values.numeric.ValueFloat;
 import mchorse.bbs_mod.settings.values.core.ValueColor;
 import mchorse.bbs_mod.utils.colors.Color;
@@ -18,6 +20,7 @@ import mchorse.bbs_mod.graphics.ScreenPixelProbe;
 import mchorse.bbs_mod.ui.dashboard.UIDashboard;
 import mchorse.bbs_mod.ui.film.UIFilmPanel;
 import mchorse.bbs_mod.ui.film.replays.ReplayListEntry;
+import mchorse.bbs_mod.ui.utility.audio.UIAudioEditorPanel;
 import mchorse.bbs_mod.ui.framework.UIScreen;
 import mchorse.bbs_mod.ui.framework.elements.buttons.UIClickable;
 import net.fabricmc.api.ClientModInitializer;
@@ -41,6 +44,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
     private static final String SCENARIO = "BBS_CLIENT_SMOKE_SCENARIO";
     private static final String ACTOR_TOGGLE_SCENARIO = "actor-toggle";
     private static final String COLOR_FILTER_SCENARIO = "color-filter";
+    private static final String WAVEFORM_SCENARIO = "waveform";
     private static final int MAX_TICKS = 7200;
 
     private static int ticks;
@@ -53,6 +57,8 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
     private static boolean actorToggleScenarioSetup;
     private static boolean actorToggleInteractionVerified;
     private static List<Replay> actorToggleReplays;
+    private static boolean waveformScenarioSetup;
+    private static UIAudioEditorPanel waveformPanel;
     private static File colorFilterBaseline;
     private static CameraClipContext colorFilterContext;
     private static FilterClip colorFilterClip;
@@ -117,7 +123,8 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             scenario = "dashboard";
         }
 
-        if (!scenario.equals("dashboard") && !scenario.equals(ACTOR_TOGGLE_SCENARIO) && !scenario.equals(COLOR_FILTER_SCENARIO))
+        if (!scenario.equals("dashboard") && !scenario.equals(ACTOR_TOGGLE_SCENARIO)
+            && !scenario.equals(COLOR_FILTER_SCENARIO) && !scenario.equals(WAVEFORM_SCENARIO))
         {
             throw new IllegalArgumentException("Unsupported " + SCENARIO + ": " + scenario);
         }
@@ -146,6 +153,12 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             client.setScreen(null);
             started = false;
             dashboardOpenedAtTick = 0;
+
+            if (scenario.equals(WAVEFORM_SCENARIO))
+            {
+                waveformScenarioSetup = false;
+                waveformPanel = null;
+            }
 
             if (scenario.equals(COLOR_FILTER_SCENARIO))
             {
@@ -204,6 +217,15 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
         {
             verifyActorToggleInteraction();
             actorToggleInteractionVerified = true;
+
+            return;
+        }
+
+        if (scenario.equals(WAVEFORM_SCENARIO) && !waveformScenarioSetup
+            && ticks >= dashboardOpenedAtTick + 40)
+        {
+            setupWaveformScenario();
+            waveformScenarioSetup = true;
 
             return;
         }
@@ -267,8 +289,10 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
 
         boolean readyToCaptureColorFilter = scenario.equals(COLOR_FILTER_SCENARIO)
             && colorFilterEnabled && colorFilterFinalCaptureReady;
+        boolean readyToCaptureWaveform = scenario.equals(WAVEFORM_SCENARIO) && waveformScenarioSetup;
 
-        if (!captured && (scenario.equals("dashboard") || actorToggleInteractionVerified || readyToCaptureColorFilter)
+        if (!captured && (scenario.equals("dashboard") || actorToggleInteractionVerified
+            || readyToCaptureColorFilter || readyToCaptureWaveform)
             && ticks >= Math.max(80, dashboardOpenedAtTick + 200))
         {
             if (!(UIScreen.getCurrentMenu() instanceof UIDashboard))
@@ -813,6 +837,37 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
     private static double luma(int argb)
     {
         return 0.2126D * ((argb >> 16) & 0xff) + 0.7152D * ((argb >> 8) & 0xff) + 0.0722D * (argb & 0xff);
+    }
+
+    private static void setupWaveformScenario()
+    {
+        try
+        {
+            UIDashboard dashboard = BBSModClient.getDashboard();
+            dashboard.finishBuilding();
+            waveformPanel = dashboard.getPanel(UIAudioEditorPanel.class);
+
+            if (waveformPanel == null)
+            {
+                fail("Audio editor panel was not registered");
+            }
+
+            dashboard.setPanel(waveformPanel);
+            waveformPanel.audioEditor.setup(Link.assets("sounds/render_complete.ogg"));
+
+            if (!waveformPanel.audioEditor.isEditing())
+            {
+                fail("Could not load the bundled OGG waveform fixture");
+            }
+
+            waveformPanel.audioEditor.getColorCodes().add(new ColorCode(0.1F, 0.55F, 0xffffa726));
+            waveformPanel.audioEditor.getColorCodes().add(new ColorCode(0.7F, 1.25F, 0xff42d392));
+            System.out.println("[BBS client smoke] Opened audio editor with bundled waveform and two colored cue regions");
+        }
+        catch (Throwable e)
+        {
+            fail("Could not prepare waveform/color-cue client scenario: " + e);
+        }
     }
 
     private static void setupActorToggleScenario()
