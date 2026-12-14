@@ -1624,6 +1624,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             }
 
             keyframeEditor.view.editSheet(positionSheet);
+            keyframeArea.set(13, 7, 200, 120);
             var valueGraph = keyframeEditor.view.getGraph();
             var yAxisField = valueGraph.getClass().getDeclaredField("yAxis");
             yAxisField.setAccessible(true);
@@ -1638,6 +1639,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             {
                 fail("Keyframe value-axis zoom did not preserve the value under the cursor");
             }
+            keyframeArea.set(keyframeX, keyframeY, keyframeW, keyframeH);
 
             Path saveFolder = Files.createTempDirectory("bbs-f2-film-reopen-");
 

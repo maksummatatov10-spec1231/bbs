@@ -100,6 +100,8 @@ public class OffscreenTarget
 
     public void release()
     {
+        GpuTextureBridge.unregister(this.identifier, this.texture, this.view);
+
         if (this.view != null)
         {
             this.view.close();

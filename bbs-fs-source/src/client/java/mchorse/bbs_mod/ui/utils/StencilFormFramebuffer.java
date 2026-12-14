@@ -137,6 +137,8 @@ public class StencilFormFramebuffer
 
     private void releaseHighlightTarget()
     {
+        GpuTextureBridge.unregister(this.highlightIdentifier, this.registeredHighlightTex, this.registeredHighlightView);
+
         if (this.highlightView != null)
         {
             this.highlightView.close();

@@ -6,7 +6,6 @@ import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
 import mchorse.bbs_mod.graphics.texture.GpuTextureBridge;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.util.Identifier;
 
 import java.util.concurrent.atomic.AtomicLong;
@@ -95,7 +94,7 @@ public class FormFramebuffer implements AutoCloseable
     @Override
     public void close()
     {
-        MinecraftClient.getInstance().getTextureManager().destroyTexture(this.identifier);
+        GpuTextureBridge.unregister(this.identifier, this.color, this.colorView);
         this.colorView.close();
         this.depthView.close();
         this.color.close();

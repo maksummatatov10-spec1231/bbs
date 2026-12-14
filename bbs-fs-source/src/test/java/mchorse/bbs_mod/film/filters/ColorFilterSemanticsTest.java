@@ -300,6 +300,18 @@ public class ColorFilterSemanticsTest
         parameterTrack.insert(0F, 0F);
         parameterTrack.insert(10F, 2F);
 
+        ColorFilter vignette = clip.filters.addFilter(ColorFilterType.VIGNETTE);
+        KeyframeChannel<Boolean> enabledTrack = vignette.enabled.createTrack();
+        enabledTrack.insert(0F, false);
+        enabledTrack.insert(10F, true);
+        KeyframeChannel<Float> vignetteStrength = vignette.strength.createTrack();
+        vignetteStrength.insert(0F, 0.2F);
+        vignetteStrength.insert(10F, 0.8F);
+        ValueFloat vignetteSize = (ValueFloat) vignette.settings.get("size");
+        KeyframeChannel<Float> vignetteSizeTrack = vignetteSize.createTrack();
+        vignetteSizeTrack.insert(0F, 0.25F);
+        vignetteSizeTrack.insert(10F, 0.75F);
+
         CameraClipContext context = (CameraClipContext) new CameraClipContext().setup(5, 5, 0F);
         clip.applyAt(context);
         var filterList = FilterClip.getFilters(context);
@@ -319,6 +331,25 @@ public class ColorFilterSemanticsTest
         near(pass.parameters()[0], 1F, "filter clip interpolated exposure parameter");
         near(pass.strength(), 0.75F, "filter clip combined animated clip strength with filter strength");
 
+        if (vignette.enabled.get() || filterList.get(0).passes.size() != 1)
+        {
+            throw new AssertionError("animated disabled filter unexpectedly entered the active pass list");
+        }
+
+        CameraClipContext endContext = new CameraClipContext();
+        endContext.setup(10, 10, 0F);
+        clip.applyAt(endContext);
+        var endFilters = FilterClip.getFilters(endContext);
+
+        if (endFilters.size() != 1 || endFilters.get(0).passes.size() != 2 || !vignette.enabled.get())
+        {
+            throw new AssertionError("animated enabled filter did not enter the pass list at its endpoint");
+        }
+
+        Filter.Pass endVignette = endFilters.get(0).passes.get(1);
+        near(endVignette.parameters()[0], 0.75F, "filter parameter animation at end tick");
+        near(endVignette.strength(), 1.2F, "animated filter strength combined with clip strength");
+
         TestFilterClip restored = new TestFilterClip();
         restored.fromData(clip.toData());
         CameraClipContext restoredContext = new CameraClipContext();
@@ -327,6 +358,19 @@ public class ColorFilterSemanticsTest
         Filter.Pass restoredPass = FilterClip.getFilters(restoredContext).get(0).passes.get(0);
         near(restoredPass.parameters()[0], 1F, "serialized filter clip retained animated parameter track");
         near(restoredPass.strength(), 0.75F, "serialized filter clip retained its animated strength track");
+
+        CameraClipContext restoredEndContext = new CameraClipContext();
+        restoredEndContext.setup(10, 10, 0F);
+        restored.applyAt(restoredEndContext);
+        var restoredEndPasses = FilterClip.getFilters(restoredEndContext).get(0).passes;
+
+        if (restoredEndPasses.size() != 2)
+        {
+            throw new AssertionError("serialized enabled-state track did not restore the second filter pass");
+        }
+
+        near(restoredEndPasses.get(1).parameters()[0], 0.75F, "serialized filter parameter track at end tick");
+        near(restoredEndPasses.get(1).strength(), 1.2F, "serialized animated filter strength at end tick");
     }
 
     private static void near(float actual, float expected, String label)
