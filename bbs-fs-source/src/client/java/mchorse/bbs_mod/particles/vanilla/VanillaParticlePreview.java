@@ -41,11 +41,20 @@ public class VanillaParticlePreview
 
         if (texture instanceof SpriteAtlasTexture atlas)
         {
-            /* Resolve current UVs rather than keeping sprites across atlas reloads. */
+            /* Resolve current UVs rather than keeping sprites across atlas reloads. DrawContext's source
+             * rectangle is expressed in texels, not normalized UVs; derive the stitched atlas extent from
+             * this sprite's pixel dimensions and normalized span so the deferred GUI path receives a real
+             * non-zero source rectangle. */
             Sprite sprite = atlas.getSprite(preview.sprite());
+            int spriteWidth = sprite.getContents().getWidth();
+            int spriteHeight = sprite.getContents().getHeight();
+            int atlasWidth = Math.round(spriteWidth / (sprite.getMaxU() - sprite.getMinU()));
+            int atlasHeight = Math.round(spriteHeight / (sprite.getMaxV() - sprite.getMinV()));
+            int u = Math.round(sprite.getMinU() * atlasWidth);
+            int v = Math.round(sprite.getMinV() * atlasHeight);
 
             context.batcher.texturedBox(preview.atlas(), preview.color(), x, y, size, size,
-                sprite.getMinU(), sprite.getMinV(), sprite.getMaxU(), sprite.getMaxV(), 1, 1);
+                u, v, u + spriteWidth, v + spriteHeight, atlasWidth, atlasHeight);
         }
         else
         {

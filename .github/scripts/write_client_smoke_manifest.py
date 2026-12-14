@@ -78,7 +78,7 @@ elif case == "particle-preview":
         "ci-evidence/vulkan/V3/particle-preview-minecraft.log",
     ], screenshot)
     data["fixture"] = {"particles": ["minecraft:happy_villager", "minecraft:flame", "minecraft:smoke", "minecraft:block", "minecraft:lava"]}
-    data["expected"] = "The real particle-type list resolves five vanilla sprites and draws through deferred GUI texture Identifiers; no GL texture ID adaptation is used in the particle sample renderer."
+    data["expected"] = "The real particle-type list resolves five vanilla sprites and the framebuffer pixel probe requires every icon row to be visibly drawn through deferred GUI texture Identifiers; no GL texture ID adaptation is used."
 else:
     raise SystemExit(f"unsupported manifest case: {case}")
 

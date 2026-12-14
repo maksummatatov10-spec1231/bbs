@@ -30,6 +30,7 @@ import mchorse.bbs_mod.particles.vanilla.VanillaParticlePreview;
 import mchorse.bbs_mod.ui.UIKeys;
 import mchorse.bbs_mod.ui.framework.elements.overlay.UIOverlay;
 import mchorse.bbs_mod.ui.framework.elements.overlay.UIOverlayPanel;
+import mchorse.bbs_mod.ui.framework.elements.input.list.UIList;
 import mchorse.bbs_mod.ui.framework.elements.input.list.UIVanillaParticleList;
 import mchorse.bbs_mod.ui.film.UIFilmPanel;
 import mchorse.bbs_mod.ui.film.UIClips;
@@ -1159,8 +1160,61 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
             fail("Could not validate the vanilla particle preview cache: " + e.getMessage());
         }
 
-        System.out.println("[BBS client smoke] PASS: actual vanilla particle list resolved and rendered "
-            + PARTICLE_PREVIEW_SAMPLES.size() + " sample sprites through the deferred atlas Identifier path");
+        var menu = UIScreen.getCurrentMenu();
+
+        if (menu == null || menu.width <= 0 || menu.height <= 0)
+        {
+            fail("Particle preview list has no live UI coordinate space");
+        }
+
+        float scaleX = image.getWidth() / (float) menu.width;
+        float scaleY = image.getHeight() / (float) menu.height;
+        int iconX = Math.round((particlePreviewList.area.x + UIList.ROW_PADDING) * scaleX);
+        int iconWidth = Math.max(1, Math.round(16 * scaleX));
+        int iconHeight = Math.max(1, Math.round(16 * scaleY));
+        int rowHeight = particlePreviewList.scroll.scrollItemSize;
+        int visibleRows = 0;
+
+        for (int i = 0; i < PARTICLE_PREVIEW_SAMPLES.size(); i++)
+        {
+            int rowY = particlePreviewList.area.y + i * rowHeight - (int) particlePreviewList.scroll.getScroll();
+            int iconY = Math.round((rowY + (rowHeight - 16) / 2F) * scaleY);
+            int backgroundX = Math.min(image.getWidth() - 1, iconX + iconWidth + Math.max(1, Math.round(2 * scaleX)));
+            int background = image.getRGB(backgroundX, Math.min(image.getHeight() - 1, iconY + iconHeight / 2));
+            int changed = 0;
+            Set<Integer> iconColors = new HashSet<>();
+
+            for (int y = Math.max(0, iconY); y < Math.min(image.getHeight(), iconY + iconHeight); y++)
+            {
+                for (int x = Math.max(0, iconX); x < Math.min(image.getWidth(), iconX + iconWidth); x++)
+                {
+                    int color = image.getRGB(x, y);
+                    int difference = Math.abs(((color >> 16) & 0xff) - ((background >> 16) & 0xff))
+                        + Math.abs(((color >> 8) & 0xff) - ((background >> 8) & 0xff))
+                        + Math.abs((color & 0xff) - (background & 0xff));
+
+                    if (difference > 24)
+                    {
+                        changed++;
+                        iconColors.add(color);
+                    }
+                }
+            }
+
+            if (changed >= 8 && iconColors.size() >= 2)
+            {
+                visibleRows++;
+            }
+        }
+
+        if (visibleRows < PARTICLE_PREVIEW_SAMPLES.size())
+        {
+            fail("Deferred particle atlas icons are not visible in every list row: " + visibleRows + "/"
+                + PARTICLE_PREVIEW_SAMPLES.size() + " rows passed the pixel probe");
+        }
+
+        System.out.println("[BBS client smoke] PASS: actual vanilla particle list resolved and visibly rendered "
+            + visibleRows + " sample sprites through the deferred atlas Identifier path");
     }
 
     private static void checkWaveformScreenshotOutput(BufferedImage image)
