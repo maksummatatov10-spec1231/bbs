@@ -44,7 +44,7 @@ public class VanillaParticlePreview
             /* Resolve current UVs rather than keeping sprites across atlas reloads. */
             Sprite sprite = atlas.getSprite(preview.sprite());
 
-            context.batcher.texturedBox(((net.minecraft.client.texture.GlTexture) atlas.getGlTexture()).getGlId(), preview.color(), x, y, size, size,
+            context.batcher.texturedBox(preview.atlas(), preview.color(), x, y, size, size,
                 sprite.getMinU(), sprite.getMinV(), sprite.getMaxU(), sprite.getMaxV(), 1, 1);
         }
         else
