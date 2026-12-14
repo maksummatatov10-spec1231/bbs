@@ -418,7 +418,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
         }
 
         Object[] gpuTextureFormats = com.mojang.blaze3d.textures.TextureFormat.class.getEnumConstants();
-        System.out.println("[BBS client smoke] Minecraft GPU texture formats: "
+        System.out.println("[BBS client smoke] Minecraft TextureFormat enum values: "
             + (gpuTextureFormats == null ? "<not an enum>" : Arrays.toString(gpuTextureFormats)));
 
         Film film = new Film();
