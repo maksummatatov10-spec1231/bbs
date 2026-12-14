@@ -493,6 +493,20 @@ public class StencilFormFramebuffer
         return this.index > 0;
     }
 
+    public void close()
+    {
+        BBSPickerRenderer.clearRenderTarget();
+        this.releaseGpuTargets();
+
+        if (this.readFbo >= 0)
+        {
+            GL30.glDeleteFramebuffers(this.readFbo);
+            this.readFbo = -1;
+        }
+
+        this.configured = false;
+    }
+
     private void releaseGpuTargets()
     {
         this.releaseHighlightTarget();
@@ -520,5 +534,8 @@ public class StencilFormFramebuffer
             this.depthTexture.close();
             this.depthTexture = null;
         }
+
+        this.gpuWidth = -1;
+        this.gpuHeight = -1;
     }
 }

@@ -30,6 +30,7 @@ import mchorse.bbs_mod.ui.film.UIFilmPanel;
 import mchorse.bbs_mod.ui.film.UIClips;
 import mchorse.bbs_mod.ui.film.replays.ReplayListEntry;
 import mchorse.bbs_mod.ui.model_editor.UIModelEditorPanel;
+import mchorse.bbs_mod.ui.utils.StencilFormFramebuffer;
 import mchorse.bbs_mod.ui.utility.audio.UIAudioEditorPanel;
 import mchorse.bbs_mod.ui.framework.UIScreen;
 import mchorse.bbs_mod.ui.framework.UIContext;
@@ -1210,6 +1211,45 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
         }
 
         System.out.println("[BBS client smoke] PASS: pooled form target was reused with the same Identifier and its registration was removed when the pool closed");
+        verifyStencilPickerTargetLifecycle();
+    }
+
+    private static void verifyStencilPickerTargetLifecycle()
+    {
+        StencilFormFramebuffer picker = new StencilFormFramebuffer();
+        picker.setup();
+        picker.resize(32, 24);
+        picker.apply();
+
+        if (picker.getPickColorView() == null || picker.getPickWidth() != 32 || picker.getPickHeight() != 24)
+        {
+            fail("Stencil picker did not allocate color/depth device targets at the requested size");
+        }
+
+        picker.pick(0, 0);
+
+        if (picker.hasPicked() || picker.getIndex() != 0)
+        {
+            fail("Cleared stencil picking target did not read back the empty index");
+        }
+
+        picker.resize(64, 40);
+        picker.apply();
+
+        if (picker.getPickWidth() != 64 || picker.getPickHeight() != 40)
+        {
+            fail("Stencil picker did not recreate its device attachments on resize");
+        }
+
+        picker.pick(0, 0);
+        picker.close();
+
+        if (picker.getPickColorView() != null || picker.getPickWidth() != -1 || picker.getPickHeight() != -1)
+        {
+            fail("Stencil picker close did not release target views and dimensions");
+        }
+
+        System.out.println("[BBS client smoke] PASS: stencil picker device targets allocate, clear/read empty index, resize, and release (GL readback path)");
     }
 
     private static void setupWaveformScenario()
