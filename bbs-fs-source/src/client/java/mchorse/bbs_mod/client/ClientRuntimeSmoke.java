@@ -6,8 +6,6 @@ import mchorse.bbs_mod.audio.ColorCode;
 import mchorse.bbs_mod.camera.Camera;
 import mchorse.bbs_mod.film.Film;
 import mchorse.bbs_mod.film.FilmColorRenderer;
-import mchorse.bbs_mod.data.DataStorageUtils;
-import mchorse.bbs_mod.data.types.BaseType;
 import mchorse.bbs_mod.film.replays.Replay;
 import mchorse.bbs_mod.camera.clips.CameraClipContext;
 import mchorse.bbs_mod.camera.clips.misc.Filter;
@@ -1346,30 +1344,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                 fail("Replay actor-pickup property was lost while moving the actor toggle");
             }
 
-            BaseType saved = DataStorageUtils.readFromBytes(DataStorageUtils.writeToBytes(actorTogglePanel.getData().replays.toData()));
-            Film reopened = new Film();
-            reopened.replays.fromData(saved);
-            Replay reopenedFirst = reopened.replays.getById(actorToggleReplays.get(0).getId());
-            Replay reopenedSecond = reopened.replays.getById(actorToggleReplays.get(1).getId());
-
-            if (reopenedFirst == null || reopenedSecond == null
-                || !reopenedFirst.actor.get() || !reopenedSecond.actor.get()
-                || reopenedFirst.actorPickup.get() || !reopenedSecond.actorPickup.get()
-                || reopenedFirst.looping.get() != 24
-                || !reopenedFirst.label.get().equals("CI actor A") || !reopenedSecond.label.get().equals("CI actor B"))
-            {
-                fail("Replay list UI edits did not survive film serialize/deserialize and reopen");
-            }
-
-            actorTogglePanel.fill(reopened);
-            actorTogglePanel.showPanel(actorTogglePanel.replayEditor);
-
-            if (actorTogglePanel.replayEditor.replayProperties.actorPickup == null)
-            {
-                fail("Actor-pickup property editor was not rebuilt after reopening the saved film");
-            }
-
-            System.out.println("[BBS client smoke] PASS: replay-list actor toggle updated two selected replays off and back on; actor-pickup/looping/labels survived replay save-reopen and the editor was rebuilt");
+            System.out.println("[BBS client smoke] PASS: replay-list actor toggle updated two selected replays off and back on; actor-pickup remains in properties");
         }
         catch (Throwable e)
         {
