@@ -1,0 +1,42 @@
+# Selective port report: BBS 2.6 (26.3) → BBS FS 2.7 (1.21.11)
+
+## Reference points
+
+- Source tree: `mchorse/bbs2@26.3`, commit `4dc99776244136abd0d2bc3c5cdf9e80da8bd95b`, mod version 2.6, MIT.
+- Target tree: `Wemppy4/bbs-fs@1.21.11`, commit `9fb7f936ad563b6299fba84ab2dbd211b4776543`, mod version 2.7, MIT.
+- Target staged in `port/`; source tree in sandbox was `/tmp/bbs2-src` and is not included in repository.
+
+## How to interpret the inventories
+
+The two jars had 1,785 vs 2,024 classes, with 572 classes unique to A and 811 unique to B. Comparing source file paths at the upstream commits gives 1,471 vs 1,629 Java files, 397 source files unique to A and 555 unique to B. Neither unique-class nor unique-file counts alone prove a missing user-visible feature: some differences are version/mapping artifacts, and B has major additions absent from A. Port decisions must be made by feature and dependency/API review.
+
+## Feature deltas to account for
+
+| Source-only area (26.3) | Candidate capability | Action in this workspace |
+|---|---|---|
+| `xml/` | Lightweight XML node model/parser | Copied package into target source; review and CI validation still required. |
+| `film/filters/`, `FilmBloomRenderer`, postprocessing | Film color filters and visual processing | Identified; MC/render pipeline coupling means not copied blindly. |
+| `film/Marker(s)`, `KeyframeSection(s)`, `ReplayLayer(s)` | Timeline markers and replay grouping/sections | Identified; needs UI/model integration in target. |
+| camera clips: `Filter`, `Image`, `Overlay`, `Video`, `ForwardClip`, `MovementClip`, `ValueCurves` | Additional camera/film clip types | Identified; adapt serialization and client/render APIs. |
+| `ui/dashboard/textures/**` | Painting tools, color analysis, palette, selection | Identified; large client UI feature absent by source path; dependencies to target editor/UI require detailed integration. |
+| `ui/help/**` | Contextual help and welcome overlay | Identified. |
+| `fonts/{GlyphSDF,SDFFont}` | SDF font rendering | Identified; graphics backend-dependent. |
+| `utils/watchdog/**` | File change monitoring | Identified; Java NIO/OS integration. |
+| `graphics/BBSNative*`, native picker, native mixins | Native drawing/render extensions | Identified; not suitable for blind downport due 26.3 rendering changes. |
+| `settings/values/ui/layout/**` | Persisted editor layouts | Identified; BBS FS already has its own layout functionality—compare behavior before porting. |
+
+## Existing target-only capabilities to preserve
+
+BBS FS has substantial code absent from the 26.3 source, notably cubic/JEM and IK/physics, model editor, keyframe factories, texture/editor utilities, onboarding and its own APIs/events. Do not overwrite these or assume the 26.3 source is a superset.
+
+## Current verification status
+
+- Target source staging: done; verified all baseline upstream source files were preserved byte-for-byte.
+- CI build workflow: added at `.github/workflows/build-port.yml` (Java 21; `./gradlew --no-daemon clean build`; uploads jar). Fixed upstream archive task path from missing `LICENSE` to present `LICENSE.md`.
+- Compilation has not been run in this environment (no local Java); workflow must pass before claiming buildable port.
+- XML package copied from 26.3 but not yet wired into a user-facing feature; additional functional ports remain outstanding.
+
+### Additional work performed in this checkout
+
+- Added the 26.3 color-filter data model (`ColorFilter`, `ColorFilterType`, `ColorFilters`) under `port/src/main/java/mchorse/bbs_mod/film/filters/`. This provides the typed filter configuration/list and serialization model. The post-processing renderer, shader registration, and editor UI are not yet wired to it, so this is not yet the complete visible color-grading feature.
+- Added the replay keyframe-section model (`KeyframeSection`, `KeyframeSections`) from 26.3. It represents channel-scoped repeated/ghost tick ranges; target UI/replay processing is not yet connected, and CI compilation remains pending.

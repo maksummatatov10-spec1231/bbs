@@ -1,0 +1,30 @@
+# BBS 26.3 → BBS FS 1.21.11 — port tracking
+
+Пользовательская цель: перенести в BBS FS 2.7 / Minecraft 1.21.11 все функции из BBS mod 2.6 / Minecraft 26.3, которых в BBS FS нет. Делать всё возможное сразу в рамках доступного лимита, без этапов/планирования этапов. Текущая сессия продолжается; перенос не завершён.
+
+## Проверенные источники
+
+- Target: `Wemppy4/bbs-fs`, branch `1.21.11`, commit `9fb7f936ad563b6299fba84ab2dbd211b4776543`. MIT; Minecraft 1.21.11, Yarn `1.21.11+build.6`, Fabric Loader `0.19.3`, Fabric API `0.141.4+1.21.11`. Upstream sources are staged under `port/`.
+- Feature source: `mchorse/bbs2`, branch `26.3`, commit `4dc99776244136abd0d2bc3c5cdf9e80da8bd95b`. MIT; project `mod_version=2.6`, Minecraft 26.3, Fabric Loader 0.19.5, Fabric API `0.161.0+26.3`.
+- User clarified to use the **2.6 source**, not the older 2.5 jar reference as the definitive feature source. The local `bbs-2.5-26.3.jar` remains useful for cross-checking but does not define scope.
+- Local checkout in `/tmp/bbs2-src` is temporary (not part of delivered workspace). `port/` is the target source checkout; keep upstream MIT notices.
+
+## Current direct work
+
+- `port/` contains 1,629 Java files from BBS FS 1.21.11.
+- Added `.github/workflows/build-port.yml`, which runs the real Fabric Gradle build on Java 21 and uploads the resulting jar.
+- Copied 26.3 XML parser/model (`port/src/main/java/mchorse/bbs_mod/xml/`) and film color-filter value model (`film/filters/{ColorFilter,ColorFilterType,ColorFilters}.java`).
+- Copied replay section model (`film/replays/{KeyframeSection,KeyframeSections}.java`) for channel-scoped repeated/ghost tick ranges.
+- These models are not yet connected to all UI/render/replay entry points; no completed feature claim until CI and behavior integration pass.
+- Verified every original target source file under `port/src/` is byte-for-byte identical to the `Wemppy4/bbs-fs@1.21.11` checkout. During the first copy attempt, target storage classes were restored and incompatible extra storage contexts removed.
+
+## Inventory findings (names, not proof of feature behavior)
+
+Jar class inventory had 572 A-only and 811 B-only class names. Comparing source file paths at the checked upstream commits gives 397 Java files only in 26.3 and 555 only in 1.21.11. These counts differ because jars and source revisions are not identical representations. A-only source includes color filters/postprocessing, markers and replay sections/layers, camera clips, watchdog, help UI, texture editor tools, SDF fonts, XML, and newer rendering/mixin code. B-only source includes BBS FS-specific model editor, IK/physics/layout/editor features. Thus this is a selective port, not a bulk replacement.
+
+## Build and limits
+
+- Compile/test target in GitHub Actions (Java 21). Java/Minecraft 26.3 runtime requires Java 25.
+- No local Java runtime is installed in the sandbox, so no local Gradle compilation is possible. Use the workflow for verification when the branch is pushed/run in Actions.
+- API differences between MC 26.3 and 1.21.11 are substantial; direct copy of MC-facing classes is unsafe. Preserve target-specific features and adapt each source addition to 1.21.11 APIs.
+- Avoid copying all 397 files as a single batch: that would replace or conflict with BBS FS's unique capabilities and likely fail compilation. Make concrete compatible additions directly, run CI, and continue within available tool/time budget.
