@@ -68,8 +68,8 @@ public final class WaveformEnvelopeTest
     private static void clippedRanges()
     {
         byte[] pcm = new byte[4];
-        put(pcm, 0, 0, 1, 16384);
-        put(pcm, 1, 0, 1, -8192);
+        put(pcm, 0, 0, 1, (short) 16384);
+        put(pcm, 1, 0, 1, (short) -8192);
         WaveformEnvelope envelope = new WaveformEnvelope(new Wave(1, 1, 1000, 16, pcm));
         WaveformEnvelope.Range range = new WaveformEnvelope.Range();
 
