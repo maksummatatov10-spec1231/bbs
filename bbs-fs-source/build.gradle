@@ -170,7 +170,7 @@ tasks.named('check') {
 
 tasks.register('textureFormatSemanticsTest', JavaExec) {
 	group = 'verification'
-	description = 'Checks renderer-neutral texture format semantics without starting Minecraft.'
+	description = 'Checks renderer-neutral texture semantics and legacy raw-OpenGL mappings without GPU allocation.'
 	dependsOn tasks.named('testClasses'), tasks.named('clientClasses')
 	classpath = sourceSets.test.runtimeClasspath + sourceSets.client.runtimeClasspath
 	mainClass = 'mchorse.bbs_mod.graphics.texture.TextureFormatSemanticsTest'
