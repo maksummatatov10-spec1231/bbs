@@ -14,6 +14,7 @@ public final class ReplayWorkflowSemanticsTest
 {
     public static void main(String[] args)
     {
+        KeyframeFactories.setup();
         stableIdsSurviveReorderAndSaveLoad();
         duplicateReceivesNewIdentity();
         playbackAndLoopStateRoundTrip();
