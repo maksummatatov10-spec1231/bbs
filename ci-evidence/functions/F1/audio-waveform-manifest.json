@@ -2,13 +2,14 @@
   "schema_version": 1,
   "stage": "F1",
   "scenario": "audio-waveform-and-color-cues",
-  "source_commit": "3c5aef86ba2a053986890549ae1f6c175fd3f6a5",
-  "workflow_run_id": "49282557179",
-  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49282557179",
+  "source_commit": "2ebc18b97103e3b3e109c8a1b0e2c391d6b5652e",
+  "workflow_run_id": "49284516226",
+  "workflow_run_url": "https://github.com/maksummatatov10-spec1231/bbs/actions/runs/49284516226",
   "minecraft": "1.21.11",
   "java": "21",
   "backend": "OpenGL / Mesa llvmpipe via Xvfb",
-  "expected": "Audio editor loads assets/bbs/assets/sounds/render_complete.ogg, verifies exactly two cue regions in the fixture, and renders the waveform and colored regions; screenshot is used for visual review.",
+  "expected": "Audio editor loads assets/bbs/assets/sounds/render_complete.ogg, verifies exactly two cue regions in the fixture, and renders the waveform and colored regions; screenshot is used for visual review. Audio playback output is not tested.",
+  "audio_device": "OpenAL Soft null driver; visual waveform smoke only",
   "fixture": {
     "audio_asset": "bbs-fs-source/src/client/resources/assets/bbs/assets/sounds/render_complete.ogg",
     "cue_regions": [
@@ -24,12 +25,18 @@
       }
     ]
   },
-  "result": "FAIL",
+  "result": "PASS",
   "logs": [
     "ci-evidence/functions/F1/audio-waveform-client.log",
     "ci-evidence/functions/F1/audio-waveform-minecraft.log"
   ],
-  "screenshot": null,
+  "screenshot": {
+    "path": "ci-evidence/functions/F1/audio-waveform-cues-opengl.png",
+    "sha256": "e20fd2450fb117fe8dddffb1470e7858befa879afc2a2d9c624280bad6fc14a0",
+    "width": 854,
+    "height": 480,
+    "bytes": 412854
+  },
   "renderer_is_vulkan": false,
-  "visual_review": "no screenshot; inspect attached logs"
+  "visual_review": "pending human inspection"
 }
