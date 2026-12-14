@@ -1787,12 +1787,20 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                 reopenedEntered.setAccessible(true);
                 reopenedEntered.setBoolean(actorTogglePanel, false);
                 actorTogglePanel.replayEditor.setReplay(reopenedReplay);
+                var restoredKeyframeEditor = actorTogglePanel.replayEditor.keyframeEditor;
+                var restoredKeyframe = reopenedReplay.keyframes.x.get(0);
 
-                if (actorTogglePanel.getData() != reopened
-                    || actorTogglePanel.replayEditor.keyframeEditor == null
-                    || actorTogglePanel.replayEditor.keyframeEditor.view.getGraph().getFirstTrackSheet() == null)
+                if (actorTogglePanel.getData() != reopened || restoredKeyframeEditor == null
+                    || restoredKeyframeEditor.view.getGraph().getFirstTrackSheet() == null)
                 {
                     fail("Reopening the saved film in the real editor did not restore its replay/keyframe timeline");
+                }
+
+                restoredKeyframeEditor.view.getGraph().selectKeyframe(restoredKeyframe);
+
+                if (restoredKeyframeEditor.editor == null || restoredKeyframeEditor.editor.getKeyframe() != restoredKeyframe)
+                {
+                    fail("The restored keyframe could not reopen its real property editor for visual evidence");
                 }
             }
             finally
