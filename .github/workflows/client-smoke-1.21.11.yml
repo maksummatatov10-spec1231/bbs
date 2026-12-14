@@ -199,7 +199,7 @@ jobs:
               'minecraft': '1.21.11',
               'java': '21',
               'backend': 'OpenGL / Mesa llvmpipe via Xvfb',
-              'expected': 'The replay editor selects two rows, actor control initializes from the first row, toggles both replay models off then on, then the film is serialized/deserialized and reopened; the smoke checks labels, actor-pickup and looping values persist. ReplayWorkflowSemanticsTest additionally checks duplicate identity and CPU loop semantics in Gradle check.'
+              'expected': 'The replay editor selects two rows, actor control initializes from the first row, toggles both replay models off then on, then the replay list is serialized/deserialized and the editor is rebuilt; the smoke checks labels, actor-pickup and looping values persist. ReplayWorkflowSemanticsTest additionally checks duplicate identity and CPU loop semantics in Gradle check.'
               'result': os.environ['FEATURE_TEST_RESULT'],
               'logs': ['ci-evidence/functions/F2/replay-list-multi-selection-client.log', 'ci-evidence/functions/F2/replay-list-multi-selection-minecraft.log'],
               'screenshot': screenshot,

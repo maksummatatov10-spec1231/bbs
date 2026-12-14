@@ -1346,9 +1346,9 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                 fail("Replay actor-pickup property was lost while moving the actor toggle");
             }
 
-            BaseType saved = DataStorageUtils.readFromBytes(DataStorageUtils.writeToBytes(actorTogglePanel.getData().toData()));
+            BaseType saved = DataStorageUtils.readFromBytes(DataStorageUtils.writeToBytes(actorTogglePanel.getData().replays.toData()));
             Film reopened = new Film();
-            reopened.fromData(saved);
+            reopened.replays.fromData(saved);
             Replay reopenedFirst = reopened.replays.getById(actorToggleReplays.get(0).getId());
             Replay reopenedSecond = reopened.replays.getById(actorToggleReplays.get(1).getId());
 
@@ -1369,7 +1369,7 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
                 fail("Actor-pickup property editor was not rebuilt after reopening the saved film");
             }
 
-            System.out.println("[BBS client smoke] PASS: replay-list actor toggle updated two selected replays off and back on; actor-pickup/looping/labels survived film save-reopen");
+            System.out.println("[BBS client smoke] PASS: replay-list actor toggle updated two selected replays off and back on; actor-pickup/looping/labels survived replay save-reopen and the editor was rebuilt");
         }
         catch (Throwable e)
         {
