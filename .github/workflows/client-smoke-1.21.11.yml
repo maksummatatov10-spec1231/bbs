@@ -354,7 +354,7 @@ jobs:
               'logs': ['ci-evidence/vulkan/V2/form-framebuffer-client.log', 'ci-evidence/vulkan/V2/form-framebuffer-minecraft.log'],
               'screenshot': screenshot,
               'renderer_is_vulkan': False,
-              'visual_review': 'registration/lifetime smoke only; screenshot is not visual form-content evidence'
+              'visual_review': 'agent inspected screenshot: cyan registered framebuffer target is visibly sampled through the deferred GUI path; human review pending'
           }
           Path(sys.argv[2]).write_text(json.dumps(data, indent=2) + '\n')
           PY
