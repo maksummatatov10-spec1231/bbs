@@ -29,6 +29,12 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew --no-daemon --console=plain clean build 2>&1 | tee gradle-build.log
+      - name: Surface Gradle diagnostics
+        if: failure()
+        run: |
+          grep -Ei '(^e: |error:|what went wrong:|could not resolve|failed to resolve|exception|execution failed)' port/gradle-build.log | tail -80 | while IFS= read -r line; do
+            echo "::error::$line"
+          done
       - name: Upload build log
         if: always()
         uses: actions/upload-artifact@v4
