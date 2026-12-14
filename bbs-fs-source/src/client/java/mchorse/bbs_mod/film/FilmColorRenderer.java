@@ -3,7 +3,6 @@ package mchorse.bbs_mod.film;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.DepthTestFunction;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import mchorse.bbs_mod.BBSMod;
@@ -73,7 +72,7 @@ public final class FilmColorRenderer
         }
 
         Framebuffer framebuffer = MinecraftClient.getInstance().getFramebuffer();
-        GpuTexture worldColor = framebuffer.getColorAttachment();
+        GpuTextureView worldColor = framebuffer.getColorAttachmentView();
         int width = framebuffer.textureWidth;
         int height = framebuffer.textureHeight;
 
@@ -85,12 +84,10 @@ public final class FilmColorRenderer
         GpuTextureView first = FIRST.ensure(width, height);
         GpuTextureView second = SECOND.ensure(width, height);
 
-        /* Keep the completed world as the immutable input while the ordered effects ping-pong. */
-        RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(
-            worldColor, first.texture(), 0, 0, 0, 0, 0, width, height);
-
-        GpuTextureView source = first;
-        GpuTextureView destination = second;
+        /* The first pass samples the completed world directly into its target. Avoid assuming that
+         * source and intermediate attachment formats can be copied byte-for-byte on every backend. */
+        GpuTextureView source = worldColor;
+        GpuTextureView destination = first;
         float fov = MinecraftClient.getInstance().options.getFov().getValue();
         float tanHalfFov = (float) Math.tan(Math.toRadians(fov * 0.5));
 
@@ -114,10 +111,9 @@ public final class FilmColorRenderer
             }
         }
 
-        RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(
-            source.texture(), worldColor, 0, 0, 0, 0, 0, width, height);
-
-        return true;
+        /* Resolve through the shader pipeline rather than a texture copy so a future HDR
+         * intermediate can be converted explicitly into the world framebuffer's output format. */
+        return drawPass(-1, 0F, source, worldColor, width, height, new float[8], 0F, tanHalfFov);
     }
 
     private static boolean renderBloom(GpuTextureView source, GpuTextureView destination, int width, int height, float[] parameters, float strength, float tanHalfFov)
