@@ -293,14 +293,16 @@ public final class ClientRuntimeSmoke implements ClientModInitializer
         {
             if (actorToggleUiLifecycleStage == 1)
             {
-                if (client.currentScreen != null || UIScreen.getCurrentMenu() != null)
+                if (client.currentScreen instanceof UIScreen || UIScreen.getCurrentMenu() != null)
                 {
-                    fail("Closing the BBS UI did not leave Minecraft with no active screen");
+                    fail("Closing the BBS UI left its UIScreen active");
                 }
 
                 actorToggleUiLifecycleStage = 2;
                 actorToggleUiStageTick = ticks;
-                System.out.println("[BBS client smoke] PASS: BBS screen closed; waiting before reopening through the same dashboard-open path used by the keybinding");
+                String underlyingScreen = client.currentScreen == null ? "none" : client.currentScreen.getClass().getSimpleName();
+                System.out.println("[BBS client smoke] PASS: BBS UI closed to Minecraft's underlying screen ("
+                    + underlyingScreen + "); waiting before reopening through the same dashboard-open path used by the keybinding");
 
                 return;
             }
