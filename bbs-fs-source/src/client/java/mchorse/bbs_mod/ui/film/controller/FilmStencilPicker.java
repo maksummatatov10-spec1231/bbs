@@ -389,9 +389,11 @@ public class FilmStencilPicker
                 .gizmoView(new Matrix4f(RenderSystem.getModelViewMatrix()).mul(renderContext.matrices().peek().getPositionMatrix())));
         }
 
-        int x = (int) ((context.mouseX - viewport.x) / (float) viewport.w * mainTexture.width);
-        int y = (int) ((1F - (context.mouseY - viewport.y) / (float) viewport.h) * mainTexture.height);
-        int radius = Math.round(BBSSettings.gizmoHoverTolerance.get() * mainTexture.width / (float) viewport.w);
+        int targetWidth = this.stencil.getTargetWidth();
+        int targetHeight = this.stencil.getTargetHeight();
+        int x = (int) ((context.mouseX - viewport.x) / (float) viewport.w * targetWidth);
+        int y = (int) ((1F - (context.mouseY - viewport.y) / (float) viewport.h) * targetHeight);
+        int radius = Math.round(BBSSettings.gizmoHoverTolerance.get() * targetWidth / (float) viewport.w);
 
         this.stencil.pick(x, y, radius, Gizmo.STENCIL_MAX);
         this.stencil.unbind(this.stencilMap);
