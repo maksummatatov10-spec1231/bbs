@@ -52,6 +52,7 @@ jobs:
           BBS_CLIENT_SMOKE_SCREENSHOT: ${{ github.workspace }}/artifacts/${{ github.event.inputs.scenario || 'dashboard' }}.png
           LIBGL_ALWAYS_SOFTWARE: '1'
           GALLIUM_DRIVER: llvmpipe
+          ALSOFT_DRIVERS: 'null'
         run: |
           mkdir -p "$GITHUB_WORKSPACE/artifacts"
           set -o pipefail
@@ -294,7 +295,8 @@ jobs:
               'minecraft': '1.21.11',
               'java': '21',
               'backend': 'OpenGL / Mesa llvmpipe via Xvfb',
-              'expected': 'Audio editor loads assets/bbs/assets/sounds/render_complete.ogg, verifies exactly two cue regions in the fixture, and renders the waveform and colored regions; screenshot is used for visual review.',
+              'expected': 'Audio editor loads assets/bbs/assets/sounds/render_complete.ogg, verifies exactly two cue regions in the fixture, and renders the waveform and colored regions; screenshot is used for visual review. Audio playback output is not tested.',
+              'audio_device': 'OpenAL Soft null driver; visual waveform smoke only',
               'fixture': {
                   'audio_asset': 'bbs-fs-source/src/client/resources/assets/bbs/assets/sounds/render_complete.ogg',
                   'cue_regions': [
